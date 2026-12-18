@@ -493,6 +493,16 @@ nav.categorias button.ativo { background: #e8f0f7; color: #16222e; }
 .botao-adicionar { background: #16222e; border-radius: 4px; text-transform: uppercase; letter-spacing: .1em; font-size: .88rem; }
 .botao-adicionar:hover { background: #2c4a66; }
 .sem-resultado { color: #dbe7f2; }
+/* Loja vazia / carregando: bloco ártico no lugar da vitrine */
+.vitrine-vazia {
+  text-align: center; padding: clamp(2.6rem, 7vw, 4.5rem) 1.2rem;
+  border: 1px solid rgba(147,197,253,.35); border-radius: 6px;
+  background: linear-gradient(180deg, rgba(27,44,62,.85), rgba(18,30,43,.92));
+  margin: 0 0 2.6rem;
+}
+.vitrine-vazia .vazia-icone { font-size: 2.4rem; line-height: 1; }
+.vitrine-vazia h2 { margin: .7rem 0 .4rem; text-transform: uppercase; letter-spacing: .04em; }
+.vitrine-vazia p { color: #dbe7f2; margin: 0 auto; max-width: 34rem; line-height: 1.6; }
 
 /* Slogan com montanha nevada */
 .slogan-montanha {

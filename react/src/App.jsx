@@ -124,27 +124,37 @@ export default function App() {
   const [mensagemNewsletter, setMensagemNewsletter] = useState("");
   // Sobe quando o catálogo da API chega, pra vitrine redesenhar
   const [versaoCatalogo, setVersaoCatalogo] = useState(0);
+  // "carregando" = esperando a API (não mostra o exemplo local);
+  // "api" = ela respondeu, mesmo vazia (loja vazia de verdade);
+  // "demo" = API fora do ar, vale o catálogo local de exemplo.
+  const [fonteCatalogo, setFonteCatalogo] = useState("carregando");
   const contadorPromo = useContadorPromo();
 
-  // Produtos da API (roupas novas do ADM): a loja abre na hora com os
-  // dados locais; se o backend responder, troca pelo catálogo dele
-  // (com estoque e categorias novas). Desligado = modo demonstração.
+  // Produtos da API (roupas novas do ADM): enquanto ela não responde,
+  // a vitrine mostra "carregando" (nada do catálogo local de exemplo,
+  // senão os produtos apagados piscam na tela). Se responder — mesmo
+  // com lista VAZIA — vale o catálogo dela: loja vazia de verdade.
+  // Só com a API fora do ar entra o modo demonstração local.
+  // O prazo é longo porque o backend publicado (Render gratuito)
+  // dorme sem uso e pode levar ~1 minuto pra acordar.
   useEffect(() => {
     let ativo = true;
     (async () => {
       try {
         const resposta = await fetch(`${URL_BACKEND}/api/produtos`, {
-          signal: AbortSignal.timeout(2500),
+          signal: AbortSignal.timeout(60000),
         });
-        if (!resposta.ok) return;
+        if (!resposta.ok) throw new Error(`API respondeu ${resposta.status}`);
         const produtosApi = await resposta.json();
-        if (!ativo || !Array.isArray(produtosApi) || produtosApi.length === 0) return;
+        if (!Array.isArray(produtosApi)) throw new Error("API não devolveu uma lista");
+        if (!ativo) return;
         definirCatalogo(produtosApi);
         validarSacolaComCatalogo();
-        setVersaoCatalogo((v) => v + 1);
+        setFonteCatalogo("api");
       } catch {
-        /* backend desligado: fica no catálogo local */
+        if (ativo) setFonteCatalogo("demo"); // backend fora do ar: catálogo local
       }
+      if (ativo) setVersaoCatalogo((v) => v + 1);
     })();
     return () => { ativo = false; };
   }, [validarSacolaComCatalogo]);
@@ -209,6 +219,9 @@ export default function App() {
       ? idsMaisVendidos().map(produtoPorId).filter(Boolean)
       : [];
 
+  const carregandoCatalogo = fonteCatalogo === "carregando";
+  const lojaVazia = fonteCatalogo === "api" && obterProdutos().length === 0;
+
   const fundoAberto = carrinhoAberto || produtoAberto || checkoutAberto;
 
   const clicarMenu = ({ id, destino }) => {
@@ -251,6 +264,7 @@ export default function App() {
           {/* Pesquisa em pílula com sugestões + BAG na reta do logo + botão preenchido */}
           <div className="acoes-topo">
             <BuscaTopo
+              semProdutos={carregandoCatalogo || lojaVazia}
               busca={busca}
               aoMudarBusca={setBusca}
               aoAbrirProduto={abrirProduto}
@@ -323,8 +337,8 @@ export default function App() {
               ↗
             </a>
             <div className="hero-preco">
-              <span>PUFFER AURORA A PARTIR DE</span>
-              <strong>R$ 549,90</strong>
+              <span>{lojaVazia ? "NOVA COLEÇÃO" : "PUFFER AURORA A PARTIR DE"}</span>
+              <strong>{lojaVazia ? "em breve ❄️" : "R$ 549,90"}</strong>
             </div>
             <a className="botao-explorar" href="#vitrine">Explorar catálogo</a>
           </div>
@@ -337,12 +351,18 @@ export default function App() {
               <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=400&q=80" alt="" />
               <figcaption>02</figcaption>
             </figure>
-            <span className="hero-numeracao">01 ——— 20</span>
+            <span className="hero-numeracao">
+              {lojaVazia ? "01 ———" : `01 ——— ${obterProdutos().length}`}
+            </span>
           </div>
           <div className="hero-numeros">
             <div>
-              <strong>20 modelos</strong>
-              <span>em 5 categorias</span>
+              <strong>
+                {lojaVazia
+                  ? "Nova coleção"
+                  : `${obterProdutos().length} ${obterProdutos().length === 1 ? "modelo" : "modelos"}`}
+              </strong>
+              <span>{lojaVazia ? "em breve" : `em ${obterCategorias().length} categorias`}</span>
             </div>
             <div>
               <strong>4.8 ★</strong>
@@ -385,14 +405,34 @@ export default function App() {
         {/* Contagem de resultados (ordenação fica em cada seção) */}
         <div className="ferramentas" id="vitrine">
           <p>
-            {produtosFiltrados.length}{" "}
-            {produtosFiltrados.length === 1 ? "peça encontrada" : "peças encontradas"}
+            {carregandoCatalogo
+              ? ""
+              : lojaVazia
+                ? "Nenhum produto ainda"
+                : `${produtosFiltrados.length} ${produtosFiltrados.length === 1 ? "peça encontrada" : "peças encontradas"}`}
           </p>
           <p className="microtexto" style={{ margin: 0 }}>[ CATÁLOGO COMPLETO ]</p>
         </div>
 
+        {/* Carregando / loja vazia: bloco ártico no lugar da vitrine */}
+        {carregandoCatalogo && (
+          <section className="vitrine-vazia" aria-live="polite">
+            <div className="vazia-icone" aria-hidden="true">❄️</div>
+            <h2>Carregando a coleção…</h2>
+            <p>Buscando as peças da loja. Se o servidor estiver acordando, pode levar um pouquinho.</p>
+          </section>
+        )}
+        {lojaVazia && (
+          <section className="vitrine-vazia" id="mais-vendidos">
+            <p className="microtexto">[ COLEÇÃO ÁRTICA 01 ]</p>
+            <div className="vazia-icone" aria-hidden="true">🧊</div>
+            <h2>Nenhum produto ainda</h2>
+            <p>Estamos preparando as peças da nova coleção — volte em breve pra ver as novidades. ❄️</p>
+          </section>
+        )}
+
         {/* Mais Vendidos */}
-        {maisVendidos.length > 0 && (
+        {!carregandoCatalogo && !lojaVazia && maisVendidos.length > 0 && (
           <section className="secao-categoria" id="mais-vendidos">
             <div className="secao-topo">
               <h2>
@@ -409,7 +449,7 @@ export default function App() {
         )}
 
         {/* Vitrine por categoria, com seletores em cada seção */}
-        {categoriasVisiveis.map((categoria) => {
+        {!carregandoCatalogo && !lojaVazia && categoriasVisiveis.map((categoria) => {
           const daCategoria = produtosFiltrados.filter((p) => p.categoria === categoria.id);
           if (daCategoria.length === 0) return null;
           const filtroTamanho = tamanhosFiltro[categoria.id] ?? "todos";
@@ -446,7 +486,7 @@ export default function App() {
             </section>
           );
         })}
-        {produtosFiltrados.length === 0 && (
+        {!carregandoCatalogo && !lojaVazia && produtosFiltrados.length === 0 && (
           <p className="sem-resultado">
             Nenhuma peça encontrada 😕 Tente outro termo ou categoria.
           </p>
