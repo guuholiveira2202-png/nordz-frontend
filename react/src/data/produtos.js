@@ -9,7 +9,7 @@
 // Se o backend estiver desligado, a loja usa os dados locais
 // abaixo (modo demonstração) e nada quebra.
 // ============================================================
-export const URL_BACKEND = "http://localhost:3333";
+export const URL_BACKEND = ["localhost","127.0.0.1"].includes(location.hostname) ? "http://localhost:3333" : "https://nordz-backend.onrender.com";
 
 // Catálogo local (modo demonstração). Com o backend ligado, o App
 // troca pelo catálogo da API via definirCatalogo() — é assim que as
