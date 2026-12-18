@@ -1,0 +1,3387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NORDZ — Coleção Ártica 01</title>
+  <style>
+    /* ============================================================
+       NORDZ — loja de roupas streetwear (arquivo único)
+       Preto, branco e roxo forte. Troque as cores só aqui em :root.
+       ============================================================ */
+    @import url("https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap");
+
+    :root {
+      --roxo: #7c3aed;
+      --roxo-escuro: #5b21b6;
+      --roxo-claro: #f1eafd;
+      --preto: #0d0d0f;
+      --texto: #17181a;
+      --texto-suave: #6d7178;
+      --fundo: #f6f6f4;
+      --verde: #1a7a3a;
+      --cartao: #ffffff;
+      --borda: #e9e9e6;
+      --amarelo: #f5a623;
+      --sombra-sm: 0 1px 2px rgba(13,13,15,.05), 0 4px 14px rgba(13,13,15,.05);
+      --sombra-md: 0 12px 32px rgba(13,13,15,.12);
+      --sombra-lg: 0 24px 56px rgba(13,13,15,.20);
+      --raio: 20px;
+      --transicao: .25s cubic-bezier(.4,0,.2,1);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--fundo); color: var(--texto);
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+    }
+    /* Letras: Space Grotesk nos títulos, Inter no texto */
+    h1, h2, h3 { font-family: "Space Grotesk", "Inter", system-ui, sans-serif; letter-spacing: -0.03em; }
+    p, span, a, button, input, select { letter-spacing: -0.01em; }
+    img { max-width: 100%; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, .produto:focus-visible {
+      outline: 3px solid rgba(124,58,237,.45); outline-offset: 2px;
+    }
+    .escondido { display: none !important; }
+
+    @keyframes subir { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    main > section { animation: subir .5s ease both; }
+
+    /* Faixa de promoção no topo */
+    .promo-bar {
+      background: var(--preto); color: #fff; text-align: center;
+      padding: .65rem 1rem; font-size: .85rem; letter-spacing: .08em;
+      display: flex; justify-content: center; align-items: center; gap: 1rem; flex-wrap: wrap;
+    }
+    .promo-bar p { margin: 0; font-weight: 700; text-transform: uppercase; }
+    .promo-bar strong { color: #c4b5fd; }
+    #promo-contador {
+      background: var(--roxo); padding: .2rem .65rem; border-radius: 999px;
+      font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+
+    /* Cabeçalho: logo, busca grande e sacola */
+    header {
+      background: rgba(255,255,255,.96); backdrop-filter: blur(12px);
+      display: flex; align-items: center; gap: 1.5rem; padding: 1rem 1.5rem;
+      position: sticky; top: 0; z-index: 20;
+      border-bottom: 1px solid var(--borda); box-shadow: 0 4px 24px rgba(13,13,15,.06);
+    }
+    header h1 { margin: 0; color: var(--preto); font-size: 2.3rem; font-weight: 700; letter-spacing: -0.07em; white-space: nowrap; }
+    header h1 span { color: var(--roxo); }
+    .busca-topo { flex: 1; display: flex; max-width: 640px; margin: 0 auto; }
+    #busca {
+      flex: 1; min-width: 0; padding: .8rem 1.15rem;
+      border: 2px solid var(--preto); border-right: none; border-radius: 12px 0 0 12px;
+      background: #f7f7f5; transition: background var(--transicao);
+    }
+    #busca:focus { background: #fff; outline: none; }
+    .busca-topo button {
+      background: var(--roxo); color: #fff; border: 2px solid var(--roxo);
+      border-radius: 0 12px 12px 0; padding: .8rem 1.3rem; font-weight: 800;
+      transition: background var(--transicao);
+    }
+    .busca-topo button:hover { background: var(--roxo-escuro); }
+    #botao-sacola {
+      background: var(--preto); color: #fff; border: none; border-radius: 12px;
+      padding: .8rem 1.2rem; font-weight: 800; display: flex; align-items: center; gap: .55rem;
+      box-shadow: var(--sombra-sm); transition: transform var(--transicao), background var(--transicao);
+      white-space: nowrap;
+    }
+    #botao-sacola:hover { background: var(--roxo-escuro); transform: translateY(-1px); }
+    #contador-sacola {
+      background: var(--roxo); color: #fff; min-width: 1.55rem; height: 1.55rem;
+      border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+      font-size: .85rem; padding: 0 .35rem;
+    }
+
+    /* Menu de categorias */
+    nav.categorias {
+      background: #fff; border-bottom: 1px solid var(--borda);
+      display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; padding: .7rem 1rem;
+    }
+    nav.categorias button {
+      background: transparent; border: 2px solid transparent; border-radius: 999px;
+      padding: .45rem 1.1rem; font-weight: 700; color: var(--texto);
+      transition: all var(--transicao);
+    }
+    nav.categorias button:hover { border-color: var(--roxo); color: var(--roxo); }
+    nav.categorias button.ativo { background: var(--preto); color: #fff; }
+
+    main { max-width: 1240px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+
+    /* Banner principal */
+    .hero {
+      position: relative; overflow: hidden; border-radius: 28px; color: #fff;
+      background: radial-gradient(circle at 85% 15%, rgba(196,181,253,.55), transparent 42%),
+                  linear-gradient(120deg, #160b2e 0%, var(--roxo-escuro) 55%, var(--roxo) 100%);
+      padding: clamp(2rem, 5vw, 3.8rem); box-shadow: var(--sombra-md); margin-bottom: 2.2rem;
+    }
+    .hero::after {
+      content: ""; position: absolute; width: 340px; height: 340px; border-radius: 50%;
+      border: 46px solid rgba(255,255,255,.10); right: -110px; bottom: -170px;
+    }
+    .hero .etiqueta { text-transform: uppercase; letter-spacing: .22em; font-size: .78rem; font-weight: 800; color: #ddd6fe; margin: 0 0 .6rem; }
+    .hero h2 { font-size: clamp(2.4rem, 5.5vw, 3.7rem); line-height: .95; letter-spacing: -0.05em; margin: 0 0 .8rem; max-width: 620px; }
+    .hero p { max-width: 520px; margin: 0 0 1.4rem; color: #ede9fe; }
+    .hero a {
+      display: inline-block; background: #fff; color: var(--preto); text-decoration: none;
+      font-weight: 900; padding: .85rem 1.6rem; border-radius: 999px; position: relative; z-index: 1;
+      transition: transform var(--transicao);
+    }
+    .hero a:hover { transform: translateY(-2px); }
+    .hero-numeros { display: flex; gap: 2.2rem; margin-top: 2rem; flex-wrap: wrap; position: relative; z-index: 1; }
+    .hero-numeros strong { display: block; font-family: "Space Grotesk", sans-serif; font-size: 1.5rem; }
+    .hero-numeros span { font-size: .85rem; color: #ddd6fe; }
+
+    /* Barra de ferramentas: ordenação */
+    .ferramentas {
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+      flex-wrap: wrap; margin-bottom: 1.4rem;
+    }
+    .ferramentas p { margin: 0; color: var(--texto-suave); font-weight: 600; }
+    .ferramentas label { font-weight: 700; display: flex; gap: .6rem; align-items: center; }
+    .ferramentas select {
+      padding: .6rem .9rem; border: 2px solid var(--borda); border-radius: 12px; background: #fff; font-weight: 600;
+    }
+
+    /* Seções por categoria */
+    .secao-categoria { margin-bottom: 2.6rem; }
+    .secao-categoria > h2 {
+      font-size: 1.9rem; margin: 0 0 .2rem; display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap;
+    }
+    .secao-categoria > h2::after { content: ""; flex: 1; height: 4px; background: var(--roxo); border-radius: 999px; min-width: 60px; }
+    .secao-categoria > p { margin: 0 0 1.2rem; color: var(--texto-suave); }
+
+    /* Grade: 2 colunas em tela larga, 1 coluna abaixo de 700px */
+    .produtos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.4rem; }
+    .produto {
+      background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio);
+      overflow: hidden; box-shadow: var(--sombra-sm); cursor: pointer;
+      transition: transform var(--transicao), box-shadow var(--transicao);
+      display: flex; flex-direction: column;
+    }
+    .produto:hover { transform: translateY(-5px); box-shadow: var(--sombra-md); }
+    .produto-foto { position: relative; background: #eceae6; }
+    .produto-foto img { width: 100%; height: 320px; object-fit: cover; display: block; transition: transform .45s ease; }
+    .produto:hover .produto-foto img { transform: scale(1.045); }
+    .selo-desconto {
+      position: absolute; top: 1rem; left: 1rem; background: var(--roxo); color: #fff;
+      font-weight: 900; font-size: .85rem; padding: .3rem .7rem; border-radius: 999px;
+    }
+    .selo-novo {
+      position: absolute; top: 1rem; right: 1rem; background: var(--preto); color: #fff;
+      font-weight: 800; font-size: .75rem; letter-spacing: .12em; padding: .3rem .7rem; border-radius: 999px;
+    }
+    .produto-conteudo { padding: 1.15rem 1.25rem 1.3rem; display: flex; flex-direction: column; flex: 1; }
+    .produto-categoria { text-transform: uppercase; letter-spacing: .16em; font-size: .72rem; font-weight: 800; color: var(--roxo); margin: 0; }
+    .produto-conteudo h3 { font-size: 1.28rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; margin: .3rem 0 .35rem; }
+    .avaliacao { color: var(--amarelo); font-size: .95rem; margin: 0 0 .5rem; }
+    .avaliacao span { color: var(--texto-suave); font-size: .85rem; }
+    .preco-antigo { color: var(--texto-suave); text-decoration: line-through; margin: 0; font-size: .95rem; }
+    .preco { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.03em; margin: 0; line-height: 1.15; }
+    .parcelas { color: var(--roxo-escuro); font-weight: 700; margin: .15rem 0 .4rem; font-size: .92rem; }
+    .tamanhos-resumo { color: var(--texto-suave); font-size: .88rem; margin: 0 0 1rem; }
+    .botao-adicionar {
+      margin-top: auto; width: 100%; background: var(--preto); color: #fff; border: none;
+      border-radius: 12px; padding: .85rem 1rem; font-weight: 800;
+      transition: background var(--transicao), transform var(--transicao);
+    }
+    .botao-adicionar:hover { background: var(--roxo); transform: translateY(-1px); }
+    .sem-resultado { text-align: center; color: var(--texto-suave); font-size: 1.05rem; padding: 3rem 1rem; }
+
+    /* Vantagens */
+    .vantagens { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; margin: 1rem 0 2.6rem; }
+    .vantagem {
+      background: #fff; border: 1px solid var(--borda); border-radius: var(--raio);
+      padding: 1.4rem; box-shadow: var(--sombra-sm); transition: transform var(--transicao);
+    }
+    .vantagem:hover { transform: translateY(-4px); }
+    .vantagem .icone { font-size: 1.7rem; }
+    .vantagem h3 { margin: .5rem 0 .3rem; font-size: 1.08rem; }
+    .vantagem p { margin: 0; color: var(--texto-suave); font-size: .94rem; }
+
+    /* Newsletter */
+    .newsletter {
+      background: var(--preto); color: #fff; border-radius: 28px; text-align: center;
+      padding: clamp(2rem, 5vw, 3.2rem); margin-bottom: 1rem;
+    }
+    .newsletter h2 { font-size: clamp(1.8rem, 4vw, 2.5rem); margin: 0 0 .5rem; }
+    .newsletter p { color: #cfcfd4; margin: 0 auto 1.4rem; max-width: 480px; }
+    .newsletter form { display: flex; gap: .7rem; justify-content: center; flex-wrap: wrap; }
+    .newsletter input {
+      padding: .85rem 1.15rem; border-radius: 999px; border: 2px solid #333338;
+      background: #17171a; color: #fff; min-width: min(340px, 90vw);
+    }
+    .newsletter button {
+      background: var(--roxo); color: #fff; border: none; border-radius: 999px;
+      padding: .85rem 1.6rem; font-weight: 900; transition: background var(--transicao);
+    }
+    .newsletter button:hover { background: var(--roxo-escuro); }
+    #mensagem-newsletter { color: #c4b5fd; font-weight: 700; min-height: 1.5em; margin: 1rem 0 0; }
+
+    /* Rodapé */
+    footer { background: var(--preto); color: #d7d7dc; margin-top: 3rem; }
+    .rodape-grade {
+      max-width: 1240px; margin: 0 auto; padding: 3rem 1.25rem 2rem;
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 2rem;
+    }
+    footer h3 { color: #fff; margin: 0 0 .8rem; font-size: 1.05rem; }
+    footer .logo-rodape { font-size: 2rem; letter-spacing: -0.06em; }
+    footer .logo-rodape span { color: var(--roxo); }
+    footer ul { list-style: none; margin: 0; padding: 0; }
+    footer li { margin-bottom: .45rem; }
+    footer a { color: #d7d7dc; text-decoration: none; }
+    footer a:hover { color: #c4b5fd; }
+    .rodape-final { border-top: 1px solid #26262b; text-align: center; padding: 1.2rem; font-size: .9rem; color: #9a9aa2; }
+
+    /* Fundo escuro (modal e carrinho) */
+    .fundo-escuro {
+      position: fixed; inset: 0; background: rgba(13,13,15,.55); backdrop-filter: blur(4px);
+      opacity: 0; pointer-events: none; transition: opacity var(--transicao); z-index: 40;
+    }
+    .fundo-escuro.aberto { opacity: 1; pointer-events: auto; }
+
+    /* Modal de detalhe do produto */
+    .modal {
+      position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+      padding: 1rem; opacity: 0; pointer-events: none; transition: opacity var(--transicao);
+    }
+    .modal.aberto { opacity: 1; pointer-events: auto; }
+    .modal-caixa {
+      background: #fff; border-radius: 26px; box-shadow: var(--sombra-lg);
+      width: min(920px, 100%); max-height: 92vh; overflow-y: auto; position: relative;
+      transform: translateY(16px); transition: transform var(--transicao);
+    }
+    .modal.aberto .modal-caixa { transform: none; }
+    .modal-fechar {
+      position: absolute; top: 1rem; right: 1rem; z-index: 2; width: 2.6rem; height: 2.6rem;
+      border-radius: 50%; border: none; background: var(--preto); color: #fff; font-size: 1.1rem; font-weight: 800;
+    }
+    .modal-grade { display: grid; grid-template-columns: 1fr 1fr; }
+    .modal-foto img { width: 100%; height: 100%; min-height: 420px; object-fit: cover; display: block; }
+    .modal-info { padding: 2rem; }
+    .modal-info h2 { font-size: 2rem; margin: .3rem 0 .4rem; line-height: 1.05; }
+    .modal-descricao { color: var(--texto-suave); }
+    .rotulo { font-weight: 800; margin: 1.2rem 0 .55rem; }
+    .tamanhos { display: flex; gap: .55rem; flex-wrap: wrap; }
+    .tamanho {
+      min-width: 3.1rem; padding: .6rem .8rem; border: 2px solid var(--borda); border-radius: 12px;
+      background: #fff; font-weight: 800; transition: all var(--transicao);
+    }
+    .tamanho:hover { border-color: var(--roxo); }
+    .tamanho.selecionado { background: var(--preto); color: #fff; border-color: var(--preto); }
+    .quantidade { display: inline-flex; align-items: center; gap: 1rem; border: 2px solid var(--borda); border-radius: 999px; padding: .35rem .8rem; }
+    .quantidade button { border: none; background: transparent; font-size: 1.25rem; font-weight: 900; width: 1.8rem; }
+    .quantidade strong { min-width: 1.4rem; text-align: center; font-variant-numeric: tabular-nums; }
+    .modal-acoes { display: flex; gap: .8rem; margin-top: 1.6rem; flex-wrap: wrap; }
+    .modal-acoes .botao-adicionar { flex: 1; min-width: 210px; margin: 0; }
+    .botao-secundario {
+      background: #fff; border: 2px solid var(--preto); border-radius: 12px;
+      padding: .85rem 1.3rem; font-weight: 800;
+    }
+    .parecidos { padding: 0 2rem 2rem; }
+    .parecidos h3 { margin: 0 0 1rem; }
+    .parecidos-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .parecido {
+      border: 1px solid var(--borda); border-radius: 16px; overflow: hidden; cursor: pointer;
+      background: #fff; text-align: left; padding: 0; transition: transform var(--transicao), box-shadow var(--transicao);
+    }
+    .parecido:hover { transform: translateY(-3px); box-shadow: var(--sombra-md); }
+    .parecido img { width: 100%; height: 130px; object-fit: cover; display: block; }
+    .parecido div { padding: .8rem .9rem 1rem; }
+    .parecido strong { display: block; line-height: 1.25; }
+    .parecido span { color: var(--roxo-escuro); font-weight: 800; }
+
+    /* Carrinho (drawer lateral) */
+    .carrinho {
+      position: fixed; top: 0; right: 0; height: 100dvh; width: min(440px, 94vw); z-index: 60;
+      background: #fff; box-shadow: var(--sombra-lg); display: flex; flex-direction: column;
+      transform: translateX(105%); transition: transform .35s cubic-bezier(.4,0,.2,1);
+    }
+    .carrinho.aberto { transform: none; }
+    .carrinho-topo {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.2rem 1.4rem; border-bottom: 1px solid var(--borda);
+    }
+    .carrinho-topo h2 { margin: 0; font-size: 1.45rem; }
+    .carrinho-fechar { border: none; background: var(--roxo-claro); width: 2.5rem; height: 2.5rem; border-radius: 50%; font-weight: 900; }
+    .carrinho-corpo { flex: 1; overflow-y: auto; padding: 0 1.4rem 1rem; }
+    .frete-progresso { background: var(--roxo-claro); border-radius: 14px; padding: .9rem 1rem; margin: 1rem 0 .25rem; font-size: .92rem; font-weight: 600; }
+    .frete-barra { height: 8px; background: #fff; border-radius: 999px; overflow: hidden; margin-top: .55rem; }
+    .frete-barra span { display: block; height: 100%; background: var(--roxo); border-radius: 999px; transition: width .4s ease; }
+    .item-carrinho { display: flex; gap: 1rem; padding: 1.1rem 0; border-bottom: 1px solid var(--borda); }
+    .item-carrinho img { width: 84px; height: 96px; object-fit: cover; border-radius: 14px; background: #eceae6; }
+    .item-info { flex: 1; min-width: 0; }
+    .item-info h3 { margin: 0; font-size: 1rem; line-height: 1.25; }
+    .item-detalhe { color: var(--texto-suave); font-size: .87rem; margin: .2rem 0 .55rem; }
+    .item-linha { display: flex; justify-content: space-between; align-items: center; gap: .8rem; }
+    .item-qtd { display: inline-flex; align-items: center; gap: .65rem; border: 2px solid var(--borda); border-radius: 999px; padding: .15rem .55rem; }
+    .item-qtd button { border: none; background: transparent; font-weight: 900; font-size: 1.05rem; width: 1.4rem; }
+    .item-remover { border: none; background: transparent; color: #c81e1e; font-weight: 700; font-size: .88rem; padding: 0; margin-top: .45rem; }
+    .carrinho-vazio { text-align: center; padding: 3.2rem 1rem; color: var(--texto-suave); }
+    .carrinho-vazio .icone { font-size: 3rem; }
+    .cupom { display: flex; gap: .6rem; margin: 1.2rem 0 .4rem; }
+    .cupom input {
+      flex: 1; min-width: 0; text-transform: uppercase; padding: .75rem 1rem;
+      border: 2px dashed #c9b8f5; border-radius: 12px; background: #fbf9ff; font-weight: 700;
+    }
+    .cupom button { background: var(--preto); color: #fff; border: none; border-radius: 12px; padding: .75rem 1.15rem; font-weight: 800; }
+    #mensagem-cupom { font-size: .9rem; font-weight: 700; min-height: 1.4em; margin: .3rem 0 0; }
+    #mensagem-cupom.sucesso { color: var(--verde); }
+    #mensagem-cupom.erro { color: #c81e1e; }
+    .resumo { border-top: 1px solid var(--borda); margin-top: 1rem; padding-top: 1rem; }
+    .resumo-linha { display: flex; justify-content: space-between; margin-bottom: .45rem; }
+    .resumo-linha.desconto { color: var(--verde); font-weight: 700; }
+    .resumo-linha.frete-gratis { color: var(--verde); font-weight: 800; }
+    .resumo-total { font-size: 1.3rem; font-weight: 900; border-top: 1px solid var(--borda); padding-top: .8rem; margin-top: .8rem; }
+    .resumo-parcelas { color: var(--texto-suave); text-align: right; font-size: .9rem; margin: 0; }
+    .carrinho-rodape { padding: 1.1rem 1.4rem 1.4rem; border-top: 1px solid var(--borda); background: #fff; }
+    #botao-finalizar {
+      width: 100%; background: var(--roxo); color: #fff; border: none; border-radius: 14px;
+      padding: 1rem; font-weight: 900; font-size: 1.05rem; transition: background var(--transicao);
+    }
+    #botao-finalizar:hover:not(:disabled) { background: var(--roxo-escuro); }
+    #botao-finalizar:disabled { background: #c9c9ce; cursor: not-allowed; }
+    #botao-continuar { width: 100%; background: transparent; border: none; font-weight: 800; padding: .8rem; }
+
+    /* Confirmação do pedido */
+    .confirmacao { text-align: center; padding: 2.4rem 2rem; }
+    .confirmacao .icone { font-size: 3.4rem; }
+    .confirmacao h2 { margin: .6rem 0 .4rem; }
+    .confirmacao .numero { font-weight: 900; color: var(--roxo-escuro); }
+    .confirmacao .resumo-pedido { text-align: left; background: var(--fundo); border-radius: 16px; padding: 1.1rem 1.3rem; margin: 1.3rem 0; }
+
+    /* Aviso rápido (toast) */
+    .toast {
+      position: fixed; left: 50%; bottom: 1.4rem; transform: translate(-50%, 90px); z-index: 70;
+      background: var(--preto); color: #fff; font-weight: 700; padding: .85rem 1.4rem; border-radius: 999px;
+      box-shadow: var(--sombra-lg); transition: transform .35s cubic-bezier(.4,0,.2,1); max-width: 92vw; text-align: center;
+    }
+    .toast.mostrar { transform: translate(-50%, 0); }
+
+    /* Responsivo */
+    @media (max-width: 900px) {
+      .vantagens { grid-template-columns: repeat(2, 1fr); }
+      .rodape-grade { grid-template-columns: 1fr 1fr; }
+      .modal-grade { grid-template-columns: 1fr; }
+      .modal-foto img { min-height: 280px; max-height: 340px; }
+    }
+    @media (max-width: 700px) {
+      /* Abaixo de 700px: produtos de 1 em 1 */
+      .produtos { grid-template-columns: 1fr; }
+      header { flex-wrap: wrap; gap: .9rem; padding: .9rem 1rem; }
+      .busca-topo { order: 3; flex-basis: 100%; max-width: none; }
+      .produto-foto img { height: 270px; }
+      .parecidos-grade { grid-template-columns: 1fr 1fr; }
+      .modal-info, .parecidos { padding-left: 1.3rem; padding-right: 1.3rem; }
+    }
+    @media (max-width: 460px) {
+      .vantagens, .rodape-grade { grid-template-columns: 1fr; }
+      .hero-numeros { gap: 1.3rem; }
+    }
+
+    /* ============================================================
+       TEMA ÁRTICO — inspirado na referência enviada pelo Gustavo:
+       azul-acinzentado frio, cards azul-pálidos chanfrados,
+       títulos condensados em caixa alta, microtextos técnicos,
+       grafite decorativo e seção de montanha nevada.
+       ============================================================ */
+    :root {
+      --roxo: #7fa6c9;            /* acento principal: azul-gelo */
+      --roxo-escuro: #4a6b8a;     /* azul-aço escuro */
+      --roxo-claro: #dbe7f2;      /* azul pálido dos cards */
+      --preto: #16222e;           /* azul-noite */
+      --texto: #e8f0f7;
+      --texto-suave: #a9bfd2;
+      --fundo: #3d556e;           /* fundo slate da referência */
+      --cartao: #c9dcee;
+      --borda: #5b7a99;
+    }
+    body {
+      background:
+        linear-gradient(rgba(38,58,78,.88), rgba(38,58,78,.94)),
+        url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1800&q=80") center/cover fixed;
+      color: var(--texto);
+    }
+    h1, h2, h3 { font-family: "Oswald", "Space Grotesk", sans-serif; text-transform: uppercase; letter-spacing: .01em; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, .produto:focus-visible {
+      outline-color: rgba(201,220,238,.8);
+    }
+    /* Microtexto técnico, estilo ficha da referência */
+    .microtexto {
+      font-size: .68rem; letter-spacing: .28em; text-transform: uppercase;
+      color: #c9dcee; margin: 0 0 1rem; font-weight: 600;
+    }
+    .promo-bar { background: #101c28; }
+    .promo-bar strong { color: #a8c8e8; }
+    #promo-contador { background: #2c4a66; }
+    header { background: rgba(22,34,46,.92); border-bottom-color: #33506e; }
+    header h1 { color: #fff; }
+    #busca { background: #22374c; border-color: #7fa6c9; color: #fff; }
+    #busca::placeholder { color: #a9bfd2; }
+    #busca:focus { background: #2a435e; }
+    .busca-topo button { background: #7fa6c9; border-color: #7fa6c9; color: #101c28; }
+    .busca-topo button:hover { background: #a8c8e8; }
+    #botao-sacola { background: #e8f0f7; color: #16222e; }
+    #botao-sacola:hover { background: #c9dcee; }
+    #contador-sacola { background: #2c4a66; }
+    nav.categorias { background: rgba(22,34,46,.85); border-bottom-color: #33506e; }
+    nav.categorias button { color: #dbe7f2; }
+    nav.categorias button:hover { border-color: #a8c8e8; color: #fff; }
+    nav.categorias button.ativo { background: #e8f0f7; color: #16222e; }
+
+    /* Hero de coleção */
+    .hero {
+      border-radius: 6px;
+      background:
+        linear-gradient(100deg, rgba(16,28,40,.88) 30%, rgba(44,74,102,.45) 65%, rgba(22,34,46,.25)),
+        url("https://images.unsplash.com/photo-1458668383970-8ddd3927deed?auto=format&fit=crop&w=1600&q=80") center 30%/cover;
+      min-height: 520px; display: flex; flex-direction: column; justify-content: center;
+    }
+    .hero::before {
+      /* grafite decorativo desfocado ao fundo (texto nosso, sem copiar a arte) */
+      content: "NORDZ"; position: absolute; right: 2%; top: 6%;
+      font-family: "Oswald", sans-serif; font-weight: 700; font-size: clamp(5rem, 14vw, 11rem);
+      color: rgba(255,255,255,.20); filter: blur(3px); transform: rotate(-6deg) skewX(-12deg);
+      letter-spacing: -.04em; pointer-events: none;
+    }
+    .hero::after { display: none; }
+    .hero h2 { font-size: clamp(3rem, 7vw, 5.2rem); line-height: .95; color: #fff; position: relative; z-index: 1; }
+    .hero h2 sup { font-size: .32em; vertical-align: super; }
+    .hero p { color: #dbe7f2; position: relative; z-index: 1; }
+    .hero-ficha {
+      display: flex; gap: 2.4rem; flex-wrap: wrap; position: relative; z-index: 1;
+      font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: #c9dcee; margin-bottom: 1.6rem;
+    }
+    .hero-acoes { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; position: relative; z-index: 1; }
+    .hero a { background: #e8f0f7; color: #16222e; border-radius: 4px; text-transform: uppercase; letter-spacing: .12em; font-size: .85rem; }
+    .hero .botao-circular {
+      width: 74px; height: 74px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+      background: transparent; border: 1.5px solid rgba(232,240,247,.75); color: #fff; font-size: 1.5rem; padding: 0;
+    }
+    .hero-preco span { display: block; font-size: .65rem; letter-spacing: .26em; color: #c9dcee; }
+    .hero-preco strong { font-family: "Oswald", sans-serif; font-size: 1.7rem; color: #fff; }
+    .hero-miniaturas { position: absolute; right: 2rem; bottom: 6.5rem; display: flex; gap: .8rem; align-items: flex-end; z-index: 1; }
+    .hero-miniaturas figure { margin: 0; }
+    .hero-miniaturas img {
+      width: 92px; height: 128px; object-fit: cover; display: block;
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    }
+    .hero-miniaturas figcaption, .hero-numeracao { font-size: .68rem; letter-spacing: .3em; color: #dbe7f2; margin-top: .35rem; }
+    .hero-numeros span { color: #c9dcee; }
+
+    .ferramentas p { color: #dbe7f2; }
+    .ferramentas label { color: #fff; text-transform: uppercase; font-size: .8rem; letter-spacing: .14em; }
+    .ferramentas select { background: #22374c; color: #fff; border-color: #5b7a99; border-radius: 4px; }
+    .secao-categoria > h2 { color: #fff; font-size: 2.3rem; }
+    .secao-categoria > h2::after { background: #a8c8e8; height: 2px; }
+    .secao-categoria > p { color: #c9dcee; font-size: .8rem; letter-spacing: .18em; text-transform: uppercase; }
+
+    /* Cards azul-pálidos com cantos chanfrados */
+    .produto {
+      background: linear-gradient(180deg, #d7e6f3, #b9d2e8);
+      border: none; border-radius: 0; color: #16222e;
+      clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 26px 100%, 0 calc(100% - 26px));
+    }
+    .produto-foto { background: #a9c6de; }
+    .produto-categoria { color: #4a6b8a; }
+    .produto-conteudo h3 { color: #16222e; font-size: 1.15rem; }
+    .avaliacao span, .preco-antigo, .tamanhos-resumo { color: #4a6b8a; }
+    .preco { color: #101c28; }
+    .parcelas { color: #2c4a66; }
+    .selo-desconto { background: #16222e; border-radius: 3px; }
+    .selo-novo { background: #e8f0f7; color: #16222e; border-radius: 3px; }
+    .botao-adicionar { background: #16222e; border-radius: 4px; text-transform: uppercase; letter-spacing: .1em; font-size: .88rem; }
+    .botao-adicionar:hover { background: #2c4a66; }
+    .sem-resultado { color: #dbe7f2; }
+
+    /* Slogan com montanha nevada */
+    .slogan-montanha {
+      position: relative; overflow: hidden; border-radius: 6px; margin: 1rem 0 2.6rem;
+      padding: clamp(2.4rem, 6vw, 4.5rem); min-height: 460px;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      background:
+        linear-gradient(180deg, rgba(22,34,46,.25), rgba(16,28,40,.72) 78%),
+        url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=80") center 65%/cover;
+    }
+    .slogan-montanha .grafite {
+      position: absolute; top: 4%; left: 50%; transform: translateX(-50%) rotate(-4deg) skewX(-14deg);
+      font-family: "Oswald", sans-serif; font-weight: 700; font-size: clamp(4.5rem, 15vw, 12rem);
+      color: rgba(255,255,255,.55); filter: blur(2.5px); margin: 0; letter-spacing: -.03em; pointer-events: none;
+    }
+    .slogan-montanha h2 { color: #fff; font-size: clamp(2.2rem, 5.5vw, 4rem); line-height: 1; margin: 0; position: relative; }
+    .slogan-montanha .microtexto { position: relative; }
+    .slogan-direita { position: absolute; right: clamp(1.4rem, 4vw, 3rem); bottom: 6.5rem; text-align: right; max-width: 220px; }
+    .codigo-barras {
+      position: absolute; right: clamp(1.4rem, 4vw, 3rem); bottom: 1.6rem; margin: 0;
+      font-family: monospace; letter-spacing: .18em; color: rgba(255,255,255,.85); font-size: 1.05rem;
+    }
+
+    .vantagem { background: rgba(22,34,46,.72); border-color: #33506e; border-radius: 6px; color: #e8f0f7; }
+    .vantagem p { color: #a9bfd2; }
+    .newsletter { background: #101c28; border-radius: 6px; }
+    .newsletter p { color: #a9bfd2; }
+    .newsletter input { background: #1b2c3e; border-color: #33506e; border-radius: 4px; }
+    .newsletter button { background: #7fa6c9; color: #101c28; border-radius: 4px; text-transform: uppercase; letter-spacing: .1em; }
+    .newsletter button:hover { background: #a8c8e8; }
+    #mensagem-newsletter { color: #a8c8e8; }
+    footer { background: #101c28; color: #a9bfd2; }
+    footer a { color: #a9bfd2; }
+    footer a:hover { color: #fff; }
+    footer .logo-rodape span { color: #7fa6c9; }
+    .rodape-final { border-top-color: #22374c; color: #7d97ad; }
+
+    /* Modal e sacola no tema frio */
+    .modal-caixa { background: #eef4fa; color: #16222e; border-radius: 8px; }
+    .modal-descricao { color: #4a6b8a; }
+    .tamanho { border-color: #b9d2e8; }
+    .tamanho:hover { border-color: #4a6b8a; }
+    .tamanho.selecionado { background: #16222e; border-color: #16222e; }
+    .quantidade { border-color: #b9d2e8; }
+    .botao-secundario { border-color: #16222e; color: #16222e; border-radius: 4px; }
+    .parecido { border-color: #b9d2e8; color: #16222e; border-radius: 4px; }
+    .parecido span { color: #2c4a66; }
+    .carrinho { background: #eef4fa; color: #16222e; }
+    .carrinho-topo, .carrinho-rodape { border-color: #d3e2ef; background: #eef4fa; }
+    .frete-progresso { background: #dbe7f2; }
+    .frete-barra span { background: #4a6b8a; }
+    .item-carrinho { border-bottom-color: #d3e2ef; }
+    .item-detalhe, .resumo-parcelas, .carrinho-vazio { color: #4a6b8a; }
+    .item-qtd { border-color: #b9d2e8; }
+    .cupom input { border-color: #a9c6de; background: #fff; color: #16222e; }
+    .cupom button { background: #16222e; }
+    .resumo, .resumo-total { border-color: #d3e2ef; }
+    #botao-finalizar { background: #2c4a66; border-radius: 4px; text-transform: uppercase; letter-spacing: .1em; }
+    #botao-finalizar:hover:not(:disabled) { background: #16222e; }
+    #botao-continuar { color: #16222e; }
+    .confirmacao .numero { color: #2c4a66; }
+    .confirmacao .resumo-pedido { background: #dbe7f2; }
+    .toast { background: #101c28; }
+
+    @media (max-width: 900px) {
+      .hero-miniaturas { display: none; }
+      .slogan-direita { display: none; }
+    }
+
+    /* ============================================================
+       LAYOUT MISTURADO — estrutura inspirada no imperiummagnata
+       (header/menu em pílula, hero com círculo, ofertas, FEEDBACK)
+       mantendo a identidade ÁRTICA: azul-gelo no lugar do dourado.
+       ============================================================ */
+    .topo-fixo { position: sticky; top: 0; z-index: 30; }
+    .topo-fixo header { position: static; }
+    header { padding: .85rem 1.5rem; }
+    .acoes-topo { display: flex; gap: .6rem; align-items: center; white-space: nowrap; }
+    /* BAG em contorno + botão preenchido, os dois em pílula */
+    #botao-sacola {
+      background: transparent; color: #e8f0f7; border: 1.5px solid #7fa6c9;
+      border-radius: 999px; padding: .65rem 1.25rem; letter-spacing: .14em;
+      font-size: .85rem; text-transform: uppercase; box-shadow: none;
+    }
+    #botao-sacola:hover { background: rgba(127,166,201,.18); }
+    #contador-sacola { background: transparent; color: #a8c8e8; min-width: auto; height: auto; padding: 0; font-size: .85rem; }
+    #botao-entrar {
+      background: #a8c8e8; color: #101c28; border: 1.5px solid #a8c8e8;
+      border-radius: 999px; padding: .65rem 1.25rem; font-weight: 800;
+      letter-spacing: .14em; font-size: .85rem; text-transform: uppercase;
+      transition: background var(--transicao), transform var(--transicao);
+    }
+    #botao-entrar:hover { background: #e8f0f7; transform: translateY(-1px); }
+    #busca { border-radius: 999px 0 0 999px; }
+    .busca-topo button { border-radius: 0 999px 999px 0; text-transform: uppercase; letter-spacing: .1em; font-size: .85rem; }
+
+    /* Menu em contêiner pílula larga (grafite azulado, borda fina) */
+    nav.categorias {
+      background: transparent; border-bottom: none; padding: .7rem 1rem .9rem;
+      max-width: 1400px; margin: 0 auto;
+    }
+    .menu-pilula {
+      display: flex; gap: .35rem; justify-content: center; flex-wrap: wrap;
+      background: rgba(22,34,46,.92); border: 1px solid #33506e; border-radius: 999px;
+      padding: .45rem; box-shadow: var(--sombra-md); width: 100%;
+    }
+    nav.categorias button {
+      border-radius: 999px; text-transform: uppercase; letter-spacing: .12em;
+      font-size: .78rem; padding: .55rem 1.05rem;
+    }
+    nav.categorias button.ativo { background: #a8c8e8; color: #101c28; }
+
+    main { max-width: 1400px; }
+    section[id], .ferramentas[id] { scroll-margin-top: 150px; }
+
+    /* Hero centralizado com círculo de glow (logo dentro) */
+    .hero { text-align: center; align-items: center; }
+    .hero-circulo {
+      width: 168px; height: 168px; border-radius: 50%; margin: 0 auto 1.4rem;
+      border: 2px solid #a8c8e8; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: .15rem; position: relative; z-index: 1;
+      background: radial-gradient(circle, rgba(168,200,232,.22), rgba(16,28,40,.35) 70%);
+      box-shadow: 0 0 0 10px rgba(168,200,232,.08), 0 0 55px rgba(168,200,232,.55), inset 0 0 35px rgba(168,200,232,.35);
+    }
+    .hero-circulo strong { font-family: "Oswald", sans-serif; font-size: 2rem; letter-spacing: .06em; color: #fff; line-height: 1; }
+    .hero-circulo strong span { color: #a8c8e8; }
+    .hero-circulo small { font-size: .58rem; letter-spacing: .34em; color: #c9dcee; text-transform: uppercase; }
+    .hero p { margin-left: auto; margin-right: auto; }
+    .hero-ficha, .hero-acoes, .hero-numeros { justify-content: center; }
+    .hero .botao-explorar {
+      background: transparent; color: #fff; border: 1.5px solid #a8c8e8;
+      border-radius: 999px; padding: .9rem 2.4rem; letter-spacing: .22em;
+    }
+    .hero .botao-explorar:hover { background: rgba(168,200,232,.18); }
+
+    /* Fileira horizontal de ofertas */
+    .ofertas { margin-bottom: 2.6rem; }
+    .ofertas .microtexto { color: #a8c8e8; }
+    .ofertas-fileira {
+      display: flex; gap: 1.1rem; overflow-x: auto; padding-bottom: .8rem;
+      scroll-snap-type: x mandatory; scrollbar-width: thin;
+    }
+    .oferta-card {
+      flex: 0 0 min(340px, 82vw); scroll-snap-align: start; text-decoration: none;
+      background: linear-gradient(135deg, rgba(44,74,102,.92), rgba(22,34,46,.94));
+      border: 1px solid #33506e; border-radius: 22px; padding: 1.5rem; color: #e8f0f7;
+      transition: transform var(--transicao), border-color var(--transicao);
+    }
+    .oferta-card:hover { transform: translateY(-4px); border-color: #7fa6c9; }
+    .oferta-badge {
+      display: inline-block; background: #a8c8e8; color: #101c28; font-weight: 900;
+      font-size: .72rem; letter-spacing: .16em; text-transform: uppercase;
+      padding: .32rem .8rem; border-radius: 999px; margin-bottom: .9rem;
+    }
+    .oferta-card h3 { margin: 0 0 .35rem; font-size: 1.55rem; color: #fff; }
+    .oferta-card p { margin: 0; color: #a9bfd2; font-size: .94rem; }
+
+    /* Cabeçalho de cada categoria: título à esquerda, seletores à direita */
+    .secao-topo { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+    .secao-topo h2 { color: #fff; font-size: 2.3rem; margin: 0; }
+    .secao-topo h2 .destaque { color: #a8c8e8; }
+    .secao-seletores { display: flex; gap: .6rem; flex-wrap: wrap; }
+    .secao-seletores select {
+      background: rgba(22,34,46,.9); color: #e8f0f7; border: 1px solid #33506e;
+      border-radius: 999px; padding: .5rem .95rem; font-weight: 600; font-size: .85rem;
+    }
+    .secao-categoria > p { margin-top: .35rem; }
+
+    /* Grade: 4 colunas (tela larga) → 2 (média) → 1 (abaixo de 700px) */
+    .produtos { grid-template-columns: repeat(4, 1fr); gap: 1.15rem; }
+    .produto-foto img { height: 250px; }
+    .selo-mais-vendido {
+      position: absolute; bottom: .8rem; left: .8rem; background: #a8c8e8; color: #101c28;
+      font-weight: 900; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase;
+      padding: .32rem .75rem; border-radius: 999px;
+    }
+    /* Preço à esquerda + chips de tamanho à direita, direto no card */
+    .preco-e-tamanhos { display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem; flex-wrap: wrap; }
+    .chips-tamanho { display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
+    .chip-tamanho {
+      min-width: 2.15rem; padding: .32rem .55rem; border: 1.5px solid #8fb0cc; border-radius: 999px;
+      background: rgba(255,255,255,.35); color: #16222e; font-weight: 800; font-size: .8rem;
+      transition: all var(--transicao);
+    }
+    .chip-tamanho:hover { border-color: #16222e; }
+    .chip-tamanho.esgotado { opacity: .4; text-decoration: line-through; cursor: not-allowed; }
+    .tamanho.esgotado { opacity: .45; text-decoration: line-through; cursor: not-allowed; }
+    .botao-adicionar:disabled, .botao-secundario:disabled { opacity: .5; cursor: not-allowed; }
+    .chip-tamanho.selecionado { background: #16222e; color: #e8f0f7; border-color: #16222e; }
+    .botao-adicionar { border-radius: 999px; }
+    .botao-secundario, .tamanho, .cupom button, #botao-finalizar { border-radius: 999px; }
+    .cupom input { border-radius: 999px; }
+    .newsletter input, .newsletter button { border-radius: 999px; }
+
+    /* FEEDBACK: depoimentos */
+    .feedback { margin: 1rem 0 2.6rem; }
+    .feedback > h2 { color: #fff; font-size: 2.3rem; margin: 0 0 1.2rem; }
+    .feedback > h2 .destaque { color: #a8c8e8; }
+    .feedback-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.15rem; }
+    .depoimento {
+      background: rgba(22,34,46,.78); border: 1px solid #33506e; border-radius: 22px;
+      padding: 1.5rem; margin: 0; box-shadow: var(--sombra-sm);
+    }
+    .depoimento .estrelas { color: #a8c8e8; letter-spacing: .2em; margin: 0 0 .7rem; }
+    .depoimento blockquote { margin: 0 0 1rem; color: #dbe7f2; }
+    .depoimento figcaption { font-weight: 800; text-transform: uppercase; letter-spacing: .16em; font-size: .8rem; color: #fff; }
+    .depoimento figcaption span { display: block; color: #a9bfd2; font-weight: 600; letter-spacing: .08em; margin-top: .2rem; }
+
+    footer h3 { text-transform: uppercase; letter-spacing: .14em; font-size: .95rem; }
+    footer .logo-rodape { text-transform: none; letter-spacing: -0.06em; font-size: 2rem; }
+    .rodape-grade { max-width: 1400px; }
+
+    @media (max-width: 1100px) {
+      .produtos { grid-template-columns: repeat(2, 1fr); }
+      .produto-foto img { height: 300px; }
+    }
+    @media (max-width: 900px) {
+      .feedback-grade { grid-template-columns: 1fr; }
+      .menu-pilula { border-radius: 26px; }
+    }
+    @media (max-width: 700px) {
+      .produtos { grid-template-columns: 1fr; }
+      .produto-foto img { height: 270px; }
+      .acoes-topo { order: 2; margin-left: auto; }
+      #botao-entrar { display: none; } /* no celular fica só a BAG */
+      .hero-circulo { width: 132px; height: 132px; }
+      section[id], .ferramentas[id] { scroll-margin-top: 190px; }
+    }
+
+    /* Pesquisa compacta em pílula no canto direito (formato Magnata) */
+    header { justify-content: space-between; }
+    .acoes-topo { margin-left: auto; }
+    .busca-topo {
+      flex: none; max-width: none; margin: 0; align-items: center; gap: .35rem;
+      border: 1.5px solid #7fa6c9; border-radius: 999px; padding: .3rem .9rem;
+      background: rgba(34,55,76,.55); transition: border-color var(--transicao), background var(--transicao);
+    }
+    .busca-topo:focus-within { border-color: #a8c8e8; background: #22374c; }
+    .busca-icone { font-size: .85rem; }
+    #busca {
+      width: 118px; padding: .35rem 0; border: none; border-radius: 0;
+      background: transparent; color: #fff; transition: width .3s ease;
+    }
+    #busca:focus { width: 230px; background: transparent; }
+    @media (max-width: 700px) {
+      .busca-topo { order: 0; flex: none; }
+      #busca { width: 78px; }
+      #busca:focus { width: 150px; }
+    }
+
+    /* ============================================================
+       AJUSTE (pedido do Gustavo): menu reto rolável de lado +
+       produtos de dois em dois em todas as larguras
+       ============================================================ */
+    /* Menu em uma linha reta: não quebra, arrasta para o lado */
+    .menu-pilula {
+      flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+      justify-content: flex-start; scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      /* fade nas bordas indicando que dá para arrastar */
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+              mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+    }
+    .menu-pilula::-webkit-scrollbar { display: none; }
+    nav.categorias button { flex: 0 0 auto; white-space: nowrap; }
+    @media (max-width: 900px) { .menu-pilula { border-radius: 999px; } }
+
+    /* Produtos de dois em dois: um quadradinho do lado do outro,
+       nas categorias, em qualquer largura (celular inclusive).
+       Contêiner limitado para o card não ficar gigante no desktop. */
+    .produtos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: 980px; margin-inline: auto; gap: 1.15rem;
+    }
+    .produto-foto img { height: 320px; }
+    @media (max-width: 1100px) { .produto-foto img { height: 300px; } }
+    @media (max-width: 700px) {
+      .produtos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+      .produto-foto img { height: 185px; }
+      .produto-conteudo { padding: .7rem .7rem .85rem; }
+      .produto-categoria { font-size: .6rem; letter-spacing: .12em; }
+      .produto-conteudo h3 { font-size: .98rem; }
+      .avaliacao { font-size: .8rem; }
+      .avaliacao span { font-size: .72rem; }
+      .preco-antigo { font-size: .8rem; }
+      .preco { font-size: 1.18rem; }
+      .parcelas { font-size: .76rem; }
+      .preco-e-tamanhos { flex-direction: column; gap: .45rem; }
+      .chips-tamanho { justify-content: flex-start; gap: .28rem; }
+      .chip-tamanho { min-width: 1.85rem; padding: .26rem .42rem; font-size: .72rem; }
+      .botao-adicionar { padding: .65rem .4rem; font-size: .74rem; letter-spacing: .04em; }
+      .selo-desconto, .selo-novo, .selo-mais-vendido { font-size: .62rem; padding: .22rem .5rem; }
+      .selo-desconto, .selo-novo { top: .55rem; }
+      .selo-desconto { left: .55rem; } .selo-novo { right: .55rem; }
+      .selo-mais-vendido { left: .55rem; bottom: .55rem; }
+    }
+
+    /* Tênis: fileira horizontal para arrastar para o lado */
+    .produtos.fileira-tenis {
+      display: flex; overflow-x: auto; overflow-y: hidden; max-width: none;
+      padding-bottom: .9rem; scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+              mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+    }
+    .produtos.fileira-tenis .produto { flex: 0 0 min(310px, 80vw); scroll-snap-align: start; }
+    @media (max-width: 700px) {
+      .produtos.fileira-tenis .produto { flex-basis: 72vw; }
+    }
+
+    /* Sugestões da busca (autocomplete): painel abaixo da pílula de pesquisa.
+       Ancorado nas ações do topo (direita da tela) pra não vazar no celular. */
+    .acoes-topo { position: relative; }
+    .busca-sugestoes {
+      position: absolute; top: calc(100% + .55rem); right: 0; z-index: 80;
+      width: min(360px, calc(100vw - 1.5rem)); max-height: min(420px, 70dvh);
+      overflow-y: auto; padding: .45rem; text-align: left; white-space: normal;
+      background: #1b2c3e; border: 1.5px solid #7fa6c9; border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(4, 12, 20, .55);
+    }
+    .busca-sugestoes[hidden] { display: none; }
+    .sugestao-titulo {
+      margin: 0; padding: .45rem .6rem .3rem; color: #a9bfd2;
+      font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .16em;
+    }
+    .sugestao-item {
+      display: flex; align-items: center; gap: .7rem; width: 100%;
+      padding: .5rem .6rem; background: transparent; border: 0; border-radius: 12px;
+      color: #fff; font: inherit; text-align: left; cursor: pointer;
+    }
+    .sugestao-item:hover, .sugestao-item.destacada { background: #22374c; }
+    .sugestao-item.destacada { outline: 1px solid #7fa6c9; }
+    .sugestao-item img {
+      flex: none; width: 44px; height: 44px; object-fit: cover;
+      border-radius: 10px; background: #22374c;
+    }
+    .sugestao-info { flex: 1; min-width: 0; }
+    .sugestao-nome {
+      display: block; font-weight: 700; font-size: .92rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sugestao-nome mark { background: transparent; color: #a8c8e8; }
+    .sugestao-categoria {
+      display: block; margin-top: .1rem; color: #a9bfd2;
+      font-size: .72rem; text-transform: uppercase; letter-spacing: .1em;
+    }
+    .sugestao-preco { color: #a8c8e8; font-weight: 800; font-size: .9rem; white-space: nowrap; }
+    .sugestoes-populares { display: flex; flex-wrap: wrap; gap: .4rem; padding: .3rem .6rem .55rem; }
+    .sugestao-termo {
+      padding: .32rem .75rem; background: rgba(34, 55, 76, .6);
+      border: 1px solid #7fa6c9; border-radius: 999px;
+      color: #dbe7f2; font: inherit; font-size: .82rem; cursor: pointer;
+    }
+    .sugestao-termo:hover, .sugestao-termo.destacada { background: #a8c8e8; color: #101c28; }
+    .sugestao-vazia { margin: 0; padding: .6rem; color: #dbe7f2; font-size: .9rem; }
+
+    /* BAG na reta do logo NORDZ + busca larga e solta:
+       a busca fica mais pro centro do topo, com respiro dos dois lados,
+       separada do logo e do conjunto BAG/ENTRAR (pedido do Gustavo). */
+    header { flex-wrap: nowrap; align-items: center; gap: 1.2rem; }
+    header h1 { line-height: 1; align-self: center; }
+    .acoes-topo {
+      flex: 1; min-width: 0; align-items: center; justify-content: flex-end;
+      gap: 1.4rem; /* respiro entre busca, BAG e ENTRAR */
+    }
+    /* margin-inline: auto centraliza a busca no espaço livre do topo,
+       longe do logo à esquerda e da BAG à direita */
+    .busca-topo { margin-inline: auto; min-width: 0; }
+    .busca-topo, #botao-sacola, #botao-entrar { min-height: 2.75rem; align-self: center; }
+    #botao-sacola { display: inline-flex; align-items: center; justify-content: center; }
+    #busca { width: min(190px, 24vw); min-width: 0; }
+    #busca:focus { width: min(320px, 36vw); }
+    @media (max-width: 900px) {
+      .acoes-topo { gap: 1rem; }
+      #busca { width: min(170px, 20vw); }
+      #busca:focus { width: min(260px, 28vw); }
+    }
+    @media (max-width: 700px) {
+      header { gap: .7rem; padding: .75rem .8rem; }
+      header h1 { font-size: 1.4rem; }
+      /* mesmo no celular a busca fica separada da BAG:
+         gap visível e a busca encolhe um pouco ao focar pra não vazar */
+      .acoes-topo { gap: .9rem; }
+      .busca-topo { padding-inline: .65rem; }
+      #botao-sacola { padding: .55rem .75rem; }
+      #busca { width: min(112px, 27vw); }
+      #busca:focus { width: min(148px, 30vw); }
+    }
+
+    /* Buscando: o menu de categorias some (fade, sem pular o layout —
+       o espaço fica reservado) e as sugestões ficam por cima de tudo do topo.
+       O header ganha camada própria acima do menu: sem isso, o menu (que vem
+       depois no HTML) pintava por cima do painel de sugestões. */
+    .topo-fixo header { position: relative; z-index: 2; }
+    .topo-fixo nav.categorias {
+      position: relative; z-index: 1;
+      transition: opacity .25s ease, transform .25s ease, visibility .25s;
+    }
+    .topo-fixo.buscando nav.categorias {
+      opacity: 0; visibility: hidden; transform: translateY(-8px);
+      pointer-events: none;
+    }
+    .busca-sugestoes { z-index: 90; }
+
+    /* BAG mais fixa e envolvida/destacada (pedido do Gustavo):
+       sempre visível no topo fixo, preenchida em azul-gelo com glow,
+       contador em selo escuro bem visível e sem deslocar no hover. */
+    .topo-fixo { position: sticky; top: 0; z-index: 30; }
+    .topo-fixo header {
+      background: rgba(18,30,43,.97);
+      box-shadow: 0 10px 28px rgba(8,16,25,.35);
+    }
+    #botao-sacola {
+      position: relative; z-index: 3; flex: 0 0 auto;
+      display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+      background: linear-gradient(180deg, #eef6fd, #a8c8e8);
+      color: #101c28; border: 2px solid #e8f0f7; border-radius: 999px;
+      padding: .62rem .72rem .62rem 1.15rem;
+      font-weight: 900; letter-spacing: .16em;
+      box-shadow:
+        0 0 0 3px rgba(168,200,232,.22),
+        0 8px 22px rgba(8,16,25,.38),
+        0 0 18px rgba(168,200,232,.45);
+      transition: background var(--transicao), box-shadow var(--transicao), filter var(--transicao);
+    }
+    #botao-sacola:hover {
+      background: linear-gradient(180deg, #ffffff, #c9dcee);
+      transform: none; /* fixa: não desloca */
+      filter: brightness(1.04);
+      box-shadow:
+        0 0 0 3px rgba(201,220,238,.30),
+        0 10px 26px rgba(8,16,25,.42),
+        0 0 24px rgba(168,200,232,.60);
+    }
+    #botao-sacola:focus-visible {
+      outline: 3px solid rgba(232,240,247,.95); outline-offset: 3px;
+    }
+    #contador-sacola {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 1.65rem; height: 1.65rem; padding: 0 .42rem;
+      background: #16222e; color: #e8f0f7; border: 1px solid rgba(232,240,247,.65);
+      border-radius: 999px; font-size: .9rem; font-weight: 900; letter-spacing: 0;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 3px 10px rgba(8,16,25,.35);
+    }
+    @media (max-width: 700px) {
+      #botao-sacola { padding: .5rem .55rem .5rem .8rem; gap: .4rem; font-size: .8rem; }
+      #contador-sacola { min-width: 1.5rem; height: 1.5rem; font-size: .85rem; }
+      /* compensa o selo pra busca não ser empurrada no celular */
+      #busca:focus { width: min(140px, 29vw); }
+    }
+    /* ============================================================
+       CHECKOUT (finalizar compra) — etapas, pagamento e parcelas.
+       Simulação: nenhum pagamento real, nada sai do navegador.
+       ============================================================ */
+    .checkout-caixa { width: min(1060px, 100%); }
+    .checkout { padding: 1.8rem 2rem 2rem; color: #16222e; }
+    .checkout-topo { padding-right: 2.6rem; }
+    .checkout-topo h2 { margin: .2rem 0 .3rem; font-size: 1.9rem; }
+    .checkout-topo .microtexto { color: #4a6b8a; margin-bottom: .4rem; }
+    .checkout-aviso {
+      background: #dbe7f2; border: 1px solid #a9c6de; border-radius: 12px;
+      padding: .65rem .95rem; font-size: .9rem; font-weight: 600; margin: .8rem 0 1.2rem;
+    }
+    /* Indicador de etapas */
+    .checkout-etapas {
+      display: flex; gap: .45rem; flex-wrap: wrap; list-style: none;
+      margin: 0 0 1.4rem; padding: 0;
+    }
+    .checkout-etapas li { flex: 1 1 120px; }
+    .checkout-etapa-botao {
+      width: 100%; display: flex; align-items: center; gap: .55rem;
+      padding: .6rem .8rem; border-radius: 999px; border: 1.5px solid #b9d2e8;
+      background: #fff; color: #4a6b8a; font-weight: 800; font-size: .85rem;
+      text-transform: uppercase; letter-spacing: .06em; text-align: left;
+      transition: all var(--transicao);
+    }
+    .checkout-etapa-botao .numero-etapa {
+      flex: none; width: 1.55rem; height: 1.55rem; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #dbe7f2; color: #2c4a66; font-size: .82rem;
+    }
+    .checkout-etapa-botao.atual { background: #16222e; border-color: #16222e; color: #e8f0f7; }
+    .checkout-etapa-botao.atual .numero-etapa { background: #a8c8e8; color: #101c28; }
+    .checkout-etapa-botao.validada { border-color: #4a6b8a; color: #2c4a66; cursor: pointer; }
+    .checkout-etapa-botao.validada .numero-etapa { background: #4a6b8a; color: #fff; }
+    .checkout-etapa-botao:disabled { opacity: .65; cursor: not-allowed; }
+    /* Grade: formulário + resumo sempre visível */
+    .checkout-grade {
+      display: grid; grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 1.6rem; align-items: start;
+    }
+    .checkout-painel h3 { margin: 0 0 1rem; font-size: 1.25rem; }
+    .checkout-resumo {
+      background: #dbe7f2; border: 1px solid #b9d2e8; border-radius: 18px;
+      padding: 1.15rem 1.2rem; position: sticky; top: 0;
+    }
+    .checkout-resumo h3 { margin: 0 0 .9rem; font-size: 1.05rem; }
+    .checkout-resumo-itens { display: grid; gap: .75rem; margin-bottom: 1rem; max-height: 260px; overflow-y: auto; }
+    .checkout-resumo-item { display: flex; gap: .7rem; align-items: center; }
+    .checkout-resumo-item img {
+      flex: none; width: 48px; height: 56px; object-fit: cover;
+      border-radius: 10px; background: #c9dcee;
+    }
+    .checkout-resumo-item .info { flex: 1; min-width: 0; }
+    .checkout-resumo-item strong { display: block; font-size: .9rem; line-height: 1.25; }
+    .checkout-resumo-item span { color: #4a6b8a; font-size: .82rem; }
+    .checkout-resumo .resumo { border-top-color: #b9d2e8; margin-top: .4rem; }
+    .checkout-resumo .resumo-total { border-top-color: #b9d2e8; }
+    .checkout-resumo .resumo-parcelas { color: #2c4a66; font-weight: 700; }
+    .checkout-selo-seguro { margin: .9rem 0 0; font-size: .82rem; color: #4a6b8a; font-weight: 600; }
+    /* Campos do formulário */
+    .checkout-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .campo { display: grid; gap: .35rem; align-content: start; }
+    .campo.largo { grid-column: 1 / -1; }
+    .campo label { font-weight: 800; font-size: .9rem; }
+    .campo label .opcional { color: #4a6b8a; font-weight: 600; }
+    .campo input, .campo select {
+      width: 100%; padding: .8rem 1rem; border: 1.5px solid #a9c6de; border-radius: 12px;
+      background: #fff; color: #16222e; transition: border-color var(--transicao), box-shadow var(--transicao);
+    }
+    .campo input:focus, .campo select:focus {
+      outline: none; border-color: #2c4a66; box-shadow: 0 0 0 3px rgba(127,166,201,.35);
+    }
+    .campo input[aria-invalid="true"], .campo select[aria-invalid="true"] { border-color: #c81e1e; }
+    .campo .erro-campo { display: none; color: #c81e1e; font-size: .85rem; font-weight: 700; margin: 0; }
+    .campo.com-erro .erro-campo { display: block; }
+    .campo .dica-campo { color: #4a6b8a; font-size: .82rem; margin: 0; }
+    /* Cartões de escolha (frete e pagamento) */
+    .opcoes-escolha { display: grid; gap: .8rem; margin-bottom: 1.1rem; }
+    .opcao-escolha {
+      display: flex; gap: .9rem; align-items: flex-start; width: 100%; text-align: left;
+      padding: 1rem 1.1rem; border: 1.5px solid #b9d2e8; border-radius: 16px;
+      background: #fff; color: #16222e; transition: all var(--transicao);
+    }
+    .opcao-escolha:hover { border-color: #4a6b8a; }
+    .opcao-escolha.selecionada {
+      border-color: #16222e; background: #eef4fa;
+      box-shadow: 0 0 0 2px rgba(22,34,46,.15);
+    }
+    .opcao-escolha .radio-visual {
+      flex: none; width: 1.3rem; height: 1.3rem; margin-top: .15rem; border-radius: 50%;
+      border: 2px solid #8fb0cc; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .opcao-escolha.selecionada .radio-visual { border-color: #16222e; }
+    .opcao-escolha.selecionada .radio-visual::after {
+      content: ""; width: .65rem; height: .65rem; border-radius: 50%; background: #16222e;
+    }
+    .opcao-escolha .opcao-texto { flex: 1; min-width: 0; }
+    .opcao-escolha strong { display: block; font-size: 1rem; }
+    .opcao-escolha span { color: #4a6b8a; font-size: .9rem; }
+    .opcao-escolha .opcao-preco { font-weight: 900; white-space: nowrap; }
+    .opcao-escolha .opcao-preco.gratis { color: var(--verde); }
+    .selo-pagamento {
+      display: inline-block; background: #a8c8e8; color: #101c28; font-weight: 900;
+      font-size: .68rem; letter-spacing: .1em; text-transform: uppercase;
+      padding: .22rem .6rem; border-radius: 999px; margin-left: .45rem; vertical-align: middle;
+    }
+    .pagamento-detalhe {
+      border: 1px solid #b9d2e8; border-radius: 16px; padding: 1.1rem;
+      background: #f7fbff; margin-bottom: 1.1rem;
+    }
+    .pagamento-detalhe p { margin: 0 0 .6rem; }
+    .pagamento-detalhe p:last-child { margin-bottom: 0; }
+    .bandeira-cartao { font-weight: 900; color: #2c4a66; }
+    /* Revisão */
+    .revisao-bloco {
+      border: 1px solid #b9d2e8; border-radius: 16px; padding: 1rem 1.1rem;
+      margin-bottom: .9rem; background: #fff;
+    }
+    .revisao-bloco-topo { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .revisao-bloco h4 { margin: 0; font-size: 1rem; text-transform: uppercase; letter-spacing: .06em; }
+    .revisao-bloco p { margin: .45rem 0 0; color: #33506e; }
+    .botao-editar-etapa {
+      background: transparent; border: none; color: #2c4a66; font-weight: 900;
+      text-decoration: underline; padding: .2rem;
+    }
+    /* Navegação do checkout */
+    .checkout-acoes { display: flex; gap: .8rem; margin-top: 1.4rem; flex-wrap: wrap; }
+    .checkout-acoes .botao-adicionar { flex: 1; min-width: 220px; margin: 0; }
+    .checkout-acoes .botao-secundario { border-radius: 999px; }
+    /* Confirmação completa */
+    .checkout-confirmacao { text-align: center; padding: .6rem 0 .4rem; }
+    .checkout-confirmacao .icone { font-size: 3.4rem; }
+    .checkout-confirmacao h2 { margin: .6rem 0 .4rem; }
+    .checkout-confirmacao .numero { font-weight: 900; color: #2c4a66; }
+    .confirmacao-grade {
+      display: grid; grid-template-columns: 1fr 1fr; gap: .9rem;
+      text-align: left; margin: 1.3rem 0;
+    }
+    .codigo-pagamento {
+      background: #101c28; color: #dbe7f2; border-radius: 16px; padding: 1.1rem;
+      margin: 1rem 0; text-align: left;
+    }
+    .codigo-pagamento h4 { margin: 0 0 .6rem; color: #fff; }
+    .codigo-pagamento code {
+      display: block; word-break: break-all; background: rgba(255,255,255,.08);
+      border: 1px dashed #4a6b8a; border-radius: 10px; padding: .8rem;
+      font-size: .85rem; margin-bottom: .8rem;
+    }
+    .qr-simulado {
+      width: 148px; height: 148px; margin: 0 auto .8rem; background: #fff;
+      border-radius: 12px; padding: 10px; display: grid;
+      grid-template-columns: repeat(15, 1fr); grid-template-rows: repeat(15, 1fr); gap: 1px;
+    }
+    .qr-simulado span { background: transparent; border-radius: 1px; }
+    .qr-simulado span.cheio { background: #101c28; }
+    .botao-copiar-codigo {
+      background: #a8c8e8; color: #101c28; border: none; border-radius: 999px;
+      padding: .7rem 1.4rem; font-weight: 900;
+    }
+    @media (max-width: 900px) {
+      .checkout-grade { grid-template-columns: 1fr; }
+      .checkout-resumo { position: static; order: -1; }
+      .checkout-resumo-itens { max-height: 170px; }
+      .confirmacao-grade { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+      .checkout { padding: 1.3rem 1.1rem 1.5rem; }
+      .checkout-campos { grid-template-columns: 1fr; }
+      .checkout-etapas li { flex-basis: calc(50% - .45rem); }
+      .checkout-acoes .botao-adicionar, .checkout-acoes .botao-secundario { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Faixa de promoção com contador -->
+  <div class="promo-bar">
+    <p id="promo-texto">Coleção Ártica: até <strong>40% OFF</strong> + cupom BEMVINDO10</p>
+    <span id="promo-contador" aria-label="Tempo restante da promoção">--:--:--</span>
+  </div>
+
+  <!-- Topo fixo: cabeçalho + menu em pílula acompanham a rolagem -->
+  <div class="topo-fixo">
+    <header>
+      <h1>NORDZ<span>.</span></h1>
+      <div class="acoes-topo">
+        <!-- Pesquisa compacta em pílula: expande ao clicar/focar -->
+        <form class="busca-topo" id="form-busca" role="search">
+          <span class="busca-icone" aria-hidden="true">🔍</span>
+          <input id="busca" type="search" placeholder="Buscar..." aria-label="Buscar produtos"
+                 autocomplete="off" role="combobox" aria-autocomplete="list"
+                 aria-expanded="false" aria-controls="busca-sugestoes">
+          <!-- Sugestões relacionadas ao que a pessoa está escrevendo -->
+          <div class="busca-sugestoes" id="busca-sugestoes" role="listbox"
+               aria-label="Sugestões de busca" hidden></div>
+        </form>
+        <button id="botao-sacola" type="button" aria-label="Abrir sacola">
+          BAG <span id="contador-sacola">0</span>
+        </button>
+        <button id="botao-entrar" type="button">Entrar / Pedidos</button>
+      </div>
+    </header>
+
+    <!-- Menu em pílula: leva às seções da página e filtra as categorias -->
+    <nav class="categorias" aria-label="Categorias">
+      <div class="menu-pilula" id="menu-categorias"></div>
+    </nav>
+  </div>
+
+  <main>
+    <!-- Banner -->
+    <section class="hero" id="inicio">
+      <div class="hero-circulo" aria-hidden="true">
+        <strong>NORDZ<span>.</span></strong>
+        <small>Coleção Ártica</small>
+      </div>
+      <p class="microtexto">[ COLEÇÃO 01 ] [ INVERNO ] [ DROP LIMITADO ]</p>
+      <h2>COLEÇÃO<br>ÁRTICA 01<sup>™</sup></h2>
+      <p>Puffers prateadas, hoodies pesados e cargos técnicas. Feita pro frio, feita pra rua — parcele em até 10x sem juros e ganhe frete grátis a partir de R$ 299.</p>
+      <div class="hero-ficha">
+        <span>TAMANHOS&nbsp;&nbsp;P&nbsp;&nbsp;M&nbsp;&nbsp;G&nbsp;&nbsp;GG</span>
+        <span>CORES&nbsp;&nbsp;PRATA&nbsp;&nbsp;PRETO&nbsp;&nbsp;AZUL-GELO</span>
+      </div>
+      <div class="hero-acoes">
+        <a class="botao-circular" href="#vitrine" aria-label="Ver a coleção">↗</a>
+        <div class="hero-preco"><span>PUFFER AURORA A PARTIR DE</span><strong>R$ 549,90</strong></div>
+        <a class="botao-explorar" href="#vitrine">Explorar catálogo</a>
+      </div>
+      <div class="hero-miniaturas" aria-hidden="true">
+        <figure><img src="https://images.unsplash.com/photo-1544923246-77307dd654cb?auto=format&fit=crop&w=400&q=80" alt=""><figcaption>01</figcaption></figure>
+        <figure><img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=400&q=80" alt=""><figcaption>02</figcaption></figure>
+        <span class="hero-numeracao">01 ——— 20</span>
+      </div>
+      <div class="hero-numeros">
+        <div><strong>20 modelos</strong><span>em 5 categorias</span></div>
+        <div><strong>4.8 ★</strong><span>avaliação média</span></div>
+        <div><strong>10x</strong><span>sem juros</span></div>
+      </div>
+    </section>
+
+    <!-- Ofertas: fileira horizontal de cards com badge -->
+    <section class="ofertas" id="promocoes" aria-label="Ofertas da coleção">
+      <p class="microtexto">❄️ [ OFERTAS DA COLEÇÃO ÁRTICA ]</p>
+      <div class="ofertas-fileira">
+        <a class="oferta-card" href="#vitrine">
+          <span class="oferta-badge">Até 40% OFF</span>
+          <h3>Puffer Aurora em oferta</h3>
+          <p>A peça principal da coleção com desconto e até 10x sem juros.</p>
+        </a>
+        <a class="oferta-card" href="#newsletter">
+          <span class="oferta-badge">Cupom VIP</span>
+          <h3>BEMVINDO10</h3>
+          <p>10% OFF na primeira compra usando o cupom na sacola.</p>
+        </a>
+        <a class="oferta-card" href="#vitrine">
+          <span class="oferta-badge">Frete grátis</span>
+          <h3>A partir de R$ 299</h3>
+          <p>Monte o outfit completo e não pague frete pra todo o Brasil.</p>
+        </a>
+        <a class="oferta-card" href="#mais-vendidos">
+          <span class="oferta-badge">🔥 Mais vendidos</span>
+          <h3>Os queridinhos do frio</h3>
+          <p>As peças mais compradas da Coleção Ártica 01.</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- Contagem de resultados (ordenação fica em cada seção) -->
+    <div class="ferramentas" id="vitrine">
+      <p id="resumo-resultados"></p>
+      <p class="microtexto" style="margin:0">[ CATÁLOGO COMPLETO ]</p>
+    </div>
+
+    <!-- Vitrine: as seções são montadas pelo JavaScript -->
+    <div id="secoes-produtos"></div>
+    <p class="sem-resultado escondido" id="sem-resultado">Nenhuma peça encontrada 😕 Tente outro termo ou categoria.</p>
+
+
+    <!-- FEEDBACK: depoimentos de clientes -->
+    <section class="feedback" id="feedback" aria-label="Depoimentos de clientes">
+      <p class="microtexto">[ QUEM JÁ COMPROU ]</p>
+      <h2>FEED<span class="destaque">BACK</span> ⭐</h2>
+      <div class="feedback-grade">
+        <figure class="depoimento">
+          <p class="estrelas" aria-label="5 de 5 estrelas">★★★★★</p>
+          <blockquote>"A puffer prateada é ainda mais bonita pessoalmente. Esquenta de verdade e o tamanho M vestiu perfeito."</blockquote>
+          <figcaption>Rafael M. <span>São Paulo · Puffer Aurora</span></figcaption>
+        </figure>
+        <figure class="depoimento">
+          <p class="estrelas" aria-label="5 de 5 estrelas">★★★★★</p>
+          <blockquote>"Comprei o hoodie azul-gelo com o cupom e chegou rapidinho. O tecido é pesado, qualidade de marca grande."</blockquote>
+          <figcaption>Beatriz L. <span>Barueri · Hoodie Heavy</span></figcaption>
+        </figure>
+        <figure class="depoimento">
+          <p class="estrelas" aria-label="5 de 5 estrelas">★★★★★</p>
+          <blockquote>"A cargo preta virou minha calça oficial. Troquei o tamanho uma vez e foi sem custo, super fácil."</blockquote>
+          <figcaption>Diego S. <span>Itapevi · Calça Cargo</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Slogan com montanha (inspiração: editorial de inverno) -->
+    <section class="slogan-montanha">
+      <p class="microtexto">[ NORDZ NASCEU NO FRIO, NÃO NA TENDÊNCIA ]</p>
+      <p class="grafite" aria-hidden="true">NORDZ</p>
+      <h2>FEITA PRO FRIO<br>FEITA PRA ALTURA<br>FEITA PRA DURAR</h2>
+      <p class="microtexto slogan-direita">[ PRA QUEM SOBE, NÃO PRA MULTIDÃO ]</p>
+      <p class="codigo-barras" aria-hidden="true">||||| || |||||| | ||| |||| ||</p>
+    </section>
+
+    <!-- Vantagens -->
+    <section class="vantagens" aria-label="Vantagens da loja">
+      <article class="vantagem"><div class="icone">🚚</div><h3>Frete grátis</h3><p>Em compras a partir de R$ 299 para todo o Brasil.</p></article>
+      <article class="vantagem"><div class="icone">💳</div><h3>Até 10x sem juros</h3><p>Parcele no cartão ou pague no Pix com desconto no cupom.</p></article>
+      <article class="vantagem"><div class="icone">↩️</div><h3>Troca fácil</h3><p>Troque o tamanho em até 30 dias, sem custo.</p></article>
+      <article class="vantagem"><div class="icone">🛡️</div><h3>Compra garantida</h3><p>Seu pedido protegido do clique até a entrega.</p></article>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="newsletter" id="newsletter">
+      <h2>10% OFF na primeira compra</h2>
+      <p>Entre pra lista da NORDZ e receba drops, reposições e o cupom de boas-vindas.</p>
+      <form id="form-newsletter">
+        <input id="email-newsletter" type="email" placeholder="Seu melhor e-mail" required aria-label="Seu e-mail">
+        <button type="submit">Quero o cupom</button>
+      </form>
+      <p id="mensagem-newsletter" role="status"></p>
+    </section>
+  </main>
+
+  <!-- Rodapé -->
+  <footer>
+    <div class="rodape-grade">
+      <div>
+        <h3 class="logo-rodape">NORDZ<span>.</span></h3>
+        <p>Streetwear de inverno: puffers, fleece e tecido técnico. Feita pro frio, feita pra durar.</p>
+      </div>
+      <div>
+        <h3>Categorias</h3>
+        <ul>
+          <li><a href="#vitrine">Jaquetas</a></li>
+          <li><a href="#vitrine">Moletons</a></li>
+          <li><a href="#vitrine">Calças</a></li>
+          <li><a href="#vitrine">Acessórios</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Atendimento</h3>
+        <ul>
+          <li><a href="#feedback">Ajuda / FAQ</a></li>
+          <li><a href="#feedback">Trocas e devoluções</a></li>
+          <li><a href="#vitrine">Guia de medidas</a></li>
+          <li><a href="#vitrine">Rastrear pedido</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Comunidade</h3>
+        <ul>
+          <li><a href="#inicio">Instagram</a></li>
+          <li><a href="#inicio">WhatsApp</a></li>
+          <li>Pix · Cartão em até 10x</li>
+          <li>Cupom BEMVINDO10</li>
+        </ul>
+      </div>
+    </div>
+    <div class="rodape-final">NORDZ © 2026 — Coleção Ártica 01 — loja de exemplo em HTML, CSS e JavaScript moderno.</div>
+  </footer>
+
+  <!-- Fundo escuro compartilhado -->
+  <div class="fundo-escuro" id="fundo-escuro"></div>
+
+  <!-- Modal de detalhe do produto -->
+  <div class="modal" id="modal-produto" role="dialog" aria-modal="true" aria-labelledby="modal-nome">
+    <div class="modal-caixa">
+      <button class="modal-fechar" id="modal-fechar" type="button" aria-label="Fechar detalhe">✕</button>
+      <div id="modal-conteudo"></div>
+    </div>
+  </div>
+
+  <!-- Carrinho lateral -->
+  <aside class="carrinho" id="painel-carrinho" aria-label="Sacola de compras">
+    <div class="carrinho-topo">
+      <h2>Shopping Bag</h2>
+      <button class="carrinho-fechar" id="carrinho-fechar" type="button" aria-label="Fechar sacola">✕</button>
+    </div>
+    <div class="carrinho-corpo">
+      <div id="frete-progresso" class="frete-progresso"></div>
+      <div id="itens-carrinho"></div>
+      <form class="cupom" id="form-cupom">
+        <input id="campo-cupom" type="text" placeholder="Cupom de desconto" aria-label="Cupom de desconto">
+        <button type="submit">Aplicar</button>
+      </form>
+      <p id="mensagem-cupom" role="status"></p>
+      <div class="resumo">
+        <div class="resumo-linha"><span>Subtotal</span><strong id="subtotal-carrinho">R$ 0,00</strong></div>
+        <div class="resumo-linha desconto escondido" id="linha-desconto"><span>Desconto (BEMVINDO10)</span><strong id="desconto-carrinho">− R$ 0,00</strong></div>
+        <div class="resumo-linha" id="linha-frete"><span>Frete estimado</span><strong id="frete-carrinho">—</strong></div>
+        <div class="resumo-linha resumo-total"><span>Total</span><strong id="total-carrinho">R$ 0,00</strong></div>
+        <p class="resumo-parcelas" id="parcelas-carrinho"></p>
+      </div>
+    </div>
+    <div class="carrinho-rodape">
+      <button id="botao-finalizar" type="button">Finalizar compra →</button>
+      <button id="botao-continuar" type="button">Continuar comprando</button>
+    </div>
+  </aside>
+
+  <!-- Checkout: finalizar compra em etapas (simulação, sem pagamento real) -->
+  <div class="modal" id="modal-checkout" role="dialog" aria-modal="true" aria-labelledby="checkout-titulo">
+    <div class="modal-caixa checkout-caixa">
+      <button class="modal-fechar" id="checkout-fechar" type="button" aria-label="Fechar checkout">✕</button>
+      <div id="checkout-conteudo"></div>
+    </div>
+  </div>
+
+  <!-- Aviso rápido -->
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    /* ============================================================
+       NORDZ — JavaScript moderno (ES6+)
+       - const/let em vez de var
+       - arrow functions: const somar = (a, b) => a + b
+       - template literals: `Olá, ${nome}!`
+       - destructuring: const { preco } = produto
+       - spread/rest, map/filter/reduce/find, optional chaining (?.)
+       ============================================================ */
+
+    // ============================================================
+    // CONFIGURAÇÃO: endereço do backend (produtos, pedidos, cupons).
+    // Local: http://localhost:3333
+    // Depois de publicar o backend (Render/Railway), troque pela
+    // URL pública, ex.: "https://nordz-backend.onrender.com"
+    // Se o backend estiver desligado, a loja usa os dados locais
+    // abaixo (modo demonstração) e nada quebra.
+    // ============================================================
+    const URL_BACKEND = "http://localhost:3333";
+
+    // ---------- Dados da loja (cópia local / modo demonstração) ----------
+    // Com o backend ligado, estes dados são substituídos pelos da API
+    // (é assim que as roupas novas do ADM aparecem aqui).
+    let CATEGORIAS = [
+      { id: "jaquetas", nome: "Jaquetas", descricao: "Puffers e corta-ventos pra encarar o frio de verdade." },
+      { id: "moletons", nome: "Moletons", descricao: "Hoodies pesados e fleece térmico, camada base do outfit." },
+      { id: "calcas", nome: "Calças", descricao: "Cargo, jeans baggy e jogger com modelagem street." },
+      { id: "tenis", nome: "Tênis", descricao: "Sneakers street pra fechar o outfit — arraste para o lado →" },
+      { id: "acessorios", nome: "Acessórios", descricao: "Gorros, mochilas e óculos pra fechar o visual ártico." },
+    ];
+
+    const foto = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=80`;
+    const TAMANHOS_ROUPA = ["P", "M", "G", "GG"];
+    const TAMANHOS_CALCA = ["38", "40", "42", "44", "46"];
+    const TAMANHOS_TENIS = ["34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45"];
+
+    // Troque os produtos aqui: nome, preço, foto e tamanhos de cada peça.
+    let PRODUTOS = [
+      // Jaquetas
+      { id: 1, nome: "Puffer Aurora Prateada", categoria: "jaquetas", preco: 549.9, precoAntigo: 749.9, avaliacao: 4.9, avaliacoes: 412, novo: true, tamanhos: TAMANHOS_ROUPA, imagem: foto("photo-1544923246-77307dd654cb"), descricao: "Puffer volumosa com enchimento térmico, capuz removível e acabamento prateado fosco. A peça principal da Coleção Ártica 01." },
+      { id: 2, nome: "Puffer Stealth Preta", categoria: "jaquetas", preco: 499.9, precoAntigo: 649.9, avaliacao: 4.8, avaliacoes: 364, tamanhos: TAMANHOS_ROUPA, imagem: foto("photo-1551028719-00167b16eac5"), descricao: "Preta, pesada e impermeável. Zíperes selados, bolsos internos e gola alta contra o vento." },
+      { id: 3, nome: "Jaqueta Corta-Vento Glacier", categoria: "jaquetas", preco: 329.9, precoAntigo: 429.9, avaliacao: 4.7, avaliacoes: 198, novo: true, tamanhos: TAMANHOS_ROUPA, imagem: foto("photo-1551537482-f2075a1d41f2"), descricao: "Tecido técnico leve que corta o vento e repele garoa, com capuz ajustável e barra com elástico." },
+      { id: 4, nome: "Parka Polar Off-White", categoria: "jaquetas", preco: 599.9, precoAntigo: null, avaliacao: 4.9, avaliacoes: 156, tamanhos: TAMANHOS_ROUPA, imagem: foto("photo-1539533018447-63fcce2678e3"), descricao: "Parka longa off-white com forro felpado e cintura marcada. Feita pra neve da cidade." },
+      // Moletons
+      { id: 5, nome: "Hoodie Heavy Azul-Gelo", categoria: "moletons", preco: 249.9, precoAntigo: 329.9, avaliacao: 4.9, avaliacoes: 458, novo: true, tamanhos: TAMANHOS_ROUPA, imagem: foto("photo-1556821840-3a63f95609a7"), descricao: "Gramatura heavy 400g, capuz duplo e bolso canguru. A camada que segura o frio por baixo da puffer." },
+      { id: 6, nome: "Moletom Fleece Térmico Cinza", categoria: "moletons", preco: 199.9, precoAntigo: 259.9, avaliacao: 4.8, avaliacoes: 267, tamanhos: TAMANHOS_ROUPA, imagem: foto("photo-1618354691373-d851c5c3a990"), descricao: "Fleece térmico macio com gola alta e punhos canelados. Esquenta sem pesar." },
+      { id: 7, nome: "Camiseta Oversized Preta", categoria: "moletons", preco: 99.9, precoAntigo: 139.9, avaliacao: 4.8, avaliacoes: 689, tamanhos: TAMANHOS_ROUPA, imagem: foto("photo-1503341504253-dff4815485f1"), descricao: "Algodão pesado 220g, ombro caído e gola reforçada. A base de qualquer outfit street." },
+      { id: 8, nome: "Camiseta Graphic Montanha", categoria: "moletons", preco: 109.9, precoAntigo: null, avaliacao: 4.7, avaliacoes: 238, tamanhos: TAMANHOS_ROUPA, imagem: foto("photo-1576566588028-4147f3842f27"), descricao: "Estampa de montanha nas costas em silk de alta definição que não racha na lavagem." },
+      // Calças
+      { id: 9, nome: "Calça Cargo Preta", categoria: "calcas", preco: 219.9, precoAntigo: 289.9, avaliacao: 4.8, avaliacoes: 364, novo: true, tamanhos: TAMANHOS_CALCA, imagem: foto("photo-1517438476312-10d79c077509"), descricao: "Seis bolsos, barra ajustável e tecido ripstop resistente. A cargo que combina com qualquer bota." },
+      { id: 10, nome: "Calça Jeans Baggy Azul", categoria: "calcas", preco: 229.9, precoAntigo: 299.9, avaliacao: 4.7, avaliacoes: 289, tamanhos: TAMANHOS_CALCA, imagem: foto("photo-1542272604-787c3835535d"), descricao: "Modelagem baggy anos 2000, jeans 100% algodão sem elastano e lavagem média." },
+      { id: 11, nome: "Calça Jogger Fleece", categoria: "calcas", preco: 169.9, precoAntigo: 219.9, avaliacao: 4.6, avaliacoes: 198, tamanhos: TAMANHOS_ROUPA, imagem: foto("photo-1594633312681-425c7b97ccd1"), descricao: "Fleece felpado com punho na barra e cordão na cintura. Conforto térmico pra todo dia." },
+      { id: 12, nome: "Bermuda Cargo Sarja", categoria: "calcas", preco: 139.9, precoAntigo: null, avaliacao: 4.7, avaliacoes: 143, tamanhos: TAMANHOS_CALCA, imagem: foto("photo-1591195853828-11db59a44f6b"), descricao: "Sarja leve com bolsos laterais e comprimento acima do joelho, pra quando o frio dá trégua." },
+      // Tênis (fileira para arrastar para o lado)
+      { id: 17, nome: "Tênis Runner Vermelho", categoria: "tenis", preco: 449.9, precoAntigo: 599.9, avaliacao: 4.9, avaliacoes: 512, novo: true, tamanhos: TAMANHOS_TENIS, imagem: foto("photo-1542291026-7eec264c27ff"), descricao: "Runner leve com amortecimento responsivo e cabedal respirável. O tênis que chama atenção no outfit." },
+      { id: 18, nome: "Tênis Street Branco", categoria: "tenis", preco: 399.9, precoAntigo: 499.9, avaliacao: 4.8, avaliacoes: 438, tamanhos: TAMANHOS_TENIS, imagem: foto("photo-1600185365483-26d7a4cc7519"), descricao: "Clássico branco de cano baixo, combina com cargo, baggy e jogger. Solado de borracha com grip." },
+      { id: 19, nome: "Tênis Chunky Azul-Gelo", categoria: "tenis", preco: 499.9, precoAntigo: null, avaliacao: 4.7, avaliacoes: 221, novo: true, tamanhos: TAMANHOS_TENIS, imagem: foto("photo-1595950653106-6c9ebd614d3a"), descricao: "Solado chunky e detalhes azul-gelo no clima da Coleção Ártica. Conforto pra andar o dia todo." },
+      { id: 20, nome: "Tênis Skate Preto", categoria: "tenis", preco: 349.9, precoAntigo: 449.9, avaliacao: 4.8, avaliacoes: 356, tamanhos: TAMANHOS_TENIS, imagem: foto("photo-1608231387042-66d1773070a5"), descricao: "Cano médio reforçado, palmilha macia e visual skate old school pra usar com qualquer calça." },
+      // Acessórios
+      { id: 13, nome: "Gorro Beanie Canelado", categoria: "acessorios", preco: 69.9, precoAntigo: 99.9, avaliacao: 4.8, avaliacoes: 521, tamanhos: ["Único"], imagem: foto("photo-1576871337622-98d48d1cf531"), descricao: "Tricô canelado com dobra e etiqueta bordada. O clássico do inverno street." },
+      { id: 14, nome: "Mochila Urban Impermeável", categoria: "acessorios", preco: 269.9, precoAntigo: 349.9, avaliacao: 4.9, avaliacoes: 267, novo: true, tamanhos: ["Único"], imagem: foto("photo-1553062407-98eeb64c6a62"), descricao: "Compartimento pra notebook de 15 polegadas, tecido impermeável e bolso antifurto nas costas." },
+      { id: 15, nome: "Óculos Ski Retrô", categoria: "acessorios", preco: 149.9, precoAntigo: 199.9, avaliacao: 4.6, avaliacoes: 132, tamanhos: ["Único"], imagem: foto("photo-1572635196237-14b3f281503f"), descricao: "Armação larga estilo ski com lente UV400 espelhada. Acompanha case rígido e flanela." },
+      { id: 16, nome: "Boné Aba Reta Preto", categoria: "acessorios", preco: 89.9, precoAntigo: 119.9, avaliacao: 4.8, avaliacoes: 431, tamanhos: ["Único"], imagem: foto("photo-1588850561407-ed78c282e89b"), descricao: "Aba reta, bordado frontal e ajuste snapback. Pra usar com ou sem capuz." },
+    ];
+
+    // ---------- Regras da loja ----------
+    const FRETE_GRATIS_A_PARTIR_DE = 299;
+    const FRETE_PADRAO = 19.9;
+    // Cupom do modo demonstração (sem backend). Com backend ligado,
+    // quem valida é a API — e o desconto pode ser outro percentual.
+    const CUPONS_LOCAIS = { BEMVINDO10: 10 }; // código -> % OFF
+    const CHAVE_SACOLA = "nordz-sacola";
+
+    // ---------- Estado ----------
+    // O estado guarda o que muda na tela: filtro, busca, sacola etc.
+    const estado = {
+      categoriaAtiva: "todas",
+      busca: "",
+      ordenacao: "relevancia",
+      sacola: [],          // itens: { id, tamanho, quantidade }
+      cupomAplicado: null, // código do cupom, ex.: "BEMVINDO10"
+      cupomDescontoPct: 0, // % de desconto desse cupom
+      produtoAberto: null, // produto no modal
+      tamanhoEscolhido: null,
+      quantidadeModal: 1,
+      tamanhosCard: {},    // tamanho escolhido nos chips de cada card
+      tamanhosFiltro: {},  // filtro de tamanho de cada seção/categoria
+    };
+
+    // Mais vendidos: os 4 com mais avaliações ganham selo 🔥 e seção própria
+    let IDS_MAIS_VENDIDOS = [];
+    const recalcularMaisVendidos = () => {
+      IDS_MAIS_VENDIDOS = [...PRODUTOS]
+        .sort((a, b) => b.avaliacoes - a.avaliacoes)
+        .slice(0, 4)
+        .map((p) => p.id);
+    };
+    recalcularMaisVendidos();
+
+    // Estoque por tamanho: só existe quando os dados vêm da API.
+    // No modo demonstração (sem backend) nada aparece como esgotado.
+    const tamanhoEsgotado = (p, tamanho) =>
+      Boolean(p.estoque) && (p.estoque[tamanho] ?? 0) <= 0;
+    const produtoEsgotado = (p) => p.tamanhos.every((t) => tamanhoEsgotado(p, t));
+    // Foto enviada pelo ADM vem como /uploads/... — completa com o backend
+    const urlFoto = (imagem) =>
+      imagem?.startsWith("/") ? `${URL_BACKEND}${imagem}` : (imagem || "");
+
+    const tamanhoDoCard = (p) => {
+      const escolhido = estado.tamanhosCard[p.id];
+      if (escolhido && !tamanhoEsgotado(p, escolhido)) return escolhido;
+      const preferido = p.tamanhos.includes("41") ? "41" : p.tamanhos.includes("M") ? "M" : p.tamanhos[0];
+      return tamanhoEsgotado(p, preferido)
+        ? (p.tamanhos.find((t) => !tamanhoEsgotado(p, t)) ?? preferido)
+        : preferido;
+    };
+
+    // ---------- Atalhos e formatação ----------
+    const $ = (seletor) => document.querySelector(seletor);
+    const formatarPreco = (valor) =>
+      valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const produtoPorId = (id) => PRODUTOS.find((p) => p.id === id);
+    const nomeCategoria = (id) => CATEGORIAS.find((c) => c.id === id)?.nome ?? id;
+    const descontoPct = ({ preco, precoAntigo }) =>
+      precoAntigo ? Math.round((1 - preco / precoAntigo) * 100) : 0;
+
+    const estrelas = (avaliacao) => {
+      const cheias = Math.round(avaliacao);
+      return "★".repeat(cheias) + "☆".repeat(5 - cheias);
+    };
+
+    // Aviso rápido na parte de baixo da tela
+    let toastTimer;
+    const mostrarToast = (mensagem) => {
+      const toast = $("#toast");
+      toast.textContent = mensagem;
+      toast.classList.add("mostrar");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("mostrar"), 2600);
+    };
+
+    // ---------- Contador da promoção ----------
+    // Conta até a meia-noite de hoje; amanhã recomeça sozinho.
+    const atualizarContador = () => {
+      const agora = new Date();
+      const meiaNoite = new Date(agora);
+      meiaNoite.setHours(24, 0, 0, 0);
+      const restante = Math.max(0, meiaNoite - agora);
+      const pad = (n) => String(n).padStart(2, "0");
+      const h = Math.floor(restante / 3_600_000);
+      const m = Math.floor((restante % 3_600_000) / 60_000);
+      const s = Math.floor((restante % 60_000) / 1000);
+      $("#promo-contador").textContent = `termina em ${pad(h)}:${pad(m)}:${pad(s)}`;
+    };
+    atualizarContador();
+    setInterval(atualizarContador, 1000);
+
+    // ---------- Menu de categorias ----------
+    // Menu em pílula: Início e Mais Vendidos levam às seções;
+    // as categorias filtram a vitrine e rolam até ela.
+    const itensMenu = () => [
+      { id: "todas", nome: "Início", destino: "#inicio" },
+      { id: "mais-vendidos", nome: "Mais Vendidos 🔥", destino: "#mais-vendidos" },
+      ...CATEGORIAS.map((c) => ({ id: c.id, nome: c.nome, destino: `#cat-${c.id}` })),
+      { id: "promocoes", nome: "Promoções", destino: "#promocoes" },
+      { id: "feedback", nome: "Feedback", destino: "#feedback" },
+    ];
+    const montarMenu = () => {
+      $("#menu-categorias").innerHTML = itensMenu()
+        .map(({ id, nome, destino }) => `
+          <button type="button" data-menu="${id}" data-destino="${destino}"
+                  class="${estado.categoriaAtiva === id ? "ativo" : ""}"
+                  aria-pressed="${estado.categoriaAtiva === id}">${nome}</button>`)
+        .join("");
+    };
+    $("#menu-categorias").addEventListener("click", (evento) => {
+      const botao = evento.target.closest("[data-menu]");
+      if (!botao) return;
+      const { menu, destino } = botao.dataset;
+      // Só as categorias (e o Início) mexem no filtro da vitrine
+      if (menu === "todas" || CATEGORIAS.some((c) => c.id === menu)) {
+        estado.categoriaAtiva = menu;
+        mostrarProdutos();
+      }
+      montarMenu();
+      document.querySelector(destino)?.scrollIntoView({ behavior: "smooth" });
+    });
+    $("#botao-entrar").addEventListener("click", () =>
+      mostrarToast("👤 Área do cliente em breve — por enquanto, finalize pela BAG 😉"));
+
+    // ---------- Vitrine ----------
+    const ORDENACOES = {
+      "relevancia": (a, b) => b.avaliacao * b.avaliacoes - a.avaliacao * a.avaliacoes,
+      "menor-preco": (a, b) => a.preco - b.preco,
+      "maior-preco": (a, b) => b.preco - a.preco,
+      "avaliacao": (a, b) => b.avaliacao - a.avaliacao,
+      "desconto": (a, b) => descontoPct(b) - descontoPct(a),
+    };
+
+    // Busca sem diferenciar maiúsculas nem acentos ("tenis" acha "Tênis")
+    const normalizarTexto = (texto = "") =>
+      texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+    const produtosFiltrados = () => {
+      const termo = normalizarTexto(estado.busca.trim());
+      return PRODUTOS
+        .filter((p) => estado.categoriaAtiva === "todas" || p.categoria === estado.categoriaAtiva)
+        .filter((p) => !termo || normalizarTexto(
+          `${p.nome} ${nomeCategoria(p.categoria)} ${p.descricao}`
+        ).includes(termo));
+    };
+
+    const cardProduto = (p) => {
+      const pct = descontoPct(p);
+      const tamanhoAtual = tamanhoDoCard(p);
+      return `
+        <article class="produto" tabindex="0" role="button" data-abrir="${p.id}"
+                 aria-label="Abrir ${p.nome} em nova aba">
+          <div class="produto-foto">
+            <img src="${urlFoto(p.imagem)}" alt="${p.nome}" loading="lazy">
+            ${pct ? `<span class="selo-desconto">-${pct}%</span>` : ""}
+            ${p.novo ? `<span class="selo-novo">NOVO</span>` : ""}
+            ${IDS_MAIS_VENDIDOS.includes(p.id) ? `<span class="selo-mais-vendido">🔥 Mais vendido</span>` : ""}
+          </div>
+          <div class="produto-conteudo">
+            <p class="produto-categoria">${nomeCategoria(p.categoria)}</p>
+            <h3>${p.nome}</h3>
+            <p class="avaliacao" aria-label="Avaliação ${p.avaliacao} de 5">${estrelas(p.avaliacao)}
+              <span>${p.avaliacao.toFixed(1)} (${p.avaliacoes})</span></p>
+            ${p.precoAntigo ? `<p class="preco-antigo">${formatarPreco(p.precoAntigo)}</p>` : ""}
+            <div class="preco-e-tamanhos">
+              <p class="preco">${formatarPreco(p.preco)}</p>
+              <div class="chips-tamanho" role="group" aria-label="Tamanho de ${p.nome}">
+                ${p.tamanhos.map((t) => `
+                  <button type="button" class="chip-tamanho ${t === tamanhoAtual ? "selecionado" : ""} ${tamanhoEsgotado(p, t) ? "esgotado" : ""}"
+                          data-chip="${p.id}|${t}" aria-pressed="${t === tamanhoAtual}"
+                          ${tamanhoEsgotado(p, t) ? `disabled title="Tamanho ${t} esgotado"` : ""}>${t}</button>`).join("")}
+              </div>
+            </div>
+            <p class="parcelas">em até 10x de ${formatarPreco(p.preco / 10)} sem juros</p>
+            <button type="button" class="botao-adicionar" data-adicionar="${p.id}"
+                    ${produtoEsgotado(p) ? "disabled" : ""}>${produtoEsgotado(p) ? "Esgotado" : "Adicionar à BAG"}</button>
+          </div>
+        </article>`;
+    };
+
+    // Seletores em pílula de cada seção: ordenação + filtro de tamanho
+    const seletoresSecao = (categoria) => {
+      const tamanhos = [...new Set(
+        PRODUTOS.filter((p) => p.categoria === categoria.id).flatMap((p) => p.tamanhos)
+      )];
+      const filtroAtual = estado.tamanhosFiltro[categoria.id] ?? "todos";
+      return `
+        <div class="secao-seletores">
+          <select data-ordenar="${categoria.id}" aria-label="Ordenar ${categoria.nome}">
+            <option value="relevancia" ${estado.ordenacao === "relevancia" ? "selected" : ""}>Relevância</option>
+            <option value="menor-preco" ${estado.ordenacao === "menor-preco" ? "selected" : ""}>Menor preço</option>
+            <option value="maior-preco" ${estado.ordenacao === "maior-preco" ? "selected" : ""}>Maior preço</option>
+            <option value="avaliacao" ${estado.ordenacao === "avaliacao" ? "selected" : ""}>Melhor avaliação</option>
+            <option value="desconto" ${estado.ordenacao === "desconto" ? "selected" : ""}>Maior desconto</option>
+          </select>
+          <select data-filtro-tamanho="${categoria.id}" aria-label="Filtrar ${categoria.nome} por tamanho">
+            <option value="todos" ${filtroAtual === "todos" ? "selected" : ""}>Todos os tamanhos</option>
+            ${tamanhos.map((t) => `<option value="${t}" ${filtroAtual === t ? "selected" : ""}>Tam. ${t}</option>`).join("")}
+          </select>
+        </div>`;
+    };
+
+    const mostrarProdutos = () => {
+      const lista = produtosFiltrados();
+      const categoriasVisiveis = estado.categoriaAtiva === "todas"
+        ? CATEGORIAS
+        : CATEGORIAS.filter((c) => c.id === estado.categoriaAtiva);
+
+      // Seção Mais Vendidos (só na visão geral, sem busca)
+      const maisVendidos = estado.categoriaAtiva === "todas" && !estado.busca.trim()
+        ? IDS_MAIS_VENDIDOS.map(produtoPorId)
+        : [];
+      const secaoMaisVendidos = maisVendidos.length ? `
+        <section class="secao-categoria" id="mais-vendidos">
+          <div class="secao-topo">
+            <h2>Mais <span class="destaque">Vendidos</span> 🔥</h2>
+          </div>
+          <p>Os queridinhos da Coleção Ártica 01 · ${maisVendidos.length} modelos</p>
+          <div class="produtos">${maisVendidos.map(cardProduto).join("")}</div>
+        </section>` : "";
+
+      $("#secoes-produtos").innerHTML = secaoMaisVendidos + categoriasVisiveis
+        .map((categoria) => {
+          const daCategoria = lista.filter((p) => p.categoria === categoria.id);
+          if (!daCategoria.length) return "";
+          const filtroTamanho = estado.tamanhosFiltro[categoria.id] ?? "todos";
+          const itens = daCategoria
+            .filter((p) => filtroTamanho === "todos" || p.tamanhos.includes(filtroTamanho))
+            .sort(ORDENACOES[estado.ordenacao]);
+          return `
+            <section class="secao-categoria" id="cat-${categoria.id}">
+              <div class="secao-topo">
+                <h2>${categoria.nome}</h2>
+                ${seletoresSecao(categoria)}
+              </div>
+              <p>${categoria.descricao} · ${itens.length} ${itens.length === 1 ? "modelo" : "modelos"}</p>
+              ${itens.length
+                ? `<div class="produtos${categoria.id === "tenis" ? " fileira-tenis" : ""}">${itens.map(cardProduto).join("")}</div>`
+                : `<p class="sem-resultado">Nenhuma peça no tamanho ${filtroTamanho} 😕</p>`}
+            </section>`;
+        })
+        .join("");
+
+      $("#sem-resultado").classList.toggle("escondido", lista.length > 0);
+      $("#resumo-resultados").textContent =
+        `${lista.length} ${lista.length === 1 ? "peça encontrada" : "peças encontradas"}`;
+    };
+
+    // Cliques na vitrine: abrir detalhe ou adicionar direto (tamanho padrão = M ou o primeiro)
+    $("#secoes-produtos").addEventListener("click", (evento) => {
+      // Chip de tamanho: escolhe sem abrir a nova aba
+      const chip = evento.target.closest("[data-chip]");
+      if (chip) {
+        const [id, tamanho] = chip.dataset.chip.split("|");
+        estado.tamanhosCard[Number(id)] = tamanho;
+        mostrarProdutos();
+        return;
+      }
+      // Compra rápida: adiciona no tamanho escolhido no card
+      const botaoAdicionar = evento.target.closest("[data-adicionar]");
+      if (botaoAdicionar) {
+        const produto = produtoPorId(Number(botaoAdicionar.dataset.adicionar));
+        adicionarNaSacola(produto.id, tamanhoDoCard(produto), 1);
+        return;
+      }
+      const card = evento.target.closest("[data-abrir]");
+      if (card) abrirDetalhe(Number(card.dataset.abrir));
+    });
+    // Seletores de ordenação/tamanho de cada seção
+    $("#secoes-produtos").addEventListener("change", (evento) => {
+      if (evento.target.matches("[data-ordenar]")) {
+        estado.ordenacao = evento.target.value;
+        mostrarProdutos();
+      }
+      if (evento.target.matches("[data-filtro-tamanho]")) {
+        estado.tamanhosFiltro[evento.target.dataset.filtroTamanho] = evento.target.value;
+        mostrarProdutos();
+      }
+    });
+    $("#secoes-produtos").addEventListener("keydown", (evento) => {
+      if (evento.target.closest("button, select")) return; // chips/botões têm o próprio clique
+      const card = evento.target.closest?.("[data-abrir]");
+      if (card && (evento.key === "Enter" || evento.key === " ")) {
+        evento.preventDefault();
+        abrirDetalhe(Number(card.dataset.abrir));
+      }
+    });
+
+    // ---------- Busca com sugestões (autocomplete) ----------
+    // Ao digitar, aparecem produtos relacionados ao texto escrito.
+    // Clicar numa sugestão abre o produto em nova aba; ↑/↓ navegam e Enter abre a destacada.
+    const BUSCAS_POPULARES = ["Puffer", "Moletons", "Cargo", "Tênis", "Gorro"];
+    const campoBusca = $("#busca");
+    const painelSugestoes = $("#busca-sugestoes");
+    let sugestoesAtuais = [];   // itens do painel: { tipo: "produto", produto } ou { tipo: "termo", termo }
+    let indiceDestacado = -1;   // sugestão selecionada pelas setas do teclado
+
+    // Escapa o texto antes de jogar no HTML (segurança básica)
+    const escaparHtml = (texto) => texto.replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[c]));
+
+    // Destaca no nome o trecho que casou com o termo buscado
+    const destacarTrecho = (nome, termoBruto) => {
+      const posicao = normalizarTexto(nome).indexOf(normalizarTexto(termoBruto.trim()));
+      if (posicao < 0 || !termoBruto.trim()) return escaparHtml(nome);
+      const fim = posicao + termoBruto.trim().length;
+      return `${escaparHtml(nome.slice(0, posicao))}<mark>${escaparHtml(nome.slice(posicao, fim))}</mark>${escaparHtml(nome.slice(fim))}`;
+    };
+
+    // Produtos relacionados: nome começando com o termo vem primeiro,
+    // depois nome contendo, categoria e descrição; desempate por avaliação.
+    const sugestoesPara = (termoBruto, limite = 6) => {
+      const termo = normalizarTexto(termoBruto.trim());
+      if (!termo) return [];
+      const relevancia = (p) => {
+        const nome = normalizarTexto(p.nome);
+        if (nome.startsWith(termo)) return 0;
+        if (nome.includes(termo)) return 1;
+        if (normalizarTexto(nomeCategoria(p.categoria)).includes(termo)) return 2;
+        if (normalizarTexto(p.descricao).includes(termo)) return 3;
+        return -1;
+      };
+      return PRODUTOS
+        .map((produto) => ({ produto, pontos: relevancia(produto) }))
+        .filter(({ pontos }) => pontos >= 0)
+        .sort((a, b) =>
+          a.pontos - b.pontos ||
+          b.produto.avaliacao - a.produto.avaliacao ||
+          b.produto.avaliacoes - a.produto.avaliacoes)
+        .slice(0, limite)
+        .map(({ produto }) => produto);
+    };
+
+    const fecharSugestoes = () => {
+      painelSugestoes.hidden = true;
+      // Menu de categorias volta a aparecer
+      document.querySelector(".topo-fixo")?.classList.remove("buscando");
+      campoBusca.setAttribute("aria-expanded", "false");
+      campoBusca.removeAttribute("aria-activedescendant");
+      indiceDestacado = -1;
+    };
+
+    // Só atualiza o destaque (setas/mouse), sem redesenhar o painel inteiro
+    const atualizarDestaque = () => {
+      painelSugestoes.querySelectorAll("[data-sugestao-indice]").forEach((item) => {
+        const ativo = Number(item.dataset.sugestaoIndice) === indiceDestacado;
+        item.classList.toggle("destacada", ativo);
+        item.setAttribute("aria-selected", String(ativo));
+        if (ativo) item.scrollIntoView({ block: "nearest" });
+      });
+      if (indiceDestacado >= 0) {
+        campoBusca.setAttribute("aria-activedescendant", `sugestao-${indiceDestacado}`);
+      } else {
+        campoBusca.removeAttribute("aria-activedescendant");
+      }
+    };
+
+    const desenharSugestoes = () => {
+      const termo = campoBusca.value.trim();
+
+      // Campo vazio: mostra buscas populares clicáveis
+      if (!termo) {
+        sugestoesAtuais = BUSCAS_POPULARES.map((popular) => ({ tipo: "termo", termo: popular }));
+        painelSugestoes.innerHTML = `
+          <p class="sugestao-titulo">Buscas populares</p>
+          <div class="sugestoes-populares">
+            ${BUSCAS_POPULARES.map((popular, i) => `
+              <button type="button" class="sugestao-termo" id="sugestao-${i}" role="option"
+                      aria-selected="false" data-sugestao-indice="${i}" data-termo="${escaparHtml(popular)}">
+                🔍 ${escaparHtml(popular)}
+              </button>`).join("")}
+          </div>`;
+      } else {
+        const produtos = sugestoesPara(termo);
+        sugestoesAtuais = produtos.map((produto) => ({ tipo: "produto", produto }));
+        painelSugestoes.innerHTML = produtos.length
+          ? `<p class="sugestao-titulo">Sugestões</p>` + produtos.map((p, i) => `
+              <button type="button" class="sugestao-item" id="sugestao-${i}" role="option"
+                      aria-selected="false" data-sugestao-indice="${i}" data-sugestao-id="${p.id}">
+                <img src="${urlFoto(p.imagem)}" alt="" loading="lazy">
+                <span class="sugestao-info">
+                  <span class="sugestao-nome">${destacarTrecho(p.nome, termo)}</span>
+                  <span class="sugestao-categoria">${escaparHtml(nomeCategoria(p.categoria))}</span>
+                </span>
+                <span class="sugestao-preco">${formatarPreco(p.preco)}</span>
+              </button>`).join("")
+          : `<p class="sugestao-vazia">Nenhum produto para '${escaparHtml(termo)}' 😕</p>`;
+      }
+
+      painelSugestoes.hidden = false;
+      // Enquanto busca, o menu de categorias some pra não ficar em cima
+      document.querySelector(".topo-fixo")?.classList.add("buscando");
+      campoBusca.setAttribute("aria-expanded", "true");
+      atualizarDestaque();
+    };
+
+    const escolherSugestao = (item) => {
+      if (!item) return;
+      if (item.tipo === "produto") {
+        fecharSugestoes();
+        abrirDetalhe(item.produto.id);
+      } else {
+        // Termo popular: preenche a busca e já mostra as sugestões dele
+        campoBusca.value = item.termo;
+        estado.busca = item.termo;
+        mostrarProdutos();
+        indiceDestacado = -1;
+        desenharSugestoes();
+        campoBusca.focus();
+      }
+    };
+
+    campoBusca.addEventListener("input", (evento) => {
+      estado.busca = evento.target.value;
+      mostrarProdutos(); // a filtragem em tempo real continua junto
+      indiceDestacado = -1;
+      desenharSugestoes();
+    });
+    campoBusca.addEventListener("focus", desenharSugestoes);
+
+    campoBusca.addEventListener("keydown", (evento) => {
+      if (evento.key === "ArrowDown" || evento.key === "ArrowUp") {
+        evento.preventDefault();
+        if (painelSugestoes.hidden) desenharSugestoes();
+        if (!sugestoesAtuais.length) return;
+        indiceDestacado = evento.key === "ArrowDown"
+          ? (indiceDestacado + 1) % sugestoesAtuais.length
+          : (indiceDestacado <= 0 ? sugestoesAtuais.length - 1 : indiceDestacado - 1);
+        atualizarDestaque();
+      } else if (evento.key === "Enter" && !painelSugestoes.hidden && indiceDestacado >= 0) {
+        evento.preventDefault(); // abre a destacada em vez de enviar o formulário
+        escolherSugestao(sugestoesAtuais[indiceDestacado]);
+      } else if (evento.key === "Escape" && !painelSugestoes.hidden) {
+        evento.stopPropagation(); // fecha só o painel, sem fechar modal/sacola
+        fecharSugestoes();
+      }
+    });
+
+    // Clique numa sugestão (delegação) e destaque ao passar o mouse
+    painelSugestoes.addEventListener("click", (evento) => {
+      const item = evento.target.closest("[data-sugestao-indice]");
+      if (item) escolherSugestao(sugestoesAtuais[Number(item.dataset.sugestaoIndice)]);
+    });
+    painelSugestoes.addEventListener("mouseover", (evento) => {
+      const item = evento.target.closest("[data-sugestao-indice]");
+      if (item) {
+        indiceDestacado = Number(item.dataset.sugestaoIndice);
+        atualizarDestaque();
+      }
+    });
+
+    // Clique fora da busca fecha o painel
+    document.addEventListener("click", (evento) => {
+      if (!$("#form-busca").contains(evento.target)) fecharSugestoes();
+    });
+
+    $("#form-busca").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      fecharSugestoes();
+      document.querySelector("#vitrine")?.scrollIntoView({ behavior: "smooth" });
+    });
+
+    // ---------- Produto em nova aba (Blob URL) ----------
+    // Clicar num produto gera uma página de detalhe completa e abre numa
+    // nova aba com Blob URL (window.open + URL.createObjectURL).
+    // Se o navegador bloquear pop-ups, quem chama usa o modal como reserva.
+    const escaparHtmlPagina = (texto) => String(texto).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[c]));
+
+    // Este script roda DENTRO da nova aba. Ele é autossuficiente: usa só os
+    // dados injetados na página gerada (PRODUTOS, CATEGORIAS etc.) e, pra
+    // adicionar na BAG, chama a loja que abriu a aba (window.opener).
+    const scriptPaginaProduto = () => {
+      // Dados injetados via globalThis: assim o build minificado do React
+      // não renomeia as referências dentro desta função (ela vira texto).
+      const { PRODUTOS, CATEGORIAS, PRODUTO_INICIAL_ID, FRETE_GRATIS_A_PARTIR_DE, CHAVE_SACOLA } = globalThis;
+      const $ = (seletor) => document.querySelector(seletor);
+      const escaparHtml = (texto) => String(texto).replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      }[c]));
+      const formatarPreco = (valor) =>
+        valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      const nomeCategoria = (id) => CATEGORIAS.find((c) => c.id === id)?.nome ?? id;
+      const descontoPct = ({ preco, precoAntigo }) =>
+        precoAntigo ? Math.round((1 - preco / precoAntigo) * 100) : 0;
+      const estrelas = (avaliacao) => {
+        const cheias = Math.round(avaliacao);
+        return "★".repeat(cheias) + "☆".repeat(5 - cheias);
+      };
+      const tamanhoEsgotado = (p, t) => Boolean(p.estoque) && (p.estoque[t] ?? 0) <= 0;
+      const tamanhoPadrao = (p) => {
+        const preferido = p.tamanhos.includes("41") ? "41" : p.tamanhos.includes("M") ? "M" : p.tamanhos[0];
+        return tamanhoEsgotado(p, preferido)
+          ? (p.tamanhos.find((t) => !tamanhoEsgotado(p, t)) ?? preferido)
+          : preferido;
+      };
+
+      let produtoAtual = PRODUTOS.find((p) => p.id === PRODUTO_INICIAL_ID) ?? PRODUTOS[0];
+      let tamanhoEscolhido = tamanhoPadrao(produtoAtual);
+      let quantidade = 1;
+
+      const mostrarStatus = (mensagem, erro = false) => {
+        const status = $("#status");
+        status.textContent = mensagem;
+        status.className = erro ? "status erro" : "status";
+        status.hidden = false;
+      };
+
+      // Reserva: grava direto no localStorage da loja (mesma chave nordz-sacola).
+      const salvarNaSacolaLocal = () => {
+        try {
+          const salvo = JSON.parse(localStorage.getItem(CHAVE_SACOLA) ?? "null") ?? {};
+          const sacola = Array.isArray(salvo.sacola) ? salvo.sacola : [];
+          const existente = sacola.find(
+            (item) => item.id === produtoAtual.id && item.tamanho === tamanhoEscolhido
+          );
+          if (existente) existente.quantidade += quantidade;
+          else sacola.push({ id: produtoAtual.id, tamanho: tamanhoEscolhido, quantidade });
+          localStorage.setItem(CHAVE_SACOLA, JSON.stringify({
+            sacola,
+            cupomAplicado: salvo.cupomAplicado ?? null,
+            cupomDescontoPct: salvo.cupomDescontoPct ?? 0,
+          }));
+          return true;
+        } catch {
+          return false;
+        }
+      };
+
+      const adicionarNaBag = (comprarAgora = false) => {
+        // Caminho principal: a aba da loja que abriu esta página (window.opener)
+        // expõe nordzAdicionarNaSacola e atualiza a sacola na hora.
+        let viaLoja = false;
+        try {
+          if (
+            window.opener &&
+            !window.opener.closed &&
+            typeof window.opener.nordzAdicionarNaSacola === "function"
+          ) {
+            window.opener.nordzAdicionarNaSacola(
+              produtoAtual.id,
+              tamanhoEscolhido,
+              quantidade,
+              { silencioso: comprarAgora }
+            );
+            viaLoja = true;
+            if (comprarAgora && typeof window.opener.nordzAbrirSacola === "function") {
+              window.opener.nordzAbrirSacola();
+              window.opener.focus();
+            }
+          }
+        } catch {
+          viaLoja = false;
+        }
+
+        if (viaLoja) {
+          mostrarStatus(comprarAgora
+            ? `✅ ${produtoAtual.nome} (tam. ${tamanhoEscolhido}) entrou na BAG — a sacola abriu na aba da loja.`
+            : `✅ ${produtoAtual.nome} (tam. ${tamanhoEscolhido}) entrou na BAG da loja.`);
+          return;
+        }
+        // Sem opener (aba aberta solta): salva no localStorage e avisa pra voltar.
+        if (salvarNaSacolaLocal()) {
+          mostrarStatus(
+            `✅ ${produtoAtual.nome} (tam. ${tamanhoEscolhido}) foi salvo na BAG. Volte à aba da loja para ver e finalizar.`
+          );
+        } else {
+          mostrarStatus(
+            "⚠️ Não consegui acessar a BAG daqui. Volte à aba da loja e adicione por lá.",
+            true
+          );
+        }
+      };
+
+      const desenhar = () => {
+        const p = produtoAtual;
+        const pct = descontoPct(p);
+        const parecidos = PRODUTOS
+          .filter((outro) => outro.categoria === p.categoria && outro.id !== p.id)
+          .slice(0, 3);
+        document.title = `${p.nome} — NORDZ`;
+
+        $("#conteudo").innerHTML = `
+          <div class="grade">
+            <div class="foto">
+              <img src="${escaparHtml(p.imagem)}" alt="${escaparHtml(p.nome)}">
+              ${pct ? `<span class="selo">-${pct}%</span>` : ""}
+              ${p.novo ? `<span class="selo selo-novo">NOVO</span>` : ""}
+            </div>
+            <section class="info">
+              <p class="microtexto">[ COLEÇÃO ÁRTICA 01 ] [ ${escaparHtml(nomeCategoria(p.categoria).toUpperCase())} ]</p>
+              <p class="categoria">${escaparHtml(nomeCategoria(p.categoria))}${p.novo ? " · lançamento" : ""}</p>
+              <h1>${escaparHtml(p.nome)}</h1>
+              <p class="avaliacao">${estrelas(p.avaliacao)}
+                <span>${p.avaliacao.toFixed(1)} (${p.avaliacoes} avaliações)</span></p>
+              ${p.precoAntigo ? `<p class="preco-antigo">${formatarPreco(p.precoAntigo)}${pct ? ` (-${pct}%)` : ""}</p>` : ""}
+              <p class="preco">${formatarPreco(p.preco)}</p>
+              <p class="parcelas">em até 10x de ${formatarPreco(p.preco / 10)} sem juros</p>
+              <p class="descricao">${escaparHtml(p.descricao)}</p>
+
+              <p class="rotulo">Tamanho: <span id="tamanho-atual">${escaparHtml(tamanhoEscolhido)}</span></p>
+              <div class="tamanhos" role="group" aria-label="Escolher tamanho">
+                ${p.tamanhos.map((t) => `
+                  <button type="button" class="tamanho ${t === tamanhoEscolhido ? "selecionado" : ""} ${tamanhoEsgotado(p, t) ? "esgotado" : ""}"
+                          data-tamanho="${escaparHtml(t)}" aria-pressed="${t === tamanhoEscolhido}"
+                          ${tamanhoEsgotado(p, t) ? 'disabled title="Esgotado"' : ""}>${escaparHtml(t)}${tamanhoEsgotado(p, t) ? " · esgotado" : ""}</button>`).join("")}
+              </div>
+
+              <p class="rotulo">Quantidade</p>
+              <div class="quantidade">
+                <button type="button" data-qtd="-1" aria-label="Diminuir quantidade">−</button>
+                <strong id="quantidade-atual">${quantidade}</strong>
+                <button type="button" data-qtd="1" aria-label="Aumentar quantidade">+</button>
+              </div>
+
+              <div class="acoes">
+                <button type="button" class="botao-adicionar" id="adicionar" ${tamanhoEsgotado(p, tamanhoEscolhido) ? "disabled" : ""}>${tamanhoEsgotado(p, tamanhoEscolhido) ? "Esgotado" : "Adicionar à BAG"}</button>
+                <button type="button" class="botao-secundario" id="comprar-agora" ${tamanhoEsgotado(p, tamanhoEscolhido) ? "disabled" : ""}>Comprar agora</button>
+              </div>
+              <p class="entrega">🚚 Frete grátis a partir de ${formatarPreco(FRETE_GRATIS_A_PARTIR_DE)} · ↩️ Troca de tamanho em até 30 dias</p>
+            </section>
+          </div>
+          ${parecidos.length ? `
+            <section class="parecidos">
+              <h2>Você também pode gostar</h2>
+              <div class="parecidos-grade">
+                ${parecidos.map((outro) => `
+                  <button type="button" class="parecido" data-parecido="${outro.id}">
+                    <img src="${escaparHtml(outro.imagem)}" alt="${escaparHtml(outro.nome)}" loading="lazy">
+                    <span><strong>${escaparHtml(outro.nome)}</strong><span>${formatarPreco(outro.preco)}</span></span>
+                  </button>`).join("")}
+              </div>
+            </section>` : ""}`;
+      };
+
+      document.addEventListener("click", (evento) => {
+        const botaoTamanho = evento.target.closest("[data-tamanho]");
+        if (botaoTamanho) {
+          tamanhoEscolhido = botaoTamanho.dataset.tamanho;
+          desenhar();
+          return;
+        }
+        const botaoQtd = evento.target.closest("[data-qtd]");
+        if (botaoQtd) {
+          quantidade = Math.max(1, Math.min(10, quantidade + Number(botaoQtd.dataset.qtd)));
+          $("#quantidade-atual").textContent = quantidade;
+          return;
+        }
+        if (evento.target.closest("#adicionar")) {
+          adicionarNaBag(false);
+          return;
+        }
+        if (evento.target.closest("#comprar-agora")) {
+          adicionarNaBag(true);
+          return;
+        }
+        // Parecido clicado: troca o conteúdo desta aba pelo outro produto.
+        const parecido = evento.target.closest("[data-parecido]");
+        if (parecido) {
+          const outro = PRODUTOS.find((p) => p.id === Number(parecido.dataset.parecido));
+          if (!outro) return;
+          produtoAtual = outro;
+          tamanhoEscolhido = tamanhoPadrao(outro);
+          quantidade = 1;
+          $("#status").hidden = true;
+          desenhar();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        if (evento.target.closest("#voltar-loja")) {
+          try {
+            if (window.opener && !window.opener.closed) {
+              window.opener.focus();
+              window.close();
+              return;
+            }
+          } catch { /* segue pro aviso abaixo */ }
+          mostrarStatus("⚠️ Esta aba não está ligada à loja. Volte para a aba da loja manualmente.", true);
+        }
+      });
+
+      desenhar();
+    };
+
+    // Monta a página de detalhe completa (HTML + CSS + JS embutidos).
+    const paginaProdutoHtml = (produto) => {
+      // Dados injetados na nova aba; o replace evita fechar o script sem querer.
+      const dados = JSON.stringify({
+        PRODUTOS: PRODUTOS.map((item) => ({ ...item, imagem: urlFoto(item.imagem) })),
+        CATEGORIAS,
+      }).replace(/</g, "\\u003c");
+      return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escaparHtmlPagina(produto.nome)} — NORDZ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Inter", system-ui, sans-serif; color: #e8f0f7;
+      background:
+        linear-gradient(rgba(38,58,78,.90), rgba(38,58,78,.95)),
+        url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1800&q=80") center/cover fixed;
+    }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: .9rem 1.5rem; background: rgba(22,34,46,.94); border-bottom: 1px solid #33506e;
+      position: sticky; top: 0; z-index: 5;
+    }
+    .logo { font-family: "Oswald", sans-serif; font-size: 1.9rem; font-weight: 700; letter-spacing: -.03em; color: #fff; }
+    .logo span { color: #a8c8e8; }
+    #voltar-loja {
+      background: transparent; color: #e8f0f7; border: 1.5px solid #7fa6c9; border-radius: 999px;
+      padding: .6rem 1.1rem; font: inherit; font-weight: 800; font-size: .82rem;
+      letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
+    }
+    #voltar-loja:hover { background: rgba(127,166,201,.18); }
+    main { max-width: 1180px; margin: 0 auto; padding: clamp(1rem, 3vw, 2.2rem); }
+    .status {
+      max-width: 1180px; margin: 1rem auto 0; padding: .85rem 1.1rem; border-radius: 8px;
+      background: #17351f; color: #d9f2df; font-weight: 700;
+    }
+    .status.erro { background: #4a1f1f; color: #f6dddd; }
+    .grade {
+      display: grid; grid-template-columns: 1fr 1fr; overflow: hidden;
+      background: #eef4fa; color: #16222e; border-radius: 8px;
+      box-shadow: 0 24px 56px rgba(13,13,15,.28);
+    }
+    .foto { position: relative; background: #a9c6de; }
+    .foto img { width: 100%; height: 100%; min-height: 520px; object-fit: cover; display: block; }
+    .selo {
+      position: absolute; top: 1rem; left: 1rem; background: #16222e; color: #fff;
+      border-radius: 3px; padding: .3rem .6rem; font-weight: 800; font-size: .85rem;
+    }
+    .selo-novo { left: auto; right: 1rem; background: #e8f0f7; color: #16222e; }
+    .info { padding: clamp(1.4rem, 3vw, 2.4rem); }
+    .microtexto { font-size: .68rem; letter-spacing: .28em; text-transform: uppercase; color: #4a6b8a; font-weight: 700; }
+    .categoria { text-transform: uppercase; letter-spacing: .16em; font-size: .72rem; font-weight: 800; color: #4a6b8a; margin: .8rem 0 0; }
+    h1, h2 { font-family: "Oswald", sans-serif; text-transform: uppercase; line-height: 1.05; }
+    h1 { font-size: clamp(2rem, 4vw, 3rem); margin: .35rem 0 .5rem; }
+    .avaliacao { color: #b97d10; margin: 0 0 .6rem; }
+    .avaliacao span { color: #4a6b8a; font-size: .9rem; }
+    .preco-antigo { color: #4a6b8a; text-decoration: line-through; margin: 0; }
+    .preco { font-size: 2rem; font-weight: 900; color: #101c28; margin: .15rem 0; }
+    .parcelas { color: #2c4a66; font-weight: 700; margin: 0 0 1rem; }
+    .descricao { color: #4a6b8a; line-height: 1.6; }
+    .rotulo { font-weight: 800; margin: 1.3rem 0 .55rem; }
+    .tamanhos { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .tamanho {
+      min-width: 3rem; padding: .65rem .8rem; border: 1.5px solid #b9d2e8; border-radius: 999px;
+      background: #fff; color: #16222e; font: inherit; font-weight: 800; cursor: pointer;
+    }
+    .tamanho:hover { border-color: #4a6b8a; }
+    .tamanho.selecionado { background: #16222e; border-color: #16222e; color: #fff; }
+    .tamanho.esgotado { opacity: .45; text-decoration: line-through; cursor: not-allowed; }
+    .botao-adicionar:disabled, .botao-secundario:disabled { opacity: .5; cursor: not-allowed; }
+    .quantidade {
+      display: inline-flex; align-items: center; gap: 1rem; border: 1.5px solid #b9d2e8;
+      border-radius: 999px; padding: .35rem .8rem; background: #fff;
+    }
+    .quantidade button { border: none; background: none; font-size: 1.25rem; font-weight: 900; cursor: pointer; color: #16222e; }
+    .acoes { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.7rem; }
+    .botao-adicionar, .botao-secundario {
+      flex: 1; min-width: 210px; padding: 1rem 1.2rem; border-radius: 4px; font: inherit;
+      font-weight: 900; letter-spacing: .1em; text-transform: uppercase; cursor: pointer;
+    }
+    .botao-adicionar { background: #16222e; color: #fff; border: 1.5px solid #16222e; }
+    .botao-adicionar:hover { background: #2c4a66; }
+    .botao-secundario { background: transparent; color: #16222e; border: 1.5px solid #16222e; }
+    .botao-secundario:hover { background: #dbe7f2; }
+    .entrega { color: #4a6b8a; font-size: .9rem; margin-top: 1.1rem; }
+    .parecidos { margin-top: 2rem; }
+    .parecidos h2 { color: #fff; font-size: 1.8rem; }
+    .parecidos-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .parecido {
+      display: flex; gap: .9rem; align-items: center; text-align: left; padding: .7rem;
+      background: linear-gradient(180deg, #d7e6f3, #b9d2e8); color: #16222e; border: none;
+      border-radius: 4px; font: inherit; cursor: pointer;
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+    }
+    .parecido img { width: 76px; height: 76px; object-fit: cover; display: block; }
+    .parecido strong, .parecido span span { display: block; }
+    .parecido span span { color: #2c4a66; font-weight: 800; margin-top: .25rem; }
+    button:focus-visible { outline: 3px solid rgba(168,200,232,.9); outline-offset: 2px; }
+    @media (max-width: 760px) {
+      .grade { grid-template-columns: 1fr; }
+      .foto img { min-height: 320px; max-height: 430px; }
+      .parecidos-grade { grid-template-columns: 1fr; }
+      header { padding: .8rem 1rem; }
+      .status { margin-inline: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">NORDZ<span>.</span></div>
+    <button type="button" id="voltar-loja">← Voltar à loja</button>
+  </header>
+  <p class="status" id="status" role="status" hidden></p>
+  <main id="conteudo"></main>
+  <script>
+    Object.assign(globalThis, ${dados});
+    globalThis.PRODUTO_INICIAL_ID = ${produto.id};
+    globalThis.FRETE_GRATIS_A_PARTIR_DE = ${FRETE_GRATIS_A_PARTIR_DE};
+    globalThis.CHAVE_SACOLA = ${JSON.stringify(CHAVE_SACOLA)};
+    (${scriptPaginaProduto.toString()})();
+  <\/script>
+</body>
+</html>`;
+    };
+
+    // Abre a página do produto numa nova aba via Blob URL.
+    // Retorna false se o navegador bloquear (aí quem chama abre o modal).
+    const abrirProdutoNovaAba = (produto) => {
+      try {
+        const blob = new Blob([paginaProdutoHtml(produto)], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const novaAba = window.open(url, "_blank");
+        if (!novaAba) {
+          URL.revokeObjectURL(url);
+          return false;
+        }
+        // Mantém o window.opener ligado pra nova aba adicionar na BAG daqui.
+        novaAba.opener = window;
+        // Revoga depois que a aba já carregou, pra não vazar memória.
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    // ---------- Modal de detalhe (reserva se o pop-up for bloqueado) ----------
+    const abrirDetalheModal = (id) => {
+      const p = produtoPorId(id);
+      if (!p) return;
+      estado.produtoAberto = p;
+      estado.tamanhoEscolhido = tamanhoDoCard(p); // já pula tamanho esgotado
+      estado.quantidadeModal = 1;
+      desenharModal();
+      $("#modal-produto").classList.add("aberto");
+      $("#fundo-escuro").classList.add("aberto");
+      $("#modal-fechar").focus();
+    };
+
+    const fecharDetalhe = () => {
+      $("#modal-produto").classList.remove("aberto");
+      if (!$("#painel-carrinho").classList.contains("aberto") &&
+          !$("#modal-checkout").classList.contains("aberto")) {
+        $("#fundo-escuro").classList.remove("aberto");
+      }
+      estado.produtoAberto = null;
+    };
+
+    const desenharModal = () => {
+      const p = estado.produtoAberto;
+      const pct = descontoPct(p);
+      const parecidos = PRODUTOS
+        .filter((outro) => outro.categoria === p.categoria && outro.id !== p.id)
+        .slice(0, 3);
+
+      $("#modal-conteudo").innerHTML = `
+        <div class="modal-grade">
+          <div class="modal-foto"><img src="${urlFoto(p.imagem)}" alt="${p.nome}"></div>
+          <div class="modal-info">
+            <p class="produto-categoria">${nomeCategoria(p.categoria)}${p.novo ? " · lançamento" : ""}</p>
+            <h2 id="modal-nome">${p.nome}</h2>
+            <p class="avaliacao">${estrelas(p.avaliacao)} <span>${p.avaliacao.toFixed(1)} (${p.avaliacoes} avaliações)</span></p>
+            ${p.precoAntigo ? `<p class="preco-antigo">${formatarPreco(p.precoAntigo)} ${pct ? `(-${pct}%)` : ""}</p>` : ""}
+            <p class="preco">${formatarPreco(p.preco)}</p>
+            <p class="parcelas">em até 10x de ${formatarPreco(p.preco / 10)} sem juros</p>
+            <p class="modal-descricao">${p.descricao}</p>
+
+            <p class="rotulo">Tamanho: <span id="tamanho-atual">${estado.tamanhoEscolhido}</span></p>
+            <div class="tamanhos" role="group" aria-label="Escolher tamanho">
+              ${p.tamanhos.map((t) => `
+                <button type="button" class="tamanho ${t === estado.tamanhoEscolhido ? "selecionado" : ""} ${tamanhoEsgotado(p, t) ? "esgotado" : ""}"
+                        data-tamanho="${t}" aria-pressed="${t === estado.tamanhoEscolhido}"
+                        ${tamanhoEsgotado(p, t) ? 'disabled title="Esgotado"' : ""}>${t}${tamanhoEsgotado(p, t) ? " · esgotado" : ""}</button>`).join("")}
+            </div>
+
+            <p class="rotulo">Quantidade</p>
+            <div class="quantidade">
+              <button type="button" data-qtd="-1" aria-label="Diminuir quantidade">−</button>
+              <strong id="quantidade-atual">${estado.quantidadeModal}</strong>
+              <button type="button" data-qtd="1" aria-label="Aumentar quantidade">+</button>
+            </div>
+
+            <div class="modal-acoes">
+              <button type="button" class="botao-adicionar" id="modal-adicionar" ${tamanhoEsgotado(p, estado.tamanhoEscolhido) ? "disabled" : ""}>${tamanhoEsgotado(p, estado.tamanhoEscolhido) ? "Esgotado" : "Adicionar à BAG"}</button>
+              <button type="button" class="botao-secundario" id="modal-comprar-agora" ${tamanhoEsgotado(p, estado.tamanhoEscolhido) ? "disabled" : ""}>Comprar agora</button>
+            </div>
+            <p class="tamanhos-resumo" style="margin-top:1rem">🚚 Frete grátis a partir de ${formatarPreco(FRETE_GRATIS_A_PARTIR_DE)} · ↩️ Troca de tamanho em até 30 dias</p>
+          </div>
+        </div>
+        ${parecidos.length ? `
+          <div class="parecidos">
+            <h3>Você também pode gostar</h3>
+            <div class="parecidos-grade">
+              ${parecidos.map((outro) => `
+                <button type="button" class="parecido" data-parecido="${outro.id}">
+                  <img src="${urlFoto(outro.imagem)}" alt="${outro.nome}" loading="lazy">
+                  <div><strong>${outro.nome}</strong><span>${formatarPreco(outro.preco)}</span></div>
+                </button>`).join("")}
+            </div>
+          </div>` : ""}`;
+    };
+
+    // Cliques dentro do modal (delegação de eventos)
+    $("#modal-conteudo").addEventListener("click", (evento) => {
+      const p = estado.produtoAberto;
+      if (!p) return;
+
+      const botaoTamanho = evento.target.closest("[data-tamanho]");
+      if (botaoTamanho) {
+        estado.tamanhoEscolhido = botaoTamanho.dataset.tamanho;
+        desenharModal();
+        return;
+      }
+      const botaoQtd = evento.target.closest("[data-qtd]");
+      if (botaoQtd) {
+        estado.quantidadeModal = Math.max(1, Math.min(10, estado.quantidadeModal + Number(botaoQtd.dataset.qtd)));
+        $("#quantidade-atual").textContent = estado.quantidadeModal;
+        return;
+      }
+      if (evento.target.closest("#modal-adicionar")) {
+        adicionarNaSacola(p.id, estado.tamanhoEscolhido, estado.quantidadeModal);
+        fecharDetalhe();
+        return;
+      }
+      if (evento.target.closest("#modal-comprar-agora")) {
+        adicionarNaSacola(p.id, estado.tamanhoEscolhido, estado.quantidadeModal, { silencioso: true });
+        fecharDetalhe();
+        abrirCarrinho();
+        return;
+      }
+      const parecido = evento.target.closest("[data-parecido]");
+      if (parecido) abrirDetalhe(Number(parecido.dataset.parecido));
+    });
+    $("#modal-fechar").addEventListener("click", fecharDetalhe);
+
+    // Clique no produto (card, busca ou parecido): abre em NOVA ABA.
+    // Se o navegador bloquear pop-ups, cai pro modal aqui mesmo e avisa.
+    const abrirDetalhe = (id) => {
+      const produto = produtoPorId(id);
+      if (!produto) return;
+      if (abrirProdutoNovaAba(produto)) return;
+      abrirDetalheModal(id);
+      mostrarToast("⚠️ Permita pop-ups para abrir o produto em nova aba — abri aqui mesmo.");
+    };
+
+    // ---------- Sacola / carrinho ----------
+    const salvarSacola = () => {
+      try {
+        localStorage.setItem(CHAVE_SACOLA, JSON.stringify({
+          sacola: estado.sacola,
+          cupomAplicado: estado.cupomAplicado,
+          cupomDescontoPct: estado.cupomDescontoPct,
+        }));
+      } catch { /* navegador sem localStorage: a sacola funciona só na sessão */ }
+    };
+
+    const carregarSacola = () => {
+      try {
+        const salvo = JSON.parse(localStorage.getItem(CHAVE_SACOLA) ?? "null");
+        if (!salvo) return;
+        estado.sacola = (salvo.sacola ?? []).filter((item) => produtoPorId(item.id));
+        estado.cupomAplicado = salvo.cupomAplicado || null;
+        estado.cupomDescontoPct = Number(salvo.cupomDescontoPct)
+          || CUPONS_LOCAIS[estado.cupomAplicado] || 0;
+        if (!estado.cupomDescontoPct) estado.cupomAplicado = null;
+      } catch { /* dados antigos/inválidos: começa com a sacola vazia */ }
+    };
+
+    const adicionarNaSacola = (id, tamanho, quantidade = 1, { silencioso = false } = {}) => {
+      const existente = estado.sacola.find((item) => item.id === id && item.tamanho === tamanho);
+      if (existente) existente.quantidade += quantidade;
+      else estado.sacola.push({ id, tamanho, quantidade });
+      salvarSacola();
+      atualizarCarrinho();
+      if (!silencioso) {
+        const { nome } = produtoPorId(id);
+        mostrarToast(`✅ ${nome} (tam. ${tamanho}) entrou na BAG`);
+      }
+    };
+
+    const mudarQuantidade = (id, tamanho, delta) => {
+      const item = estado.sacola.find((i) => i.id === id && i.tamanho === tamanho);
+      if (!item) return;
+      item.quantidade += delta;
+      if (item.quantidade <= 0) {
+        estado.sacola = estado.sacola.filter((i) => i !== item);
+      }
+      salvarSacola();
+      atualizarCarrinho();
+    };
+
+    const removerDaSacola = (id, tamanho) => {
+      estado.sacola = estado.sacola.filter((i) => !(i.id === id && i.tamanho === tamanho));
+      salvarSacola();
+      atualizarCarrinho();
+    };
+
+    const calcularTotais = () => {
+      const subtotal = estado.sacola.reduce(
+        (soma, item) => soma + produtoPorId(item.id).preco * item.quantidade, 0);
+      const desconto = estado.cupomAplicado ? subtotal * (estado.cupomDescontoPct / 100) : 0;
+      const frete = estado.sacola.length === 0
+        ? 0
+        : (subtotal - desconto >= FRETE_GRATIS_A_PARTIR_DE ? 0 : FRETE_PADRAO);
+      return { subtotal, desconto, frete, total: subtotal - desconto + frete };
+    };
+
+    const atualizarCarrinho = () => {
+      const { subtotal, desconto, frete, total } = calcularTotais();
+      const totalItens = estado.sacola.reduce((soma, item) => soma + item.quantidade, 0);
+      $("#contador-sacola").textContent = totalItens;
+
+      // Itens
+      $("#itens-carrinho").innerHTML = estado.sacola.length === 0
+        ? `<div class="carrinho-vazio">
+             <div class="icone">🛍️</div>
+             <h3>Sua BAG está vazia</h3>
+             <p>Escolha uma peça da coleção.<br>Frete grátis a partir de ${formatarPreco(FRETE_GRATIS_A_PARTIR_DE)}.</p>
+           </div>`
+        : estado.sacola.map((item) => {
+            const p = produtoPorId(item.id);
+            return `
+              <div class="item-carrinho">
+                <img src="${urlFoto(p.imagem)}" alt="${p.nome}">
+                <div class="item-info">
+                  <h3>${p.nome}</h3>
+                  <p class="item-detalhe">${nomeCategoria(p.categoria)} · Tamanho ${item.tamanho} · ${formatarPreco(p.preco)} cada</p>
+                  <div class="item-linha">
+                    <span class="item-qtd">
+                      <button type="button" data-mudar="${item.id}|${item.tamanho}|-1" aria-label="Diminuir">−</button>
+                      <strong>${item.quantidade}</strong>
+                      <button type="button" data-mudar="${item.id}|${item.tamanho}|1" aria-label="Aumentar">+</button>
+                    </span>
+                    <strong>${formatarPreco(p.preco * item.quantidade)}</strong>
+                  </div>
+                  <button type="button" class="item-remover" data-remover="${item.id}|${item.tamanho}">Remover</button>
+                </div>
+              </div>`;
+          }).join("");
+
+      // Barra do frete grátis
+      const baseFrete = subtotal - desconto;
+      const progresso = $("#frete-progresso");
+      if (estado.sacola.length === 0) {
+        progresso.innerHTML = `🚚 Frete grátis em compras a partir de <strong>${formatarPreco(FRETE_GRATIS_A_PARTIR_DE)}</strong>.`;
+      } else if (frete === 0) {
+        progresso.innerHTML = `🎉 Você ganhou <strong>frete grátis</strong>!<div class="frete-barra"><span style="width:100%"></span></div>`;
+      } else {
+        const falta = FRETE_GRATIS_A_PARTIR_DE - baseFrete;
+        const pct = Math.min(100, (baseFrete / FRETE_GRATIS_A_PARTIR_DE) * 100);
+        progresso.innerHTML = `Faltam <strong>${formatarPreco(falta)}</strong> pra você ganhar frete grátis.<div class="frete-barra"><span style="width:${pct}%"></span></div>`;
+      }
+
+      // Resumo
+      $("#subtotal-carrinho").textContent = formatarPreco(subtotal);
+      $("#linha-desconto").classList.toggle("escondido", desconto === 0);
+      $("#desconto-carrinho").textContent = `− ${formatarPreco(desconto)}`;
+      $("#linha-frete").classList.toggle("frete-gratis", estado.sacola.length > 0 && frete === 0);
+      $("#frete-carrinho").textContent =
+        estado.sacola.length === 0 ? "—" : frete === 0 ? "GRÁTIS" : formatarPreco(frete);
+      $("#total-carrinho").textContent = formatarPreco(total);
+      $("#parcelas-carrinho").textContent = total > 0
+        ? `ou em até 10x de ${formatarPreco(total / 10)} sem juros`
+        : "";
+      $("#botao-finalizar").disabled = estado.sacola.length === 0;
+    };
+
+    // Cliques nos itens da sacola
+    $("#itens-carrinho").addEventListener("click", (evento) => {
+      const mudar = evento.target.closest("[data-mudar]");
+      if (mudar) {
+        const [id, tamanho, delta] = mudar.dataset.mudar.split("|");
+        mudarQuantidade(Number(id), tamanho, Number(delta));
+        return;
+      }
+      const remover = evento.target.closest("[data-remover]");
+      if (remover) {
+        const [id, tamanho] = remover.dataset.remover.split("|");
+        removerDaSacola(Number(id), tamanho);
+      }
+    });
+
+    // Abrir/fechar o drawer
+    const abrirCarrinho = () => {
+      $("#painel-carrinho").classList.add("aberto");
+      $("#fundo-escuro").classList.add("aberto");
+      $("#carrinho-fechar").focus();
+    };
+    const fecharCarrinho = () => {
+      $("#painel-carrinho").classList.remove("aberto");
+      if (!$("#modal-produto").classList.contains("aberto") &&
+          !$("#modal-checkout").classList.contains("aberto")) {
+        $("#fundo-escuro").classList.remove("aberto");
+      }
+    };
+    $("#botao-sacola").addEventListener("click", abrirCarrinho);
+    $("#carrinho-fechar").addEventListener("click", fecharCarrinho);
+    $("#botao-continuar").addEventListener("click", fecharCarrinho);
+    $("#fundo-escuro").addEventListener("click", () => {
+      fecharCarrinho(); fecharDetalhe(); fecharCheckout();
+    });
+    document.addEventListener("keydown", (evento) => {
+      if (evento.key === "Escape") { fecharCarrinho(); fecharDetalhe(); fecharCheckout(); }
+    });
+
+    // Cupom: com o backend ligado, quem valida é a API (cupons criados
+    // no ADM valem aqui). Desligado, cai pro cupom local BEMVINDO10.
+    $("#form-cupom").addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      const codigo = $("#campo-cupom").value.trim().toUpperCase();
+      const mensagem = $("#mensagem-cupom");
+      if (!codigo) return;
+      const aplicar = (pct) => {
+        estado.cupomAplicado = codigo;
+        estado.cupomDescontoPct = pct;
+        mensagem.textContent = `🎉 Cupom ${codigo} aplicado: ${pct}% OFF no subtotal.`;
+        mensagem.className = "sucesso";
+      };
+      const recusar = (texto) => {
+        estado.cupomAplicado = null;
+        estado.cupomDescontoPct = 0;
+        mensagem.textContent = texto;
+        mensagem.className = "erro";
+      };
+      try {
+        const resposta = await fetch(`${URL_BACKEND}/api/cupons/validar`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ codigo, subtotal: calcularTotais().subtotal }),
+          signal: AbortSignal.timeout(2500),
+        });
+        const corpo = await resposta.json().catch(() => ({}));
+        if (resposta.ok) aplicar(corpo.descontoPct);
+        else recusar(corpo.erro || "Cupom inválido. Dica: tente BEMVINDO10 😉");
+      } catch {
+        // Backend desligado: modo demonstração com o cupom local
+        if (codigo in CUPONS_LOCAIS) aplicar(CUPONS_LOCAIS[codigo]);
+        else recusar("Cupom inválido. Dica: tente BEMVINDO10 😉");
+      }
+      salvarSacola();
+      atualizarCarrinho();
+    });
+
+    // ---------- Checkout: finalizar compra em etapas ----------
+    // SIMULAÇÃO completa: nenhum pagamento real acontece e nenhum dado
+    // sai do navegador. Ao confirmar, tentamos enviar o pedido para o
+    // backend local (http://localhost:3333); se ele estiver desligado,
+    // a confirmação é gerada aqui mesmo, sem travar a compra.
+    // (URL_BACKEND fica na configuração no topo do script)
+    const DESCONTO_PIX = 0.05;        // 5% OFF pagando no Pix
+    const PARCELA_MINIMA = 20;        // parcela mínima no cartão: R$ 20
+    const MAX_PARCELAS = 10;          // até 10x sem juros
+    const OPCOES_FRETE = [
+      { id: "padrao", nome: "Entrega padrão", prazo: "5 a 8 dias úteis", diasMin: 5, diasMax: 8, valor: FRETE_PADRAO },
+      { id: "expresso", nome: "Entrega expressa", prazo: "2 a 3 dias úteis", diasMin: 2, diasMax: 3, valor: 34.9 },
+      { id: "retirada", nome: "Retirar na loja", prazo: "Pronto em 1 dia útil", diasMin: 1, diasMax: 1, valor: 0 },
+    ];
+    const ETAPAS_CHECKOUT = ["Dados", "Entrega", "Pagamento", "Revisão"];
+    const UFS = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
+
+    // Estado do checkout: fica guardado se a pessoa fechar e reabrir.
+    const checkout = {
+      etapa: 0,
+      etapasValidadas: new Set(),
+      dados: { nome: "", email: "", telefone: "", cpf: "" },
+      entrega: { cep: "", endereco: "", numero: "", complemento: "", bairro: "", cidade: "", uf: "", freteId: "padrao" },
+      pagamento: { tipo: "pix", parcelas: 1, numero: "", nomeCartao: "", validade: "", cvv: "" },
+      erros: {},
+      enviando: false,
+      pedido: null, // confirmação depois de finalizar
+    };
+
+    // (escaparHtml já existe na parte da busca e é reaproveitado aqui)
+    const soDigitos = (texto = "") => String(texto).replace(/\D/g, "");
+
+    // Máscaras simples, aplicadas enquanto a pessoa digita
+    const mascaraTelefone = (v) => {
+      const d = soDigitos(v).slice(0, 11);
+      if (d.length <= 2) return d ? `(${d}` : "";
+      if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+      if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+      return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+    };
+    const mascaraCpf = (v) => soDigitos(v).slice(0, 11)
+      .replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2")
+      .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+    const mascaraCep = (v) => soDigitos(v).slice(0, 8).replace(/(\d{5})(\d)/, "$1-$2");
+    const mascaraCartao = (v) => soDigitos(v).slice(0, 19).replace(/(\d{4})(?=\d)/g, "$1 ");
+    const mascaraValidade = (v) => soDigitos(v).slice(0, 4).replace(/(\d{2})(\d)/, "$1/$2");
+    const MASCARAS = {
+      telefone: mascaraTelefone, cpf: mascaraCpf, cep: mascaraCep,
+      numeroCartao: mascaraCartao, validade: mascaraValidade,
+      cvv: (v) => soDigitos(v).slice(0, 4),
+    };
+
+    // Validações (amigáveis, em português)
+    const emailValido = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+    const cpfValido = (v) => {
+      const d = soDigitos(v);
+      if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+      const digito = (base, peso) => {
+        const soma = [...base].reduce((s, n, i) => s + Number(n) * (peso - i), 0);
+        const resto = (soma * 10) % 11;
+        return resto === 10 ? 0 : resto;
+      };
+      return digito(d.slice(0, 9), 10) === Number(d[9]) &&
+             digito(d.slice(0, 10), 11) === Number(d[10]);
+    };
+    // Luhn: confere se o número do cartão "fecha" matematicamente
+    const cartaoValido = (v) => {
+      const d = soDigitos(v);
+      if (d.length < 13 || d.length > 19) return false;
+      let soma = 0;
+      [...d].reverse().forEach((n, i) => {
+        let numero = Number(n);
+        if (i % 2 === 1) { numero *= 2; if (numero > 9) numero -= 9; }
+        soma += numero;
+      });
+      return soma % 10 === 0;
+    };
+    const bandeiraCartao = (v) => {
+      const d = soDigitos(v);
+      if (/^4/.test(d)) return "Visa";
+      if (/^(5[1-5]|2[2-7])/.test(d)) return "Mastercard";
+      if (/^3[47]/.test(d)) return "Amex";
+      if (/^(4011|4312|4389|4514|4576|5041|5066|5067|5090|6277|6362|6363|650|6516|6550)/.test(d)) return "Elo";
+      if (/^(606282|3841)/.test(d)) return "Hipercard";
+      return d.length >= 4 ? "Cartão" : "";
+    };
+    const validadeValida = (v) => {
+      const [mes, ano] = v.split("/").map(Number);
+      if (!mes || mes < 1 || mes > 12 || !ano) return false;
+      const agora = new Date();
+      const anoAtual = agora.getFullYear() % 100;
+      return ano > anoAtual || (ano === anoAtual && mes >= agora.getMonth() + 1);
+    };
+
+    // Datas: soma dias úteis (pula sábado e domingo)
+    const somarDiasUteis = (dias, base = new Date()) => {
+      const data = new Date(base);
+      let restantes = dias;
+      while (restantes > 0) {
+        data.setDate(data.getDate() + 1);
+        if (data.getDay() !== 0 && data.getDay() !== 6) restantes--;
+      }
+      return data;
+    };
+    const formatarData = (data) =>
+      data.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+
+    // Parcelas: 1x a 10x sem juros, respeitando a parcela mínima
+    const opcoesParcelas = (total) => {
+      const opcoes = [];
+      for (let n = 1; n <= MAX_PARCELAS; n++) {
+        if (n === 1 || total / n >= PARCELA_MINIMA) {
+          opcoes.push({ quantidade: n, valor: total / n });
+        }
+      }
+      return opcoes;
+    };
+
+    // Totais do checkout: subtotal, cupom, Pix, frete escolhido e total
+    const calcularCheckout = () => {
+      const { subtotal, desconto } = calcularTotais();
+      const base = subtotal - desconto;
+      const opcao = OPCOES_FRETE.find((o) => o.id === checkout.entrega.freteId) ?? OPCOES_FRETE[0];
+      const frete = opcao.id === "padrao" && base >= FRETE_GRATIS_A_PARTIR_DE ? 0 : opcao.valor;
+      const descontoPix = checkout.pagamento.tipo === "pix" ? base * DESCONTO_PIX : 0;
+      const total = base - descontoPix + frete;
+      return { subtotal, desconto, descontoPix, frete, total, opcaoFrete: opcao };
+    };
+
+    const itensResumoHtml = () => estado.sacola.map((item) => {
+      const p = produtoPorId(item.id);
+      return `
+        <div class="checkout-resumo-item">
+          <img src="${urlFoto(p.imagem)}" alt="">
+          <div class="info">
+            <strong>${p.nome}</strong>
+            <span>Tam. ${item.tamanho} · ${item.quantidade}x ${formatarPreco(p.preco)}</span>
+          </div>
+          <strong>${formatarPreco(p.preco * item.quantidade)}</strong>
+        </div>`;
+    }).join("");
+
+    const resumoCheckoutHtml = () => {
+      const { subtotal, desconto, descontoPix, frete, total, opcaoFrete } = calcularCheckout();
+      const { tipo, parcelas } = checkout.pagamento;
+      return `
+        <h3>Resumo do pedido</h3>
+        <div class="checkout-resumo-itens">${itensResumoHtml()}</div>
+        <div class="resumo">
+          <div class="resumo-linha"><span>Subtotal</span><strong>${formatarPreco(subtotal)}</strong></div>
+          ${desconto ? `<div class="resumo-linha desconto"><span>Desconto (${estado.cupomAplicado})</span><strong>− ${formatarPreco(desconto)}</strong></div>` : ""}
+          ${descontoPix ? `<div class="resumo-linha desconto"><span>Desconto Pix (5%)</span><strong>− ${formatarPreco(descontoPix)}</strong></div>` : ""}
+          <div class="resumo-linha ${frete === 0 ? "frete-gratis" : ""}">
+            <span>Frete (${opcaoFrete.nome.toLowerCase()})</span>
+            <strong>${frete === 0 ? "GRÁTIS" : formatarPreco(frete)}</strong>
+          </div>
+          <div class="resumo-linha resumo-total"><span>Total</span><strong>${formatarPreco(total)}</strong></div>
+          ${tipo === "cartao"
+            ? `<p class="resumo-parcelas">${parcelas}x de ${formatarPreco(total / parcelas)} sem juros no cartão</p>`
+            : tipo === "pix"
+              ? `<p class="resumo-parcelas">à vista no Pix, com 5% OFF</p>`
+              : `<p class="resumo-parcelas">à vista no boleto</p>`}
+        </div>
+        <p class="checkout-selo-seguro">🔒 Compra simulada: nenhum dado sai do seu navegador.</p>`;
+    };
+
+    const atualizarResumoCheckout = () => {
+      const resumo = $("#checkout-resumo");
+      if (resumo) resumo.innerHTML = resumoCheckoutHtml();
+    };
+
+    // Campo de formulário com label, máscara opcional e erro amigável
+    const campoHtml = ({ id, rotulo, valor, tipo = "text", mascara = "", largo = false,
+                         opcional = false, dica = "", autocomplete = "", placeholder = "" }) => `
+      <div class="campo ${largo ? "largo" : ""} ${checkout.erros[id] ? "com-erro" : ""}" data-campo="${id}">
+        <label for="checkout-${id}">${rotulo}${opcional ? ' <span class="opcional">(opcional)</span>' : ""}</label>
+        <input id="checkout-${id}" name="${id}" type="${tipo}" value="${escaparHtml(valor)}"
+               ${mascara ? `data-mascara="${mascara}"` : ""}
+               ${autocomplete ? `autocomplete="${autocomplete}"` : ""}
+               ${placeholder ? `placeholder="${placeholder}"` : ""}
+               aria-invalid="${Boolean(checkout.erros[id])}"
+               aria-describedby="erro-${id}">
+        ${dica ? `<p class="dica-campo">${dica}</p>` : ""}
+        <p class="erro-campo" id="erro-${id}" role="alert">${checkout.erros[id] ?? ""}</p>
+      </div>`;
+
+    const etapaDadosHtml = () => `
+      <h3>Seus dados</h3>
+      <div class="checkout-campos">
+        ${campoHtml({ id: "nome", rotulo: "Nome completo", valor: checkout.dados.nome, largo: true, autocomplete: "name", placeholder: "Como está no documento" })}
+        ${campoHtml({ id: "email", rotulo: "E-mail", valor: checkout.dados.email, tipo: "email", autocomplete: "email", placeholder: "voce@email.com" })}
+        ${campoHtml({ id: "telefone", rotulo: "Telefone / WhatsApp", valor: checkout.dados.telefone, tipo: "tel", mascara: "telefone", autocomplete: "tel", placeholder: "(11) 99999-9999" })}
+        ${campoHtml({ id: "cpf", rotulo: "CPF", valor: checkout.dados.cpf, mascara: "cpf", opcional: true, placeholder: "000.000.000-00", dica: "Só pra nota fiscal, se quiser." })}
+      </div>`;
+
+    const etapaEntregaHtml = () => {
+      const { subtotal, desconto } = calcularTotais();
+      const freteGratisPadrao = subtotal - desconto >= FRETE_GRATIS_A_PARTIR_DE;
+      return `
+      <h3>Entrega</h3>
+      <div class="checkout-campos">
+        ${campoHtml({ id: "cep", rotulo: "CEP", valor: checkout.entrega.cep, mascara: "cep", autocomplete: "postal-code", placeholder: "00000-000" })}
+        ${campoHtml({ id: "endereco", rotulo: "Endereço", valor: checkout.entrega.endereco, autocomplete: "street-address", placeholder: "Rua, avenida..." })}
+        ${campoHtml({ id: "numero", rotulo: "Número", valor: checkout.entrega.numero, placeholder: "123" })}
+        ${campoHtml({ id: "complemento", rotulo: "Complemento", valor: checkout.entrega.complemento, opcional: true, placeholder: "Apto, bloco, referência" })}
+        ${campoHtml({ id: "bairro", rotulo: "Bairro", valor: checkout.entrega.bairro })}
+        ${campoHtml({ id: "cidade", rotulo: "Cidade", valor: checkout.entrega.cidade, autocomplete: "address-level2" })}
+        <div class="campo ${checkout.erros.uf ? "com-erro" : ""}" data-campo="uf">
+          <label for="checkout-uf">UF</label>
+          <select id="checkout-uf" name="uf" aria-invalid="${Boolean(checkout.erros.uf)}" aria-describedby="erro-uf">
+            <option value="">Selecione</option>
+            ${UFS.map((uf) => `<option value="${uf}" ${checkout.entrega.uf === uf ? "selected" : ""}>${uf}</option>`).join("")}
+          </select>
+          <p class="erro-campo" id="erro-uf" role="alert">${checkout.erros.uf ?? ""}</p>
+        </div>
+      </div>
+      <h3 style="margin-top:1.4rem">Forma de entrega</h3>
+      <div class="opcoes-escolha" role="radiogroup" aria-label="Forma de entrega">
+        ${OPCOES_FRETE.map((opcao) => {
+          const valor = opcao.id === "padrao" && freteGratisPadrao ? 0 : opcao.valor;
+          const selecionada = checkout.entrega.freteId === opcao.id;
+          return `
+          <button type="button" class="opcao-escolha ${selecionada ? "selecionada" : ""}"
+                  data-frete="${opcao.id}" role="radio" aria-checked="${selecionada}">
+            <span class="radio-visual" aria-hidden="true"></span>
+            <span class="opcao-texto">
+              <strong>${opcao.nome}${opcao.id === "padrao" && freteGratisPadrao ? '<span class="selo-pagamento">você ganhou</span>' : ""}</strong>
+              <span>${opcao.prazo}${opcao.id === "retirada" ? " — Loja NORDZ, balcão da Coleção Ártica" : ""}</span>
+            </span>
+            <span class="opcao-preco ${valor === 0 ? "gratis" : ""}">${valor === 0 ? "GRÁTIS" : formatarPreco(valor)}</span>
+          </button>`;
+        }).join("")}
+      </div>`;
+    };
+
+    const etapaPagamentoHtml = () => {
+      const { total, descontoPix } = calcularCheckout();
+      const { tipo, parcelas } = checkout.pagamento;
+      const opcoes = opcoesParcelas(total);
+      const bandeira = bandeiraCartao(checkout.pagamento.numero);
+      return `
+      <h3>Pagamento</h3>
+      <div class="opcoes-escolha" role="radiogroup" aria-label="Forma de pagamento">
+        <button type="button" class="opcao-escolha ${tipo === "pix" ? "selecionada" : ""}"
+                data-pagamento="pix" role="radio" aria-checked="${tipo === "pix"}">
+          <span class="radio-visual" aria-hidden="true"></span>
+          <span class="opcao-texto">
+            <strong>Pix <span class="selo-pagamento">5% OFF</span></strong>
+            <span>Aprovação na hora. Você economiza ${formatarPreco(descontoPix || (calcularTotais().subtotal - calcularTotais().desconto) * DESCONTO_PIX)}.</span>
+          </span>
+          <span class="opcao-preco">${formatarPreco(tipo === "pix" ? total : total + descontoPix)}</span>
+        </button>
+        <button type="button" class="opcao-escolha ${tipo === "cartao" ? "selecionada" : ""}"
+                data-pagamento="cartao" role="radio" aria-checked="${tipo === "cartao"}">
+          <span class="radio-visual" aria-hidden="true"></span>
+          <span class="opcao-texto">
+            <strong>Cartão de crédito</strong>
+            <span>Em até ${opcoes.at(-1).quantidade}x sem juros.</span>
+          </span>
+          <span class="opcao-preco">${opcoes.at(-1).quantidade}x de ${formatarPreco(opcoes.at(-1).valor)}</span>
+        </button>
+        <button type="button" class="opcao-escolha ${tipo === "boleto" ? "selecionada" : ""}"
+                data-pagamento="boleto" role="radio" aria-checked="${tipo === "boleto"}">
+          <span class="radio-visual" aria-hidden="true"></span>
+          <span class="opcao-texto">
+            <strong>Boleto bancário</strong>
+            <span>Vencimento em 2 dias úteis. O pedido é separado após a confirmação.</span>
+          </span>
+          <span class="opcao-preco">${formatarPreco(tipo === "boleto" ? total : total + descontoPix)}</span>
+        </button>
+      </div>
+
+      ${tipo === "pix" ? `
+        <div class="pagamento-detalhe">
+          <p>⚡ Ao confirmar, geramos um <strong>código Pix copia e cola</strong> (simulado) pra você testar o fluxo.</p>
+          <p>Total no Pix: <strong>${formatarPreco(total)}</strong> (já com os 5% OFF).</p>
+        </div>` : ""}
+
+      ${tipo === "boleto" ? `
+        <div class="pagamento-detalhe">
+          <p>🧾 Ao confirmar, geramos a <strong>linha digitável do boleto</strong> (simulada), com vencimento em <strong>${formatarData(somarDiasUteis(2))}</strong>.</p>
+          <p>Total no boleto: <strong>${formatarPreco(total)}</strong>.</p>
+        </div>` : ""}
+
+      ${tipo === "cartao" ? `
+        <div class="pagamento-detalhe">
+          <div class="checkout-campos">
+            ${campoHtml({ id: "numeroCartao", rotulo: `Número do cartão${bandeira ? ` · <span class="bandeira-cartao" id="bandeira-cartao">${bandeira}</span>` : ' <span class="bandeira-cartao" id="bandeira-cartao"></span>'}`,
+                          valor: checkout.pagamento.numero, mascara: "numeroCartao", largo: true,
+                          autocomplete: "cc-number", placeholder: "0000 0000 0000 0000",
+                          dica: "Simulação: pode usar 4111 1111 1111 1111 pra testar." })}
+            ${campoHtml({ id: "nomeCartao", rotulo: "Nome impresso no cartão", valor: checkout.pagamento.nomeCartao, largo: true, autocomplete: "cc-name" })}
+            ${campoHtml({ id: "validade", rotulo: "Validade (MM/AA)", valor: checkout.pagamento.validade, mascara: "validade", autocomplete: "cc-exp", placeholder: "12/28" })}
+            ${campoHtml({ id: "cvv", rotulo: "CVV", valor: checkout.pagamento.cvv, mascara: "cvv", autocomplete: "cc-csc", placeholder: "123" })}
+            <div class="campo largo">
+              <label for="checkout-parcelas">Parcelamento</label>
+              <select id="checkout-parcelas" name="parcelas">
+                ${opcoes.map(({ quantidade, valor }) => `
+                  <option value="${quantidade}" ${parcelas === quantidade ? "selected" : ""}>
+                    ${quantidade}x de ${formatarPreco(valor)} sem juros${quantidade === 1 ? " (à vista)" : ""}
+                  </option>`).join("")}
+              </select>
+              <p class="dica-campo">Parcela mínima de ${formatarPreco(PARCELA_MINIMA)}. Sem juros em todas as opções.</p>
+            </div>
+          </div>
+        </div>` : ""}`;
+    };
+
+    const textoPagamento = () => {
+      const { total } = calcularCheckout();
+      const { tipo, parcelas, numero } = checkout.pagamento;
+      if (tipo === "pix") return `Pix à vista — ${formatarPreco(total)} (com 5% OFF)`;
+      if (tipo === "boleto") return `Boleto — ${formatarPreco(total)} (vencimento em ${formatarData(somarDiasUteis(2))})`;
+      const bandeira = bandeiraCartao(numero) || "Cartão";
+      const final = soDigitos(numero).slice(-4);
+      return `${bandeira} •••• ${final} — ${parcelas}x de ${formatarPreco(total / parcelas)} sem juros`;
+    };
+
+    const etapaRevisaoHtml = () => {
+      const { dados, entrega } = checkout;
+      const { opcaoFrete } = calcularCheckout();
+      const endereco = entrega.freteId === "retirada"
+        ? "Retirada na loja NORDZ — balcão da Coleção Ártica"
+        : `${entrega.endereco}, ${entrega.numero}${entrega.complemento ? ` — ${entrega.complemento}` : ""}, ${entrega.bairro}, ${entrega.cidade}/${entrega.uf} — CEP ${entrega.cep}`;
+      return `
+      <h3>Confira antes de confirmar</h3>
+      <div class="revisao-bloco">
+        <div class="revisao-bloco-topo"><h4>👤 Dados</h4>
+          <button type="button" class="botao-editar-etapa" data-ir-etapa="0">Editar</button></div>
+        <p>${escaparHtml(dados.nome)}<br>${escaparHtml(dados.email)} · ${escaparHtml(dados.telefone)}${dados.cpf ? `<br>CPF ${escaparHtml(dados.cpf)}` : ""}</p>
+      </div>
+      <div class="revisao-bloco">
+        <div class="revisao-bloco-topo"><h4>🚚 Entrega</h4>
+          <button type="button" class="botao-editar-etapa" data-ir-etapa="1">Editar</button></div>
+        <p>${escaparHtml(endereco)}<br>${opcaoFrete.nome} · ${opcaoFrete.prazo} (até ${formatarData(somarDiasUteis(opcaoFrete.diasMax))})</p>
+      </div>
+      <div class="revisao-bloco">
+        <div class="revisao-bloco-topo"><h4>💳 Pagamento</h4>
+          <button type="button" class="botao-editar-etapa" data-ir-etapa="2">Editar</button></div>
+        <p>${textoPagamento()}</p>
+      </div>
+      <p class="checkout-aviso">🧪 Isto é uma <strong>simulação</strong>: nenhum pagamento real será feito e nenhum dado sai do seu navegador${" "}— se o backend local estiver ligado, o pedido fica salvo nele e aparece no site ADM.</p>`;
+    };
+
+    const desenharCheckout = () => {
+      const { etapa, pedido } = checkout;
+      if (pedido) { desenharConfirmacao(); return; }
+      const conteudos = [etapaDadosHtml, etapaEntregaHtml, etapaPagamentoHtml, etapaRevisaoHtml];
+      $("#checkout-conteudo").innerHTML = `
+        <div class="checkout">
+          <div class="checkout-topo">
+            <p class="microtexto">[ CHECKOUT ] [ COLEÇÃO ÁRTICA 01 ]</p>
+            <h2 id="checkout-titulo">Finalizar compra</h2>
+          </div>
+          <ol class="checkout-etapas">
+            ${ETAPAS_CHECKOUT.map((nome, i) => {
+              const validada = checkout.etapasValidadas.has(i);
+              const clicavel = validada || i < etapa;
+              return `<li>
+                <button type="button" data-ir-etapa="${i}" ${clicavel ? "" : "disabled"}
+                        class="checkout-etapa-botao ${i === etapa ? "atual" : ""} ${validada && i !== etapa ? "validada" : ""}"
+                        aria-current="${i === etapa ? "step" : "false"}">
+                  <span class="numero-etapa">${validada && i !== etapa ? "✓" : i + 1}</span> ${nome}
+                </button>
+              </li>`;
+            }).join("")}
+          </ol>
+          <div class="checkout-grade">
+            <form class="checkout-painel" id="form-checkout" novalidate>
+              ${conteudos[etapa]()}
+              <div class="checkout-acoes">
+                ${etapa > 0
+                  ? `<button type="button" class="botao-secundario" id="checkout-voltar">← Voltar</button>`
+                  : `<button type="button" class="botao-secundario" id="checkout-voltar-sacola">← Voltar pra BAG</button>`}
+                <button type="submit" class="botao-adicionar" id="checkout-continuar" ${checkout.enviando ? "disabled" : ""}>
+                  ${etapa === 3
+                    ? (checkout.enviando ? "Confirmando..." : "Confirmar pedido (simulação) 🎉")
+                    : "Continuar →"}
+                </button>
+              </div>
+            </form>
+            <aside class="checkout-resumo" id="checkout-resumo" aria-label="Resumo do pedido">
+              ${resumoCheckoutHtml()}
+            </aside>
+          </div>
+        </div>`;
+      // Foco no primeiro campo da etapa (acessibilidade)
+      $("#checkout-conteudo").querySelector(".checkout-painel input, .checkout-painel select, .checkout-painel button")?.focus();
+    };
+
+    // Validação de cada etapa: devolve true se pode avançar
+    const validarEtapa = (etapa) => {
+      const erros = {};
+      const { dados, entrega, pagamento } = checkout;
+      if (etapa === 0) {
+        if (dados.nome.trim().split(/\s+/).length < 2) erros.nome = "Digite seu nome completo.";
+        if (!emailValido(dados.email)) erros.email = "Digite um e-mail válido, tipo voce@email.com.";
+        if (soDigitos(dados.telefone).length < 10) erros.telefone = "Digite um telefone com DDD, tipo (11) 99999-9999.";
+        if (dados.cpf && !cpfValido(dados.cpf)) erros.cpf = "Esse CPF não parece válido — confira os números.";
+      }
+      if (etapa === 1 && entrega.freteId !== "retirada") {
+        if (soDigitos(entrega.cep).length !== 8) erros.cep = "Digite o CEP com 8 números.";
+        if (!entrega.endereco.trim()) erros.endereco = "Digite a rua/avenida.";
+        if (!entrega.numero.trim()) erros.numero = "Digite o número (ou S/N).";
+        if (!entrega.bairro.trim()) erros.bairro = "Digite o bairro.";
+        if (!entrega.cidade.trim()) erros.cidade = "Digite a cidade.";
+        if (!entrega.uf) erros.uf = "Selecione o estado (UF).";
+      }
+      if (etapa === 2 && pagamento.tipo === "cartao") {
+        if (!cartaoValido(pagamento.numero)) erros.numeroCartao = "Número do cartão inválido — confira e tente de novo.";
+        if (pagamento.nomeCartao.trim().length < 3) erros.nomeCartao = "Digite o nome impresso no cartão.";
+        if (!validadeValida(pagamento.validade)) erros.validade = "Validade inválida ou cartão vencido (MM/AA).";
+        if (soDigitos(pagamento.cvv).length < 3) erros.cvv = "Digite o CVV (3 números atrás do cartão).";
+      }
+      checkout.erros = erros;
+      return Object.keys(erros).length === 0;
+    };
+
+    const abrirCheckout = () => {
+      if (estado.sacola.length === 0) return;
+      checkout.pedido = null;
+      checkout.etapa = 0;
+      checkout.erros = {};
+      fecharCarrinho();
+      desenharCheckout();
+      $("#modal-checkout").classList.add("aberto");
+      $("#fundo-escuro").classList.add("aberto");
+    };
+    const fecharCheckout = () => {
+      $("#modal-checkout").classList.remove("aberto");
+      if (!$("#modal-produto").classList.contains("aberto") &&
+          !$("#painel-carrinho").classList.contains("aberto")) {
+        $("#fundo-escuro").classList.remove("aberto");
+      }
+    };
+    $("#checkout-fechar").addEventListener("click", fecharCheckout);
+    $("#botao-finalizar").addEventListener("click", abrirCheckout);
+
+    // Digitação: guarda no estado, aplica máscara e limpa o erro do campo
+    $("#checkout-conteudo").addEventListener("input", (evento) => {
+      const campo = evento.target;
+      if (!campo.name) return;
+      if (campo.dataset.mascara) campo.value = MASCARAS[campo.dataset.mascara](campo.value);
+      const destinos = {
+        nome: checkout.dados, email: checkout.dados, telefone: checkout.dados, cpf: checkout.dados,
+        cep: checkout.entrega, endereco: checkout.entrega, numero: checkout.entrega,
+        complemento: checkout.entrega, bairro: checkout.entrega, cidade: checkout.entrega,
+        uf: checkout.entrega, nomeCartao: checkout.pagamento, validade: checkout.pagamento,
+        cvv: checkout.pagamento,
+      };
+      if (campo.name === "numeroCartao") {
+        checkout.pagamento.numero = campo.value;
+        const selo = $("#bandeira-cartao");
+        if (selo) selo.textContent = bandeiraCartao(campo.value);
+      } else if (campo.name === "parcelas") {
+        checkout.pagamento.parcelas = Number(campo.value);
+        atualizarResumoCheckout();
+      } else if (destinos[campo.name]) {
+        destinos[campo.name][campo.name] = campo.value;
+      }
+      if (checkout.erros[campo.name]) {
+        delete checkout.erros[campo.name];
+        campo.removeAttribute("aria-invalid");
+        campo.closest(".campo")?.classList.remove("com-erro");
+      }
+    });
+
+    // Cliques do checkout: etapas, frete, pagamento, voltar, editar, copiar
+    $("#checkout-conteudo").addEventListener("click", (evento) => {
+      const irEtapa = evento.target.closest("[data-ir-etapa]");
+      if (irEtapa && !irEtapa.disabled) {
+        checkout.etapa = Number(irEtapa.dataset.irEtapa);
+        checkout.erros = {};
+        desenharCheckout();
+        return;
+      }
+      const frete = evento.target.closest("[data-frete]");
+      if (frete) {
+        checkout.entrega.freteId = frete.dataset.frete;
+        desenharCheckout();
+        return;
+      }
+      const pagamento = evento.target.closest("[data-pagamento]");
+      if (pagamento) {
+        checkout.pagamento.tipo = pagamento.dataset.pagamento;
+        checkout.erros = {};
+        // Parcelas precisam caber no total novo (Pix muda o total)
+        const { total } = calcularCheckout();
+        const validas = opcoesParcelas(total).map((o) => o.quantidade);
+        if (!validas.includes(checkout.pagamento.parcelas)) {
+          checkout.pagamento.parcelas = validas.at(-1);
+        }
+        desenharCheckout();
+        return;
+      }
+      if (evento.target.closest("#checkout-voltar")) {
+        checkout.etapa = Math.max(0, checkout.etapa - 1);
+        checkout.erros = {};
+        desenharCheckout();
+        return;
+      }
+      if (evento.target.closest("#checkout-voltar-sacola")) {
+        fecharCheckout();
+        abrirCarrinho();
+        return;
+      }
+      if (evento.target.closest("#confirmacao-fechar")) {
+        fecharCheckout();
+        return;
+      }
+      const copiar = evento.target.closest("[data-copiar]");
+      if (copiar) {
+        const codigo = copiar.dataset.copiar;
+        const avisar = () => mostrarToast("📋 Código copiado!");
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(codigo).then(avisar, () =>
+            mostrarToast("Selecione o código e copie manualmente."));
+        } else {
+          mostrarToast("Selecione o código e copie manualmente.");
+        }
+      }
+    });
+
+    // Continuar / confirmar (submit do formulário da etapa)
+    $("#checkout-conteudo").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      if (checkout.etapa < 3) {
+        if (!validarEtapa(checkout.etapa)) {
+          desenharCheckout();
+          $("#checkout-conteudo").querySelector('[aria-invalid="true"]')?.focus();
+          mostrarToast("⚠️ Confira os campos destacados.");
+          return;
+        }
+        checkout.etapasValidadas.add(checkout.etapa);
+        checkout.etapa++;
+        checkout.erros = {};
+        desenharCheckout();
+        return;
+      }
+      confirmarPedido();
+    });
+
+    // Códigos simulados de Pix/boleto (não pagam nada de verdade)
+    const codigoPixSimulado = (numero, total) =>
+      `00020126580014BR.GOV.BCB.PIX0136nordz-simulacao-${numero.toLowerCase()}52040000530398654${total.toFixed(2).length}${total.toFixed(2)}5802BR5913NORDZ LOJA6009SAO PAULO62070503***6304SIMU`;
+    const codigoBoletoSimulado = (numero) => {
+      const base = soDigitos(numero).padStart(6, "0");
+      return `34191.79001 01043.510047 91020.150008 1 ${base}0000000000`;
+    };
+
+    // QR "de mentirinha": grade de quadradinhos gerada do código,
+    // só pra ilustrar onde o QR de verdade ficaria.
+    const qrSimuladoHtml = (codigo) => {
+      let semente = [...codigo].reduce((s, c) => s + c.charCodeAt(0), 0);
+      const proximo = () => (semente = (semente * 1103515245 + 12345) % 2147483648) / 2147483648;
+      const celulas = Array.from({ length: 225 }, (_, i) => {
+        const x = i % 15, y = Math.floor(i / 15);
+        const canto = (x < 4 && y < 4) || (x > 10 && y < 4) || (x < 4 && y > 10);
+        const cheio = canto ? (x % 3 !== 1 || y % 3 !== 1) : proximo() > 0.52;
+        return `<span class="${cheio ? "cheio" : ""}"></span>`;
+      }).join("");
+      return `<div class="qr-simulado" aria-hidden="true">${celulas}</div>`;
+    };
+
+    const montarPedidoLocal = () => {
+      const totais = calcularCheckout();
+      const numero = `NORDZ-${Math.floor(100000 + Math.random() * 900000)}`;
+      return {
+        numero,
+        status: "recebido",
+        salvoNoServidor: false,
+        itens: estado.sacola.map((item) => ({ ...item, produto: produtoPorId(item.id) })),
+        cupomAplicado: estado.cupomAplicado,
+        dados: { ...checkout.dados },
+        entrega: { ...checkout.entrega },
+        pagamento: {
+          tipo: checkout.pagamento.tipo,
+          parcelas: checkout.pagamento.tipo === "cartao" ? checkout.pagamento.parcelas : 1,
+          bandeira: checkout.pagamento.tipo === "cartao" ? bandeiraCartao(checkout.pagamento.numero) : null,
+          finalCartao: checkout.pagamento.tipo === "cartao" ? soDigitos(checkout.pagamento.numero).slice(-4) : null,
+        },
+        ...totais,
+        codigoPix: checkout.pagamento.tipo === "pix" ? codigoPixSimulado(numero, totais.total) : null,
+        codigoBoleto: checkout.pagamento.tipo === "boleto" ? codigoBoletoSimulado(numero) : null,
+        vencimentoBoleto: checkout.pagamento.tipo === "boleto" ? formatarData(somarDiasUteis(2)) : null,
+        prazoEntrega: `${totais.opcaoFrete.nome} · ${totais.opcaoFrete.prazo} (até ${formatarData(somarDiasUteis(totais.opcaoFrete.diasMax))})`,
+      };
+    };
+
+    // Tenta salvar no backend local; se estiver desligado, segue local.
+    const enviarPedidoBackend = async (pedido) => {
+      try {
+        const controle = new AbortController();
+        const timer = setTimeout(() => controle.abort(), 2500);
+        const resposta = await fetch(`${URL_BACKEND}/api/pedidos`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controle.signal,
+          body: JSON.stringify({
+            itens: pedido.itens.map(({ id, tamanho, quantidade }) => ({ id, tamanho, quantidade })),
+            cupom: pedido.cupomAplicado,
+            dados: pedido.dados,
+            entrega: pedido.entrega,
+            pagamento: {
+              tipo: pedido.pagamento.tipo,
+              parcelas: pedido.pagamento.parcelas,
+              bandeira: pedido.pagamento.bandeira,
+              finalCartao: pedido.pagamento.finalCartao,
+            },
+          }),
+        });
+        clearTimeout(timer);
+        if (!resposta.ok) {
+          // Backend ligado mas recusou (ex.: tamanho esgotado, cupom
+          // vencido): mostra o motivo e NÃO confirma localmente.
+          const corpo = await resposta.json().catch(() => ({}));
+          return { erroServidor: corpo.erro || "O servidor recusou o pedido." };
+        }
+        return await resposta.json();
+      } catch {
+        return null; // backend desligado: modo demonstração local
+      }
+    };
+
+    const confirmarPedido = async () => {
+      if (checkout.enviando || estado.sacola.length === 0) return;
+      // Revalida tudo antes de fechar (a pessoa pode ter editado algo)
+      for (const etapa of [0, 1, 2]) {
+        if (!validarEtapa(etapa)) {
+          checkout.etapa = etapa;
+          desenharCheckout();
+          mostrarToast("⚠️ Confira os campos destacados.");
+          return;
+        }
+      }
+      checkout.enviando = true;
+      desenharCheckout();
+      const pedido = montarPedidoLocal();
+      const salvo = await enviarPedidoBackend(pedido);
+      if (salvo?.erroServidor) {
+        checkout.enviando = false;
+        desenharCheckout();
+        mostrarToast(`⚠️ ${salvo.erroServidor}`);
+        carregarProdutosDaApi(); // atualiza estoque/esgotados na vitrine
+        return;
+      }
+      if (salvo?.numero) {
+        // O servidor recalcula tudo: usamos os valores dele na confirmação
+        Object.assign(pedido, salvo, { salvoNoServidor: true });
+        pedido.itens = pedido.itens.map((item) => ({
+          ...item, produto: produtoPorId(item.id) ?? item.produto,
+        }));
+      }
+      checkout.pedido = pedido;
+      checkout.enviando = false;
+      estado.sacola = [];
+      estado.cupomAplicado = null;
+      estado.cupomDescontoPct = 0;
+      $("#campo-cupom").value = "";
+      $("#mensagem-cupom").textContent = "";
+      salvarSacola();
+      atualizarCarrinho();
+      desenharConfirmacao();
+    };
+
+    const desenharConfirmacao = () => {
+      const pedido = checkout.pedido;
+      const { dados, entrega, pagamento } = pedido;
+      const endereco = entrega.freteId === "retirada"
+        ? "Retirada na loja NORDZ — balcão da Coleção Ártica"
+        : `${entrega.endereco}, ${entrega.numero}${entrega.complemento ? ` — ${entrega.complemento}` : ""}, ${entrega.bairro}, ${entrega.cidade}/${entrega.uf} — CEP ${entrega.cep}`;
+      const textoPag = pagamento.tipo === "pix"
+        ? `Pix à vista — ${formatarPreco(pedido.total)} (com 5% OFF)`
+        : pagamento.tipo === "boleto"
+          ? `Boleto — ${formatarPreco(pedido.total)} (vencimento em ${pedido.vencimentoBoleto})`
+          : `${pagamento.bandeira || "Cartão"} •••• ${pagamento.finalCartao} — ${pagamento.parcelas}x de ${formatarPreco(pedido.total / pagamento.parcelas)} sem juros`;
+      $("#checkout-conteudo").innerHTML = `
+        <div class="checkout checkout-confirmacao">
+          <div class="icone">🎉</div>
+          <h2 id="checkout-titulo">Pedido confirmado!</h2>
+          <p>Número do pedido: <span class="numero">${pedido.numero}</span><br>
+          ${pedido.salvoNoServidor
+            ? "💾 Pedido salvo no servidor local — já aparece no site ADM."
+            : "🧪 Modo demonstração: backend desligado, pedido gerado só neste navegador."}</p>
+
+          ${pedido.codigoPix ? `
+            <div class="codigo-pagamento">
+              <h4>⚡ Pague com Pix (simulado)</h4>
+              ${qrSimuladoHtml(pedido.codigoPix)}
+              <code>${pedido.codigoPix}</code>
+              <button type="button" class="botao-copiar-codigo" data-copiar="${pedido.codigoPix}">Copiar código Pix</button>
+            </div>` : ""}
+          ${pedido.codigoBoleto ? `
+            <div class="codigo-pagamento">
+              <h4>🧾 Boleto (simulado) — vencimento em ${pedido.vencimentoBoleto}</h4>
+              <code>${pedido.codigoBoleto}</code>
+              <button type="button" class="botao-copiar-codigo" data-copiar="${pedido.codigoBoleto}">Copiar linha digitável</button>
+            </div>` : ""}
+
+          <div class="confirmacao-grade">
+            <div class="revisao-bloco">
+              <h4>📦 Itens</h4>
+              ${pedido.itens.map((item) => `
+                <div class="resumo-linha">
+                  <span>${item.quantidade}x ${item.produto.nome} (tam. ${item.tamanho})</span>
+                  <strong>${formatarPreco(item.produto.preco * item.quantidade)}</strong>
+                </div>`).join("")}
+              <div class="resumo-linha"><span>Subtotal</span><strong>${formatarPreco(pedido.subtotal)}</strong></div>
+              ${pedido.desconto ? `<div class="resumo-linha desconto"><span>Desconto (${pedido.cupomAplicado})</span><strong>− ${formatarPreco(pedido.desconto)}</strong></div>` : ""}
+              ${pedido.descontoPix ? `<div class="resumo-linha desconto"><span>Desconto Pix (5%)</span><strong>− ${formatarPreco(pedido.descontoPix)}</strong></div>` : ""}
+              <div class="resumo-linha"><span>Frete</span><strong>${pedido.frete === 0 ? "GRÁTIS" : formatarPreco(pedido.frete)}</strong></div>
+              <div class="resumo-linha resumo-total"><span>Total</span><strong>${formatarPreco(pedido.total)}</strong></div>
+            </div>
+            <div>
+              <div class="revisao-bloco">
+                <h4>💳 Pagamento</h4>
+                <p>${textoPag}</p>
+              </div>
+              <div class="revisao-bloco">
+                <h4>🚚 Entrega</h4>
+                <p>${escaparHtml(dados.nome)}<br>${escaparHtml(endereco)}<br>
+                <strong>Prazo estimado:</strong> ${pedido.prazoEntrega}</p>
+              </div>
+            </div>
+          </div>
+          <p>Isso é uma simulação — nenhum pagamento foi feito.<br>Obrigado por comprar na NORDZ!</p>
+          <button type="button" class="botao-adicionar" id="confirmacao-fechar" style="max-width:300px;margin:0 auto">Continuar comprando</button>
+        </div>`;
+      $("#confirmacao-fechar")?.focus();
+    };
+
+    // ---------- Newsletter ----------
+    $("#form-newsletter").addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      const email = $("#email-newsletter").value.trim();
+      // Com o backend ligado, o e-mail fica salvo nele; desligado, só o cupom.
+      try {
+        await fetch(`${URL_BACKEND}/api/newsletter`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email }),
+          signal: AbortSignal.timeout(2500),
+        });
+      } catch { /* modo demonstração: segue sem salvar */ }
+      $("#mensagem-newsletter").textContent =
+        "Obrigado! Seu cupom de 10% OFF é BEMVINDO10 — use na sacola. 🎉";
+      evento.target.reset();
+    });
+
+    // ---------- Início ----------
+    // A nova aba do produto chama estas funções via window.opener
+    // pra adicionar na BAG da loja e, no "Comprar agora", abrir a sacola.
+    window.nordzAdicionarNaSacola = adicionarNaSacola;
+    window.nordzAbrirSacola = abrirCarrinho;
+    carregarSacola();
+    montarMenu();
+    mostrarProdutos();
+    atualizarCarrinho();
+
+    // ---------- Produtos da API (roupas novas do ADM) ----------
+    // A loja abre na hora com os dados locais; se o backend responder,
+    // troca pelo catálogo dele (com estoque e categorias novas) e
+    // redesenha tudo. Backend desligado = modo demonstração, sem erro.
+    const carregarProdutosDaApi = async () => {
+      try {
+        const resposta = await fetch(`${URL_BACKEND}/api/produtos`, {
+          signal: AbortSignal.timeout(2500),
+        });
+        if (!resposta.ok) return;
+        const produtosApi = await resposta.json();
+        if (!Array.isArray(produtosApi) || produtosApi.length === 0) return;
+        PRODUTOS = produtosApi;
+        // Categorias: mantém as conhecidas e adiciona as novas do ADM
+        const idsConhecidos = new Set(CATEGORIAS.map((c) => c.id));
+        for (const produto of PRODUTOS) {
+          if (!idsConhecidos.has(produto.categoria)) {
+            idsConhecidos.add(produto.categoria);
+            CATEGORIAS.push({
+              id: produto.categoria,
+              nome: produto.categoria.charAt(0).toUpperCase() + produto.categoria.slice(1),
+              descricao: "Novidades da loja.",
+            });
+          }
+        }
+        recalcularMaisVendidos();
+        // Sacola: tira itens de produtos que não existem mais
+        estado.sacola = estado.sacola.filter((item) => produtoPorId(item.id));
+        salvarSacola();
+        montarMenu();
+        mostrarProdutos();
+        atualizarCarrinho();
+      } catch { /* backend desligado: fica no catálogo local */ }
+    };
+    carregarProdutosDaApi();
+  </script>
+</body>
+</html>
