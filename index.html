@@ -499,6 +499,16 @@
     .botao-adicionar { background: #16222e; border-radius: 4px; text-transform: uppercase; letter-spacing: .1em; font-size: .88rem; }
     .botao-adicionar:hover { background: #2c4a66; }
     .sem-resultado { color: #dbe7f2; }
+    /* Loja vazia / carregando: bloco ártico no lugar da vitrine */
+    .vitrine-vazia {
+      text-align: center; padding: clamp(2.6rem, 7vw, 4.5rem) 1.2rem;
+      border: 1px solid rgba(147,197,253,.35); border-radius: 6px;
+      background: linear-gradient(180deg, rgba(27,44,62,.85), rgba(18,30,43,.92));
+      margin: 0 0 2.6rem;
+    }
+    .vitrine-vazia .vazia-icone { font-size: 2.4rem; line-height: 1; }
+    .vitrine-vazia h2 { margin: .7rem 0 .4rem; text-transform: uppercase; letter-spacing: .04em; }
+    .vitrine-vazia p { color: #dbe7f2; margin: 0 auto; max-width: 34rem; line-height: 1.6; }
 
     /* Slogan com montanha nevada */
     .slogan-montanha {
@@ -1192,16 +1202,16 @@
       </div>
       <div class="hero-acoes">
         <a class="botao-circular" href="#vitrine" aria-label="Ver a coleção">↗</a>
-        <div class="hero-preco"><span>PUFFER AURORA A PARTIR DE</span><strong>R$ 549,90</strong></div>
+        <div class="hero-preco"><span id="hero-preco-rotulo">PUFFER AURORA A PARTIR DE</span><strong id="hero-preco-valor">R$ 549,90</strong></div>
         <a class="botao-explorar" href="#vitrine">Explorar catálogo</a>
       </div>
       <div class="hero-miniaturas" aria-hidden="true">
         <figure><img src="https://images.unsplash.com/photo-1544923246-77307dd654cb?auto=format&fit=crop&w=400&q=80" alt=""><figcaption>01</figcaption></figure>
         <figure><img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=400&q=80" alt=""><figcaption>02</figcaption></figure>
-        <span class="hero-numeracao">01 ——— 20</span>
+        <span class="hero-numeracao" id="hero-numeracao">01 ——— 20</span>
       </div>
       <div class="hero-numeros">
-        <div><strong>20 modelos</strong><span>em 5 categorias</span></div>
+        <div><strong id="hero-total-modelos">20 modelos</strong><span id="hero-total-categorias">em 5 categorias</span></div>
         <div><strong>4.8 ★</strong><span>avaliação média</span></div>
         <div><strong>10x</strong><span>sem juros</span></div>
       </div>
@@ -1472,6 +1482,8 @@
       quantidadeModal: 1,
       tamanhosCard: {},    // tamanho escolhido nos chips de cada card
       tamanhosFiltro: {},  // filtro de tamanho de cada seção/categoria
+      catalogoCarregando: true, // esperando a API responder (vitrine mostra "carregando")
+      catalogoDaApi: false,     // true quando a API respondeu (mesmo vazia: loja vazia de verdade)
     };
 
     // Mais vendidos: os 4 com mais avaliações ganham selo 🔥 e seção própria
@@ -1653,7 +1665,52 @@
         </div>`;
     };
 
+    // Hero acompanha o catálogo real: sem produtos, nada de preço/modelos de exemplo
+    const atualizarHeroCatalogo = () => {
+      const vazio = estado.catalogoDaApi && PRODUTOS.length === 0;
+      $("#hero-total-modelos").textContent = vazio
+        ? "Nova coleção"
+        : `${PRODUTOS.length} ${PRODUTOS.length === 1 ? "modelo" : "modelos"}`;
+      $("#hero-total-categorias").textContent = vazio
+        ? "em breve"
+        : `em ${CATEGORIAS.length} categorias`;
+      $("#hero-preco-rotulo").textContent = vazio ? "NOVA COLEÇÃO" : "PUFFER AURORA A PARTIR DE";
+      $("#hero-preco-valor").textContent = vazio ? "em breve ❄️" : "R$ 549,90";
+      $("#hero-numeracao").textContent = vazio ? "01 ———" : `01 ——— ${PRODUTOS.length}`;
+    };
+
     const mostrarProdutos = () => {
+      atualizarHeroCatalogo();
+
+      // Esperando a API: não mostra o catálogo local de exemplo
+      // (senão os produtos apagados piscam na tela a cada abertura).
+      if (estado.catalogoCarregando) {
+        $("#secoes-produtos").innerHTML = `
+          <section class="vitrine-vazia" aria-live="polite">
+            <div class="vazia-icone" aria-hidden="true">❄️</div>
+            <h2>Carregando a coleção…</h2>
+            <p>Buscando as peças da loja. Se o servidor estiver acordando, pode levar um pouquinho.</p>
+          </section>`;
+        $("#sem-resultado").classList.add("escondido");
+        $("#resumo-resultados").textContent = "";
+        return;
+      }
+
+      // API respondeu vazia = loja vazia de verdade (sem cair no
+      // catálogo local). As roupas novas entram pelo ADM.
+      if (estado.catalogoDaApi && PRODUTOS.length === 0) {
+        $("#secoes-produtos").innerHTML = `
+          <section class="vitrine-vazia" id="mais-vendidos">
+            <p class="microtexto">[ COLEÇÃO ÁRTICA 01 ]</p>
+            <div class="vazia-icone" aria-hidden="true">🧊</div>
+            <h2>Nenhum produto ainda</h2>
+            <p>Estamos preparando as peças da nova coleção — volte em breve pra ver as novidades. ❄️</p>
+          </section>`;
+        $("#sem-resultado").classList.add("escondido");
+        $("#resumo-resultados").textContent = "Nenhum produto ainda";
+        return;
+      }
+
       const lista = produtosFiltrados();
       const categoriasVisiveis = estado.categoriaAtiva === "todas"
         ? CATEGORIAS
@@ -1765,7 +1822,7 @@
     // depois nome contendo, categoria e descrição; desempate por avaliação.
     const sugestoesPara = (termoBruto, limite = 6) => {
       const termo = normalizarTexto(termoBruto.trim());
-      if (!termo) return [];
+      if (!termo || estado.catalogoCarregando) return [];
       const relevancia = (p) => {
         const nome = normalizarTexto(p.nome);
         if (nome.startsWith(termo)) return 0;
@@ -1812,8 +1869,12 @@
     const desenharSugestoes = () => {
       const termo = campoBusca.value.trim();
 
-      // Campo vazio: mostra buscas populares clicáveis
-      if (!termo) {
+      // Loja vazia: nada pra sugerir
+      if (estado.catalogoDaApi && PRODUTOS.length === 0) {
+        sugestoesAtuais = [];
+        painelSugestoes.innerHTML = `<p class="sugestao-vazia">Nenhum produto ainda — volte em breve ❄️</p>`;
+      } else if (!termo) {
+        // Campo vazio: mostra buscas populares clicáveis
         sugestoesAtuais = BUSCAS_POPULARES.map((popular) => ({ tipo: "termo", termo: popular }));
         painelSugestoes.innerHTML = `
           <p class="sugestao-titulo">Buscas populares</p>
@@ -3365,18 +3426,23 @@
     atualizarCarrinho();
 
     // ---------- Produtos da API (roupas novas do ADM) ----------
-    // A loja abre na hora com os dados locais; se o backend responder,
-    // troca pelo catálogo dele (com estoque e categorias novas) e
-    // redesenha tudo. Backend desligado = modo demonstração, sem erro.
+    // Enquanto a API não responde, a vitrine mostra "carregando"
+    // (nada do catálogo local de exemplo). Se ela responder — mesmo
+    // com lista VAZIA — vale o catálogo dela: loja vazia de verdade,
+    // sem ressuscitar os produtos de exemplo. Só se a API estiver
+    // fora do ar é que entra o modo demonstração local.
+    // O prazo é longo porque o backend publicado (Render gratuito)
+    // dorme sem uso e pode levar ~1 minuto pra acordar.
     const carregarProdutosDaApi = async () => {
       try {
         const resposta = await fetch(`${URL_BACKEND}/api/produtos`, {
-          signal: AbortSignal.timeout(2500),
+          signal: AbortSignal.timeout(60000),
         });
-        if (!resposta.ok) return;
+        if (!resposta.ok) throw new Error(`API respondeu ${resposta.status}`);
         const produtosApi = await resposta.json();
-        if (!Array.isArray(produtosApi) || produtosApi.length === 0) return;
+        if (!Array.isArray(produtosApi)) throw new Error("API não devolveu uma lista");
         PRODUTOS = produtosApi;
+        estado.catalogoDaApi = true;
         // Categorias: mantém as conhecidas e adiciona as novas do ADM
         const idsConhecidos = new Set(CATEGORIAS.map((c) => c.id));
         for (const produto of PRODUTOS) {
@@ -3393,10 +3459,11 @@
         // Sacola: tira itens de produtos que não existem mais
         estado.sacola = estado.sacola.filter((item) => produtoPorId(item.id));
         salvarSacola();
-        montarMenu();
-        mostrarProdutos();
-        atualizarCarrinho();
-      } catch { /* backend desligado: fica no catálogo local */ }
+      } catch { /* backend fora do ar: modo demonstração com o catálogo local */ }
+      estado.catalogoCarregando = false;
+      montarMenu();
+      mostrarProdutos();
+      atualizarCarrinho();
     };
     carregarProdutosDaApi();
   </script>
