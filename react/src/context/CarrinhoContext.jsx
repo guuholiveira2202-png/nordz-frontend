@@ -45,6 +45,8 @@ export function CarrinhoProvider({ children }) {
   const [cupomDescontoPct, setCupomDescontoPct] = useState(inicial.cupomDescontoPct);
   const [carrinhoAberto, setCarrinhoAberto] = useState(false);
   const [toast, setToast] = useState("");
+  const [toastVisivel, setToastVisivel] = useState(false);
+  const [toastChave, setToastChave] = useState(0);
 
   // useEffect: toda vez que a sacola/cupom muda, salva no navegador.
   useEffect(() => {
@@ -58,14 +60,21 @@ export function CarrinhoProvider({ children }) {
     }
   }, [sacola, cupomAplicado, cupomDescontoPct]);
 
-  // Aviso rápido (toast) some sozinho depois de alguns segundos.
+  // Aviso rápido (toast): some sozinho em 3s. A chave faz uma
+  // notificação nova (mesmo com o mesmo texto) reiniciar o timer,
+  // substituindo a anterior sem empilhar nem ficar presa na tela.
   useEffect(() => {
-    if (!toast) return undefined;
-    const timer = setTimeout(() => setToast(""), 2600);
+    if (!toastVisivel) return undefined;
+    const timer = setTimeout(() => setToastVisivel(false), 3000);
     return () => clearTimeout(timer); // limpeza do efeito
-  }, [toast]);
+  }, [toastVisivel, toastChave]);
 
-  const mostrarToast = useCallback((mensagem) => setToast(mensagem), []);
+  const mostrarToast = useCallback((mensagem) => {
+    setToast(mensagem);
+    setToastVisivel(true);
+    setToastChave((chave) => chave + 1);
+  }, []);
+  const fecharToast = useCallback(() => setToastVisivel(false), []);
 
   const adicionarNaSacola = useCallback(
     (id, tamanho, quantidade = 1, { silencioso = false } = {}) => {
@@ -179,7 +188,9 @@ export function CarrinhoProvider({ children }) {
     carrinhoAberto,
     setCarrinhoAberto,
     toast,
+    toastVisivel,
     mostrarToast,
+    fecharToast,
     adicionarNaSacola,
     mudarQuantidade,
     removerDaSacola,
