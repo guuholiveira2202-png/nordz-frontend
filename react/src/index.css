@@ -1117,3 +1117,20 @@ header { justify-content: space-between; }
 .chip-tamanho.esgotado { opacity: .4; text-decoration: line-through; cursor: not-allowed; }
 .tamanho.esgotado { opacity: .45; text-decoration: line-through; cursor: not-allowed; }
 .botao-adicionar:disabled, .botao-secundario:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ============================================================
+   CORREÇÃO (bug visual no celular): topo fixo e fundo sólidos.
+   O menu era transparente/translúcido e o conteúdo vazava por
+   trás dele ao rolar; o fundo dependia só da imagem fixa e
+   aparecia faixa branca. Agora tudo tem cor sólida por trás.
+   ============================================================ */
+html { background: #16222e; color-scheme: dark; scrollbar-color: #33506e #101c28; }
+body { background-color: #263a4e; min-height: 100dvh; }
+.topo-fixo {
+  background: #121e2b;
+  box-shadow: 0 12px 30px rgba(8, 16, 25, .45);
+}
+.topo-fixo header { background: #121e2b; box-shadow: none; }
+.topo-fixo nav.categorias { background: #121e2b; }
+.menu-pilula { background: #1b2c3e; }
+.promo-bar { background: #101c28; }
