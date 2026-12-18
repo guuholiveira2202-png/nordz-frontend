@@ -356,13 +356,20 @@
     .confirmacao .numero { font-weight: 900; color: var(--roxo-escuro); }
     .confirmacao .resumo-pedido { text-align: left; background: var(--fundo); border-radius: 16px; padding: 1.1rem 1.3rem; margin: 1.3rem 0; }
 
-    /* Aviso rápido (toast) */
+    /* Aviso rápido (toast): escondido de verdade (fora da tela,
+       invisível e sem capturar clique) e some sozinho; tocar fecha. */
     .toast {
-      position: fixed; left: 50%; bottom: 1.4rem; transform: translate(-50%, 90px); z-index: 70;
+      position: fixed; left: 50%; bottom: calc(1.4rem + env(safe-area-inset-bottom));
+      transform: translate(-50%, calc(100% + 2.5rem)); z-index: 70;
+      opacity: 0; visibility: hidden; pointer-events: none;
       background: var(--preto); color: #fff; font-weight: 700; padding: .85rem 1.4rem; border-radius: 999px;
-      box-shadow: var(--sombra-lg); transition: transform .35s cubic-bezier(.4,0,.2,1); max-width: 92vw; text-align: center;
+      box-shadow: var(--sombra-lg); max-width: 92vw; text-align: center; cursor: pointer;
+      transition: transform .35s cubic-bezier(.4,0,.2,1), opacity .3s ease, visibility 0s linear .35s;
     }
-    .toast.mostrar { transform: translate(-50%, 0); }
+    .toast.mostrar {
+      transform: translate(-50%, 0); opacity: 1; visibility: visible; pointer-events: auto;
+      transition: transform .35s cubic-bezier(.4,0,.2,1), opacity .3s ease, visibility 0s;
+    }
 
     /* Responsivo */
     @media (max-width: 900px) {
@@ -1393,7 +1400,7 @@
   </div>
 
   <!-- Aviso rápido -->
-  <div class="toast" id="toast" role="status"></div>
+  <div class="toast" id="toast" role="status" aria-hidden="true"></div>
 
   <script>
     /* ============================================================
@@ -1528,15 +1535,25 @@
       return "★".repeat(cheias) + "☆".repeat(5 - cheias);
     };
 
-    // Aviso rápido na parte de baixo da tela
+    // Aviso rápido na parte de baixo da tela: some sozinho em 3s,
+    // uma notificação nova substitui a anterior (timer reinicia)
+    // e tocar nela fecha na hora.
     let toastTimer;
+    const fecharToast = () => {
+      clearTimeout(toastTimer);
+      const toast = $("#toast");
+      toast.classList.remove("mostrar");
+      toast.setAttribute("aria-hidden", "true");
+    };
     const mostrarToast = (mensagem) => {
       const toast = $("#toast");
       toast.textContent = mensagem;
       toast.classList.add("mostrar");
+      toast.setAttribute("aria-hidden", "false");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove("mostrar"), 2600);
+      toastTimer = setTimeout(fecharToast, 3000);
     };
+    $("#toast").addEventListener("click", fecharToast);
 
     // ---------- Contador da promoção ----------
     // Conta até a meia-noite de hoje; amanhã recomeça sozinho.
