@@ -25,7 +25,7 @@ function NomeDestacado({ nome, termo }) {
   );
 }
 
-export default function BuscaTopo({ busca, aoMudarBusca, aoAbrirProduto, aoMudarAberto }) {
+export default function BuscaTopo({ busca, aoMudarBusca, aoAbrirProduto, aoMudarAberto, semProdutos = false }) {
   const [aberto, setAberto] = useState(false);
   const [indice, setIndice] = useState(-1); // sugestão destacada pelas setas
   const formRef = useRef(null);
@@ -36,10 +36,12 @@ export default function BuscaTopo({ busca, aoMudarBusca, aoAbrirProduto, aoMudar
   // Itens do painel: produtos relacionados ou, com o campo vazio, buscas populares.
   const itens = useMemo(
     () =>
-      termo
-        ? sugestoesDeBusca(termo).map((produto) => ({ tipo: "produto", produto }))
-        : BUSCAS_POPULARES.map((popular) => ({ tipo: "termo", termo: popular })),
-    [termo]
+      semProdutos
+        ? [] // carregando ou loja vazia: nada de sugestão de exemplo
+        : termo
+          ? sugestoesDeBusca(termo).map((produto) => ({ tipo: "produto", produto }))
+          : BUSCAS_POPULARES.map((popular) => ({ tipo: "termo", termo: popular })),
+    [termo, semProdutos]
   );
 
   const fechar = () => {
@@ -148,7 +150,9 @@ export default function BuscaTopo({ busca, aoMudarBusca, aoAbrirProduto, aoMudar
           aria-label="Sugestões de busca"
           ref={painelRef}
         >
-          {!termo ? (
+          {semProdutos ? (
+            <p className="sugestao-vazia">Nenhum produto ainda — volte em breve ❄️</p>
+          ) : !termo ? (
             <>
               <p className="sugestao-titulo">Buscas populares</p>
               <div className="sugestoes-populares">
