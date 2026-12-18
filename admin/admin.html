@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NORDZ. — Painel ADM</title>
+  <!-- ============================================================
+       NORDZ ADM — painel de administração da loja (arquivo único)
+       - Adicionar/editar/excluir roupas, com estoque por tamanho
+       - Foto por upload do computador OU colando URL
+       - Pedidos recebidos da loja, com status editável
+       - Monitoramento de pedidos: atualização automática a cada 10s,
+         selo NOVO, contador, aviso sonoro e notificação opcional
+       - Cupons de desconto gerenciáveis
+       Conversa com o backend em URL_BACKEND (logo abaixo no script).
+       A chave de acesso fica só na sessão do navegador.
+       ============================================================ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --fundo: #0a121e; --painel: #101c2c; --painel2: #16263c;
+      --gelo: #d7e6f5; --gelo-fraco: #8fb0cc; --azul: #5b93c4;
+      --verde: #3ecf8e; --vermelho: #ff6b6b; --amarelo: #ffd166;
+      --borda: rgba(143, 176, 204, .25);
+    }
+    body {
+      font-family: "Inter", system-ui, sans-serif; color: var(--gelo);
+      background: radial-gradient(1100px 500px at 50% -10%, #1c3450 0%, var(--fundo) 60%);
+      min-height: 100vh; padding: 20px 16px 60px;
+    }
+    h1, h2, h3 { font-family: "Oswald", sans-serif; text-transform: uppercase; letter-spacing: .04em; }
+    .container { max-width: 1080px; margin: 0 auto; }
+    .topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .logo { font-family: "Oswald", sans-serif; font-size: 1.7rem; font-weight: 700; }
+    .logo span { color: var(--azul); }
+    .logo small { display: block; font-family: "Inter", sans-serif; font-size: .72rem; font-weight: 600; letter-spacing: .22em; color: var(--gelo-fraco); text-transform: uppercase; }
+    .cartao { background: var(--painel); border: 1px solid var(--borda); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+    .resumo-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .resumo-item { background: var(--painel); border: 1px solid var(--borda); border-radius: 16px; padding: 16px; }
+    .resumo-item strong { font-family: "Oswald", sans-serif; font-size: 1.7rem; display: block; }
+    .resumo-item span { color: var(--gelo-fraco); font-size: .82rem; text-transform: uppercase; letter-spacing: .08em; }
+    .abas { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .aba {
+      background: var(--painel); color: var(--gelo); border: 1px solid var(--borda);
+      padding: 10px 18px; border-radius: 999px; font-weight: 700; cursor: pointer; font-size: .95rem;
+    }
+    .aba.ativa { background: var(--gelo); color: #0a121e; border-color: var(--gelo); }
+    .botao {
+      background: var(--gelo); color: #0a121e; border: none; padding: 11px 18px;
+      border-radius: 10px; font-weight: 800; cursor: pointer; font-size: .95rem;
+    }
+    .botao:hover { filter: brightness(1.08); }
+    .botao.secundario { background: var(--painel2); color: var(--gelo); border: 1px solid var(--borda); }
+    .botao.perigo { background: transparent; color: var(--vermelho); border: 1px solid var(--vermelho); }
+    .botao.pequeno { padding: 7px 12px; font-size: .85rem; border-radius: 8px; }
+    .botao:disabled { opacity: .5; cursor: wait; }
+    label { display: block; font-size: .82rem; font-weight: 700; color: var(--gelo-fraco); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%; background: var(--fundo); color: var(--gelo);
+      border: 1px solid var(--borda); border-radius: 10px; padding: 11px 12px;
+      font: inherit; font-size: .95rem;
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--azul); outline-offset: 1px; }
+    .grade-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    .campo-largo { grid-column: 1 / -1; }
+    .linha { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--borda); flex-wrap: wrap; }
+    .linha:last-child { border-bottom: none; }
+    .linha img { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; background: var(--painel2); }
+    .linha .info { flex: 1; min-width: 180px; }
+    .linha .info strong { display: block; }
+    .linha .info span { color: var(--gelo-fraco); font-size: .85rem; }
+    .preco { font-family: "Oswald", sans-serif; font-size: 1.1rem; }
+    .selo { padding: 3px 10px; border-radius: 999px; font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+    .selo.recebido { background: rgba(255, 209, 102, .18); color: var(--amarelo); }
+    .selo.pago { background: rgba(62, 207, 142, .18); color: var(--verde); }
+    .selo.enviado { background: rgba(91, 147, 196, .25); color: #a9cdf0; }
+    .selo.entregue { background: rgba(215, 230, 245, .18); color: var(--gelo); }
+    .selo.cancelado { background: rgba(255, 107, 107, .18); color: var(--vermelho); }
+    .selo.ativo { background: rgba(62, 207, 142, .18); color: var(--verde); }
+    .selo.inativo { background: rgba(255, 107, 107, .18); color: var(--vermelho); }
+    .detalhe-pedido { background: var(--fundo); border: 1px solid var(--borda); border-radius: 12px; padding: 14px; margin: 4px 0 12px; font-size: .92rem; line-height: 1.55; }
+    .detalhe-pedido img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; vertical-align: middle; margin-right: 8px; }
+    .aviso { border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; line-height: 1.55; }
+    .aviso.erro { background: rgba(255, 107, 107, .12); border: 1px solid var(--vermelho); }
+    .aviso.ok { background: rgba(62, 207, 142, .12); border: 1px solid var(--verde); }
+    .aviso code { background: rgba(0,0,0,.35); padding: 2px 7px; border-radius: 6px; }
+    .escondido { display: none !important; }
+    .estoque-grade { display: flex; flex-wrap: wrap; gap: 10px; }
+    .estoque-item { width: 92px; }
+    .estoque-item label { text-align: center; }
+    .estoque-item input { text-align: center; }
+    .foto-preview { width: 110px; height: 110px; object-fit: cover; border-radius: 12px; border: 1px solid var(--borda); background: var(--painel2); }
+    .acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+    select.status { width: auto; padding: 8px 10px; }
+    .rodape { color: var(--gelo-fraco); font-size: .85rem; text-align: center; margin-top: 24px; line-height: 1.6; }
+    /* Monitoramento da chegada de pedidos */
+    .monitor-pedidos {
+      display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap;
+      background: var(--painel); border: 1px solid var(--borda); border-radius: 16px;
+      padding: 12px 16px; margin-bottom: 16px;
+    }
+    .monitor-pedidos .acoes { margin-left: auto; }
+    .conexao { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: .92rem; }
+    .conexao .ponto { width: 11px; height: 11px; border-radius: 50%; background: var(--amarelo); flex: none; }
+    .conexao.conectado .ponto { background: var(--verde); box-shadow: 0 0 0 4px rgba(62, 207, 142, .16); }
+    .conexao.desligado { color: #ffb3b3; }
+    .conexao.desligado .ponto { background: var(--vermelho); box-shadow: 0 0 0 4px rgba(255, 107, 107, .16); }
+    .monitor-detalhe { color: var(--gelo-fraco); font-size: .85rem; }
+    .contador-aba {
+      display: inline-grid; place-items: center; min-width: 23px; height: 23px;
+      padding: 0 6px; margin-left: 6px; border-radius: 999px; vertical-align: 1px;
+      background: var(--vermelho); color: #fff; font-size: .78rem; font-weight: 900;
+    }
+    .aba.ativa .contador-aba { background: #c92a2a; }
+    .linha.pedido-novo {
+      background: rgba(62, 207, 142, .09); border: 1px solid rgba(62, 207, 142, .55);
+      border-radius: 12px; padding-left: 12px; padding-right: 12px; margin: 8px 0;
+    }
+    .selo.novo { background: var(--verde); color: #06281a; }
+    .resumo-item.destaque { border-color: rgba(62, 207, 142, .6); }
+    .resumo-item small { display: block; color: var(--gelo-fraco); margin-top: 4px; line-height: 1.4; }
+    @media (prefers-reduced-motion: no-preference) {
+      .linha.pedido-novo { animation: pedido-chegou 1s ease-in-out 2; }
+      @keyframes pedido-chegou { 50% { background: rgba(62, 207, 142, .22); } }
+    }
+    @media (max-width: 640px) { .linha .acoes { width: 100%; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topo">
+      <div class="logo">NORDZ<span>.</span><small>Painel ADM — Coleção Ártica 01™</small></div>
+      <div class="acoes">
+        <button class="botao secundario pequeno escondido" id="botao-atualizar">↻ Atualizar agora</button>
+        <button class="botao secundario pequeno escondido" id="botao-sair">Sair</button>
+      </div>
+    </header>
+
+    <div id="aviso" class="aviso escondido" role="status"></div>
+
+    <!-- Tela de chave de acesso -->
+    <section class="cartao" id="tela-chave">
+      <h2 style="margin-bottom:8px">Acesso do administrador</h2>
+      <p style="color:var(--gelo-fraco);margin-bottom:16px;line-height:1.55">
+        Digite a chave de ADM do backend. No desenvolvimento local, o padrão é
+        <strong style="color:var(--gelo)">nordz-admin</strong> (troque em produção com a variável
+        <code>ADMIN_KEY</code>). A chave fica só nesta sessão do navegador.
+      </p>
+      <form id="form-chave" class="grade-form" style="align-items:end">
+        <div>
+          <label for="campo-chave">Chave de ADM</label>
+          <input id="campo-chave" type="password" autocomplete="current-password" placeholder="nordz-admin" required />
+        </div>
+        <button class="botao" type="submit">Entrar no painel</button>
+      </form>
+    </section>
+
+    <!-- Painel -->
+    <main id="painel" class="escondido">
+      <!-- Chegada de pedidos: conexão, atualização automática e avisos -->
+      <div class="monitor-pedidos" aria-label="Monitoramento de pedidos">
+        <span class="conexao" id="indicador-conexao" role="status" aria-live="polite">
+          <span class="ponto" aria-hidden="true"></span>
+          <span id="texto-conexao">verificando conexão…</span>
+        </span>
+        <span class="monitor-detalhe">Pedidos atualizam sozinhos a cada 10 segundos.</span>
+        <div class="acoes">
+          <button class="botao secundario pequeno" id="botao-som" type="button" aria-pressed="true">🔊 Som ligado</button>
+          <button class="botao secundario pequeno" id="botao-notificacoes" type="button">🖥️ Avisos do navegador</button>
+          <button class="botao secundario pequeno" id="botao-atualizar-pedidos" type="button">↻ Atualizar agora</button>
+        </div>
+      </div>
+
+      <div class="resumo-grade">
+        <div class="resumo-item"><strong id="resumo-produtos">–</strong><span>Produtos</span></div>
+        <div class="resumo-item"><strong id="resumo-pedidos">–</strong><span>Pedidos</span></div>
+        <div class="resumo-item"><strong id="resumo-faturamento">–</strong><span>Faturamento (simulado)</span></div>
+        <div class="resumo-item"><strong id="resumo-estoque-baixo">–</strong><span>Tamanhos esgotados</span></div>
+        <div class="resumo-item"><strong id="resumo-pedidos-hoje">–</strong><span>Pedidos hoje</span></div>
+        <div class="resumo-item destaque"><strong id="resumo-pedidos-novos">–</strong><span>Novos não vistos</span></div>
+        <div class="resumo-item"><strong id="resumo-ultimo-pedido" style="font-size:1.15rem;padding-top:6px">–</strong><span>Último pedido recebido</span><small id="resumo-ultimo-pedido-hora"></small></div>
+      </div>
+
+      <nav class="abas" aria-label="Seções do painel">
+        <button class="aba ativa" data-aba="produtos">👕 Produtos</button>
+        <button class="aba" data-aba="pedidos">🧾 Pedidos<span class="contador-aba escondido" id="contador-pedidos-novos" aria-label="pedidos novos não vistos">0</span></button>
+        <button class="aba" data-aba="cupons">🎟️ Cupons</button>
+      </nav>
+
+      <!-- Aba Produtos -->
+      <section id="aba-produtos">
+        <div class="cartao">
+          <h2 id="titulo-form-produto" style="margin-bottom:14px">Adicionar nova roupa</h2>
+          <form id="form-produto">
+            <div class="grade-form">
+              <div><label for="p-nome">Nome *</label><input id="p-nome" required placeholder="Ex.: Puffer Aurora Prateada" /></div>
+              <div>
+                <label for="p-categoria">Categoria *</label>
+                <input id="p-categoria" required list="lista-categorias" placeholder="jaquetas, moletons, calcas, tenis, acessorios…" />
+                <datalist id="lista-categorias">
+                  <option value="jaquetas"></option><option value="moletons"></option>
+                  <option value="calcas"></option><option value="tenis"></option>
+                  <option value="acessorios"></option>
+                </datalist>
+              </div>
+              <div><label for="p-preco">Preço (R$) *</label><input id="p-preco" type="number" min="0.01" step="0.01" required placeholder="299.90" /></div>
+              <div><label for="p-preco-antigo">Preço antigo (R$)</label><input id="p-preco-antigo" type="number" min="0" step="0.01" placeholder="399.90 (opcional)" /></div>
+              <div class="campo-largo">
+                <label for="p-tamanhos">Tamanhos * (separados por vírgula)</label>
+                <input id="p-tamanhos" required placeholder="P, M, G, GG — ou 38, 39, 40… pra tênis" />
+              </div>
+              <div class="campo-largo">
+                <label>Estoque por tamanho</label>
+                <div class="estoque-grade" id="p-estoque"></div>
+                <p style="color:var(--gelo-fraco);font-size:.85rem;margin-top:8px">Preencha os tamanhos acima e ajuste a quantidade de cada um. Zero = esgotado na loja.</p>
+              </div>
+              <div class="campo-largo"><label for="p-descricao">Descrição</label><textarea id="p-descricao" rows="3" placeholder="Descrição que aparece na página do produto…"></textarea></div>
+              <div>
+                <label for="p-foto-arquivo">Foto do computador (upload)</label>
+                <input id="p-foto-arquivo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
+                <p style="color:var(--gelo-fraco);font-size:.85rem;margin-top:6px">JPG, PNG, WEBP ou GIF, até 3 MB. A foto é salva no backend.</p>
+              </div>
+              <div>
+                <label for="p-imagem">…ou URL da foto</label>
+                <input id="p-imagem" type="url" placeholder="https://…" />
+              </div>
+              <div>
+                <label>Prévia da foto</label>
+                <img class="foto-preview" id="p-foto-preview" alt="Prévia da foto do produto" />
+              </div>
+              <div>
+                <label for="p-avaliacao">Avaliação (0 a 5)</label>
+                <input id="p-avaliacao" type="number" min="0" max="5" step="0.1" placeholder="5.0" />
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;padding-top:22px">
+                <input id="p-novo" type="checkbox" style="width:auto" />
+                <label for="p-novo" style="margin:0;text-transform:none;letter-spacing:0;font-size:.95rem;color:var(--gelo)">Marcar como NOVO na loja</label>
+              </div>
+            </div>
+            <div class="acoes" style="margin-top:18px">
+              <button class="botao" type="submit" id="botao-salvar-produto">➕ Adicionar roupa</button>
+              <button class="botao secundario escondido" type="button" id="botao-cancelar-edicao">Cancelar edição</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="cartao">
+          <h2 style="margin-bottom:6px">Produtos da loja</h2>
+          <div id="lista-produtos"><p style="color:var(--gelo-fraco)">Carregando…</p></div>
+        </div>
+      </section>
+
+      <!-- Aba Pedidos -->
+      <section id="aba-pedidos" class="escondido">
+        <div class="cartao">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <h2 style="margin-bottom:6px">Pedidos recebidos da loja</h2>
+            <button class="botao secundario pequeno escondido" id="botao-marcar-vistos" type="button">✓ Marcar todos como vistos</button>
+          </div>
+          <p style="color:var(--gelo-fraco);margin-bottom:10px">Mude o status conforme o pedido anda. Cancelar devolve o estoque automaticamente. Pedido com selo <strong style="color:var(--verde)">NOVO</strong> ainda não foi visto — abrir os detalhes marca como visto.</p>
+          <div id="lista-pedidos"><p style="color:var(--gelo-fraco)">Carregando…</p></div>
+        </div>
+      </section>
+
+      <!-- Aba Cupons -->
+      <section id="aba-cupons" class="escondido">
+        <div class="cartao">
+          <h2 style="margin-bottom:14px">Criar cupom de desconto</h2>
+          <form id="form-cupom" class="grade-form" style="align-items:end">
+            <div><label for="c-codigo">Código *</label><input id="c-codigo" required placeholder="Ex.: INVERNO20" style="text-transform:uppercase" /></div>
+            <div><label for="c-desconto">Desconto (%) *</label><input id="c-desconto" type="number" min="1" max="90" step="1" required placeholder="20" /></div>
+            <div><label for="c-validade">Validade (opcional)</label><input id="c-validade" type="date" /></div>
+            <div><label for="c-minimo">Compra mínima R$ (opcional)</label><input id="c-minimo" type="number" min="0" step="0.01" placeholder="199.90" /></div>
+            <button class="botao" type="submit">🎟️ Criar cupom</button>
+          </form>
+        </div>
+        <div class="cartao">
+          <h2 style="margin-bottom:6px">Cupons</h2>
+          <div id="lista-cupons"><p style="color:var(--gelo-fraco)">Carregando…</p></div>
+        </div>
+      </section>
+    </main>
+
+    <p class="rodape">
+      NORDZ ADM · pagamento simulado · os dados ficam no backend (<code>backend/data/db.json</code>)<br />
+      Pra loja mostrar os produtos daqui, o backend precisa estar ligado.
+    </p>
+  </div>
+
+  <script>
+    // ==========================================================
+    // CONFIGURAÇÃO: endereço do backend.
+    // Local: http://localhost:3333
+    // Depois de publicar o backend (Render/Railway), troque pela
+    // URL pública, ex.: "https://nordz-backend.onrender.com"
+    // ==========================================================
+    const URL_BACKEND = "http://localhost:3333";
+
+    const $ = (seletor) => document.querySelector(seletor);
+    const escapar = (t = "") => String(t).replace(/[&<>"']/g, (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const moeda = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    // Foto enviada pelo ADM vem como /uploads/... — completa com o backend
+    const urlFoto = (imagem) =>
+      imagem?.startsWith("/") ? `${URL_BACKEND}${imagem}` : (imagem || "");
+
+    let chaveAdmin = sessionStorage.getItem("nordz-admin-chave") || "";
+    let produtos = [];
+    let pedidos = [];
+    let cupons = [];
+    let produtoEditandoId = null;
+    let fotoEnviadaUrl = ""; // URL devolvida pelo upload, se houver
+
+    // ---------- Monitoramento da chegada de pedidos ----------
+    // O painel pergunta ao backend a cada 10 segundos se chegou pedido.
+    // Os números já conhecidos e os novos ainda não vistos ficam no
+    // navegador (localStorage): assim, pedido que chegou com o ADM
+    // fechado também aparece com selo NOVO na próxima abertura.
+    // Na primeira abertura de todas, os pedidos que já existiam são a
+    // base e NÃO são marcados como novos.
+    const INTERVALO_PEDIDOS_MS = 10_000;
+    const TITULO_BASE = document.title;
+    const lerListaGuardada = (chave) => {
+      try {
+        const bruto = localStorage.getItem(chave);
+        if (bruto === null) return null; // nunca guardou: primeira abertura
+        const lista = JSON.parse(bruto);
+        return Array.isArray(lista) ? lista.filter((n) => typeof n === "string") : [];
+      } catch { return []; }
+    };
+    const guardarLista = (chave, lista) => {
+      try { localStorage.setItem(chave, JSON.stringify([...lista])); } catch { /* sem espaço/permissão: segue só na memória */ }
+    };
+    const pedidosConhecidosGuardados = lerListaGuardada("nordz-admin-pedidos-conhecidos");
+    let baseDePedidosPronta = pedidosConhecidosGuardados !== null;
+    const pedidosConhecidos = new Set(pedidosConhecidosGuardados || []);
+    const pedidosNovosNaoVistos = new Set(
+      lerListaGuardada("nordz-admin-pedidos-novos") || []);
+    let temporizadorPedidos = null;
+    let checagemEmAndamento = false;
+    let renderPedidosAdiada = false; // não redesenha enquanto ele usa o select de status
+
+    // Função pura (testável): quais pedidos da lista ainda não eram conhecidos?
+    const detectarPedidosNovos = (listaPedidos, conhecidos) =>
+      listaPedidos.filter((pedido) => !conhecidos.has(pedido.numero));
+
+    const salvarEstadoPedidos = () => {
+      guardarLista("nordz-admin-pedidos-conhecidos", pedidosConhecidos);
+      guardarLista("nordz-admin-pedidos-novos", pedidosNovosNaoVistos);
+    };
+
+    const formatarHora = (data) =>
+      data.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+    // Indicador de conexão: conectado / backend desligado / verificando
+    const atualizarIndicadorConexao = (estado, detalhe = "") => {
+      const indicador = $("#indicador-conexao");
+      indicador.className = `conexao ${estado === "conectado" ? "conectado" : estado === "desligado" ? "desligado" : ""}`;
+      $("#texto-conexao").textContent =
+        estado === "conectado"
+          ? `● conectado — última atualização ${formatarHora(new Date())}`
+          : estado === "desligado"
+            ? `● backend desligado — tentando de novo em 10s${detalhe ? ` (${detalhe})` : ""}`
+            : "verificando conexão…";
+    };
+
+    // Contadores: aba Pedidos, título da aba do navegador e resumo
+    const atualizarContadoresPedidos = () => {
+      const novos = pedidosNovosNaoVistos.size;
+      const contador = $("#contador-pedidos-novos");
+      contador.textContent = novos;
+      contador.classList.toggle("escondido", novos === 0);
+      document.title = novos > 0 ? `(${novos}) ${TITULO_BASE}` : TITULO_BASE;
+      $("#resumo-pedidos-novos").textContent = novos;
+      $("#botao-marcar-vistos").classList.toggle("escondido", novos === 0);
+
+      const hoje = new Date().toDateString();
+      $("#resumo-pedidos-hoje").textContent =
+        pedidos.filter((pedido) => new Date(pedido.criadoEm).toDateString() === hoje).length;
+      const ultimo = [...pedidos].sort(
+        (a, b) => new Date(b.criadoEm) - new Date(a.criadoEm))[0];
+      $("#resumo-ultimo-pedido").textContent = ultimo ? ultimo.numero : "nenhum ainda";
+      $("#resumo-ultimo-pedido-hora").textContent = ultimo
+        ? `recebido às ${formatarHora(new Date(ultimo.criadoEm))} de ${new Date(ultimo.criadoEm).toLocaleDateString("pt-BR")}`
+        : "quando chegar o primeiro, ele aparece aqui";
+    };
+
+    // ----- Aviso sonoro (opcional, com botão liga/desliga) -----
+    // Navegador só deixa tocar som depois de um clique/tecla na página
+    // (regra de autoplay). Por isso o som vem ligado, mas só começa a
+    // tocar depois da primeira interação; a preferência fica guardada.
+    let somLigado = true;
+    try { somLigado = localStorage.getItem("nordz-admin-som") !== "desligado"; } catch { /* mantém ligado */ }
+    let contextoAudio = null;
+    let jaInteragiu = false;
+    const destravarAudio = () => {
+      jaInteragiu = true;
+      if (contextoAudio?.state === "suspended") contextoAudio.resume().catch(() => {});
+    };
+    document.addEventListener("pointerdown", destravarAudio);
+    document.addEventListener("keydown", destravarAudio);
+
+    const atualizarBotaoSom = () => {
+      const botao = $("#botao-som");
+      botao.textContent = somLigado ? "🔊 Som ligado" : "🔇 Som desligado";
+      botao.setAttribute("aria-pressed", String(somLigado));
+      botao.title = somLigado
+        ? "Toca um aviso quando chega pedido novo (depois do primeiro clique na página). Clique pra desligar."
+        : "Aviso sonoro desligado. Clique pra ligar.";
+    };
+    const tocarAvisoSonoro = () => {
+      if (!somLigado || !jaInteragiu) return; // sem interação, sem som (autoplay)
+      try {
+        contextoAudio ??= new (window.AudioContext || window.webkitAudioContext)();
+        if (contextoAudio.state === "suspended") contextoAudio.resume().catch(() => {});
+        // Dois bipes curtos e discretos (mi → lá)
+        [659.25, 880].forEach((frequencia, indice) => {
+          const inicio = contextoAudio.currentTime + indice * 0.18;
+          const oscilador = contextoAudio.createOscillator();
+          const volume = contextoAudio.createGain();
+          oscilador.type = "sine";
+          oscilador.frequency.value = frequencia;
+          volume.gain.setValueAtTime(0.0001, inicio);
+          volume.gain.exponentialRampToValueAtTime(0.12, inicio + 0.02);
+          volume.gain.exponentialRampToValueAtTime(0.0001, inicio + 0.16);
+          oscilador.connect(volume).connect(contextoAudio.destination);
+          oscilador.start(inicio);
+          oscilador.stop(inicio + 0.18);
+        });
+      } catch { /* navegador sem áudio: o selo NOVO continua avisando */ }
+    };
+    $("#botao-som").addEventListener("click", () => {
+      somLigado = !somLigado;
+      try { localStorage.setItem("nordz-admin-som", somLigado ? "ligado" : "desligado"); } catch { /* segue na memória */ }
+      atualizarBotaoSom();
+      if (somLigado) tocarAvisoSonoro(); // confirma na hora que ligou
+    });
+    atualizarBotaoSom();
+
+    // ----- Notificação do navegador (opcional) -----
+    const atualizarBotaoNotificacoes = () => {
+      const botao = $("#botao-notificacoes");
+      if (!("Notification" in window)) {
+        botao.textContent = "🖥️ Avisos não suportados";
+        botao.disabled = true;
+      } else if (Notification.permission === "granted") {
+        botao.textContent = "🖥️ Avisos ativados ✓";
+      } else if (Notification.permission === "denied") {
+        botao.textContent = "🖥️ Avisos bloqueados no navegador";
+      } else {
+        botao.textContent = "🖥️ Ativar avisos do navegador";
+      }
+    };
+    $("#botao-notificacoes").addEventListener("click", async () => {
+      if (!("Notification" in window)) return;
+      if (Notification.permission === "default") {
+        await Notification.requestPermission().catch(() => {});
+      }
+      atualizarBotaoNotificacoes();
+    });
+    atualizarBotaoNotificacoes();
+
+    const avisarPedidosNovos = (novos) => {
+      tocarAvisoSonoro();
+      // Notificação do sistema só quando a aba não está na frente,
+      // pra não duplicar o aviso que ele já está vendo na tela.
+      if ("Notification" in window && Notification.permission === "granted" && document.hidden) {
+        const primeiro = novos[0];
+        try {
+          new Notification(
+            novos.length === 1 ? "🧾 Pedido novo na NORDZ!" : `🧾 ${novos.length} pedidos novos na NORDZ!`,
+            { body: `${primeiro.numero} · ${primeiro.dados.nome} · ${moeda(primeiro.total)}` }
+          );
+        } catch { /* alguns navegadores exigem service worker: ignora */ }
+      }
+    };
+
+    // Recebe a lista vinda do backend, detecta o que chegou de novo,
+    // guarda o estado e avisa (som/notificação) se for o caso.
+    const definirPedidos = (lista, { avisar = true } = {}) => {
+      pedidos = lista;
+      // Pedido que sumiu do backend (banco zerado) sai dos não vistos
+      const numerosAtuais = new Set(lista.map((pedido) => pedido.numero));
+      [...pedidosNovosNaoVistos].forEach((numero) => {
+        if (!numerosAtuais.has(numero)) pedidosNovosNaoVistos.delete(numero);
+      });
+      let novos = [];
+      if (!baseDePedidosPronta) {
+        baseDePedidosPronta = true; // primeira abertura: tudo é base, nada é "novo"
+      } else {
+        novos = detectarPedidosNovos(lista, pedidosConhecidos);
+        novos.forEach((pedido) => pedidosNovosNaoVistos.add(pedido.numero));
+      }
+      lista.forEach((pedido) => pedidosConhecidos.add(pedido.numero));
+      salvarEstadoPedidos();
+      atualizarContadoresPedidos();
+      if (novos.length && avisar) avisarPedidosNovos(novos);
+      return novos;
+    };
+
+    // Marcar como visto sem redesenhar a lista (não fecha o detalhe aberto)
+    const marcarPedidoVisto = (numero) => {
+      if (!pedidosNovosNaoVistos.delete(numero)) return;
+      salvarEstadoPedidos();
+      atualizarContadoresPedidos();
+      const linha = document.querySelector(`[data-linha-pedido="${CSS.escape(numero)}"]`);
+      linha?.classList.remove("pedido-novo");
+      linha?.querySelector(".selo.novo")?.remove();
+      linha?.querySelector("[data-visto]")?.remove();
+    };
+    const marcarTodosVistos = () => {
+      [...pedidosNovosNaoVistos].forEach(marcarPedidoVisto);
+    };
+    $("#botao-marcar-vistos").addEventListener("click", marcarTodosVistos);
+
+    // ---------- Comunicação com o backend ----------
+    const chamarApi = async (caminho, opcoes = {}) => {
+      let resposta;
+      try {
+        resposta = await fetch(`${URL_BACKEND}${caminho}`, {
+          ...opcoes,
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-key": chaveAdmin,
+            ...(opcoes.headers || {}),
+          },
+        });
+      } catch {
+        throw new Error("BACKEND_DESLIGADO");
+      }
+      const corpo = await resposta.json().catch(() => ({}));
+      if (!resposta.ok) throw new Error(corpo.erro || `Erro ${resposta.status}`);
+      return corpo;
+    };
+
+    const mostrarAviso = (mensagem, tipo = "erro") => {
+      const aviso = $("#aviso");
+      aviso.className = `aviso ${tipo}`;
+      aviso.innerHTML = mensagem;
+      aviso.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+    const esconderAviso = () => $("#aviso").classList.add("escondido");
+    const avisoBackendDesligado = () => mostrarAviso(
+      `⚠️ <strong>Backend desligado.</strong> Ligue ele primeiro: abra o terminal na pasta do projeto e rode
+       <code>cd backend</code>, <code>npm install</code> e <code>npm start</code>.
+       Depois clique em Atualizar aqui.`
+    );
+
+    // ---------- Entrada / saída ----------
+    const entrarNoPainel = async () => {
+      try {
+        await chamarApi("/api/cupons"); // testa a chave numa rota de ADM
+      } catch (e) {
+        if (e.message === "BACKEND_DESLIGADO") { avisoBackendDesligado(); return; }
+        mostrarAviso("🔒 Chave de ADM incorreta. Confira e tente de novo.");
+        return;
+      }
+      sessionStorage.setItem("nordz-admin-chave", chaveAdmin);
+      $("#tela-chave").classList.add("escondido");
+      $("#painel").classList.remove("escondido");
+      $("#botao-atualizar").classList.remove("escondido");
+      $("#botao-sair").classList.remove("escondido");
+      esconderAviso();
+      await atualizarTudo();
+      iniciarMonitoramentoPedidos();
+    };
+
+    $("#form-chave").addEventListener("submit", (e) => {
+      e.preventDefault();
+      chaveAdmin = $("#campo-chave").value.trim();
+      entrarNoPainel();
+    });
+    $("#botao-sair").addEventListener("click", () => {
+      sessionStorage.removeItem("nordz-admin-chave");
+      location.reload();
+    });
+    $("#botao-atualizar").addEventListener("click", () => atualizarTudo());
+    $("#botao-atualizar-pedidos").addEventListener("click", () => atualizarTudo());
+
+    // ---------- Abas ----------
+    document.querySelectorAll(".aba").forEach((aba) => {
+      aba.addEventListener("click", () => {
+        document.querySelectorAll(".aba").forEach((a) => a.classList.toggle("ativa", a === aba));
+        ["produtos", "pedidos", "cupons"].forEach((nome) =>
+          $(`#aba-${nome}`).classList.toggle("escondido", nome !== aba.dataset.aba));
+      });
+    });
+
+    // ---------- Carregar dados ----------
+    const atualizarTudo = async () => {
+      let listaPedidos;
+      try {
+        [produtos, listaPedidos, cupons] = await Promise.all([
+          chamarApi("/api/produtos"),
+          chamarApi("/api/pedidos"),
+          chamarApi("/api/cupons"),
+        ]);
+      } catch (e) {
+        if (e.message === "BACKEND_DESLIGADO") {
+          atualizarIndicadorConexao("desligado");
+          avisoBackendDesligado();
+        } else {
+          atualizarIndicadorConexao("desligado", e.message);
+          mostrarAviso(escapar(e.message));
+        }
+        return;
+      }
+      definirPedidos(listaPedidos); // detecta e avisa pedido novo
+      atualizarIndicadorConexao("conectado");
+      esconderAviso();
+      renderizarResumo();
+      renderizarProdutos();
+      renderizarPedidos();
+      renderizarCupons();
+    };
+
+    // Checagem automática: busca só os pedidos (leve) a cada 10s.
+    // Se o backend cair, o indicador avisa e a próxima checagem tenta
+    // de novo sozinha; quando ele volta, pedido que chegou nesse meio
+    // tempo é detectado e avisado normalmente.
+    const checarPedidosNovos = async () => {
+      if (checagemEmAndamento || !chaveAdmin) return;
+      checagemEmAndamento = true;
+      try {
+        const lista = await chamarApi("/api/pedidos");
+        definirPedidos(lista);
+        atualizarIndicadorConexao("conectado");
+        renderizarResumo();
+        // Não redesenha a lista enquanto ele está mexendo num status;
+        // redesenha assim que o foco sair da lista (ver focusout abaixo).
+        const focoNaLista = $("#lista-pedidos").contains(document.activeElement)
+          && document.activeElement !== document.body;
+        if (focoNaLista) renderPedidosAdiada = true;
+        else renderizarPedidos();
+      } catch (e) {
+        atualizarIndicadorConexao("desligado",
+          e.message === "BACKEND_DESLIGADO" ? "" : e.message);
+      } finally {
+        checagemEmAndamento = false;
+      }
+    };
+    const iniciarMonitoramentoPedidos = () => {
+      if (temporizadorPedidos) return; // já está rodando
+      temporizadorPedidos = setInterval(checarPedidosNovos, INTERVALO_PEDIDOS_MS);
+    };
+    // Terminou de mexer na lista? Aplica a atualização que ficou adiada.
+    document.addEventListener("focusout", () => {
+      setTimeout(() => {
+        if (renderPedidosAdiada && !$("#lista-pedidos").contains(document.activeElement)) {
+          renderPedidosAdiada = false;
+          renderizarPedidos();
+        }
+      }, 0);
+    });
+
+    const renderizarResumo = () => {
+      $("#resumo-produtos").textContent = produtos.length;
+      $("#resumo-pedidos").textContent = pedidos.length;
+      const faturamento = pedidos
+        .filter((p) => p.status !== "cancelado")
+        .reduce((soma, p) => soma + p.total, 0);
+      $("#resumo-faturamento").textContent = moeda(faturamento);
+      const esgotados = produtos.reduce(
+        (soma, p) => soma + Object.values(p.estoque || {}).filter((q) => q === 0).length, 0);
+      $("#resumo-estoque-baixo").textContent = esgotados;
+      atualizarContadoresPedidos();
+    };
+
+    // ---------- Produtos ----------
+    const textoEstoque = (p) =>
+      (p.tamanhos || []).map((t) => `${t}: ${p.estoque?.[t] ?? 0}`).join(" · ");
+
+    const renderizarProdutos = () => {
+      $("#lista-produtos").innerHTML = produtos.length
+        ? produtos.map((p) => `
+          <div class="linha">
+            <img src="${escapar(urlFoto(p.imagem))}" alt="" loading="lazy" onerror="this.style.opacity=.25" />
+            <div class="info">
+              <strong>${escapar(p.nome)} ${p.novo ? '<span class="selo ativo">Novo</span>' : ""}</strong>
+              <span>${escapar(p.categoria)} · tamanhos ${escapar((p.tamanhos || []).join(", "))}</span><br />
+              <span>Estoque — ${escapar(textoEstoque(p))}</span>
+            </div>
+            <span class="preco">${moeda(p.preco)}</span>
+            <div class="acoes">
+              <button class="botao secundario pequeno" data-editar="${p.id}">✏️ Editar</button>
+              <button class="botao perigo pequeno" data-excluir="${p.id}">Excluir</button>
+            </div>
+          </div>`).join("")
+        : '<p style="color:var(--gelo-fraco)">Nenhum produto ainda. Adicione a primeira roupa no formulário acima.</p>';
+
+      document.querySelectorAll("[data-editar]").forEach((b) =>
+        b.addEventListener("click", () => preencherFormulario(Number(b.dataset.editar))));
+      document.querySelectorAll("[data-excluir]").forEach((b) =>
+        b.addEventListener("click", () => excluirProduto(Number(b.dataset.excluir))));
+    };
+
+    // Campos de estoque acompanham os tamanhos digitados
+    const tamanhosDoFormulario = () =>
+      $("#p-tamanhos").value.split(",").map((t) => t.trim()).filter(Boolean);
+    const renderizarCamposEstoque = (estoqueAtual = {}) => {
+      $("#p-estoque").innerHTML = tamanhosDoFormulario().map((t) => `
+        <div class="estoque-item">
+          <label for="estoque-${escapar(t)}">${escapar(t)}</label>
+          <input id="estoque-${escapar(t)}" data-estoque="${escapar(t)}" type="number" min="0" step="1"
+                 value="${estoqueAtual[t] ?? 10}" />
+        </div>`).join("") ||
+        '<p style="color:var(--gelo-fraco)">Digite os tamanhos pra liberar o estoque.</p>';
+    };
+    $("#p-tamanhos").addEventListener("input", () => {
+      const atual = {};
+      document.querySelectorAll("[data-estoque]").forEach((i) => { atual[i.dataset.estoque] = i.value; });
+      renderizarCamposEstoque(atual);
+    });
+
+    const limparFormularioProduto = () => {
+      produtoEditandoId = null;
+      fotoEnviadaUrl = "";
+      $("#form-produto").reset();
+      $("#p-foto-preview").removeAttribute("src");
+      $("#p-estoque").innerHTML = "";
+      $("#titulo-form-produto").textContent = "Adicionar nova roupa";
+      $("#botao-salvar-produto").textContent = "➕ Adicionar roupa";
+      $("#botao-cancelar-edicao").classList.add("escondido");
+    };
+    $("#botao-cancelar-edicao").addEventListener("click", limparFormularioProduto);
+
+    const preencherFormulario = (id) => {
+      const p = produtos.find((item) => item.id === id);
+      if (!p) return;
+      produtoEditandoId = id;
+      fotoEnviadaUrl = "";
+      $("#p-nome").value = p.nome;
+      $("#p-categoria").value = p.categoria;
+      $("#p-preco").value = p.preco;
+      $("#p-preco-antigo").value = p.precoAntigo ?? "";
+      $("#p-tamanhos").value = (p.tamanhos || []).join(", ");
+      renderizarCamposEstoque(p.estoque || {});
+      $("#p-descricao").value = p.descricao || "";
+      $("#p-imagem").value = p.imagem?.startsWith("/") ? "" : (p.imagem || "");
+      $("#p-foto-preview").src = urlFoto(p.imagem);
+      $("#p-avaliacao").value = p.avaliacao ?? "";
+      $("#p-novo").checked = Boolean(p.novo);
+      $("#titulo-form-produto").textContent = `Editando: ${p.nome}`;
+      $("#botao-salvar-produto").textContent = "💾 Salvar alterações";
+      $("#botao-cancelar-edicao").classList.remove("escondido");
+      $("#form-produto").scrollIntoView({ behavior: "smooth" });
+    };
+
+    // Upload da foto: lê o arquivo, manda em base64 pro backend
+    // (limite de 3 MB e só imagens — o backend confere de novo)
+    $("#p-foto-arquivo").addEventListener("change", async (e) => {
+      const arquivo = e.target.files[0];
+      if (!arquivo) return;
+      if (!arquivo.type.startsWith("image/")) {
+        mostrarAviso("Escolha um arquivo de imagem (JPG, PNG, WEBP ou GIF).");
+        return;
+      }
+      if (arquivo.size > 3 * 1024 * 1024) {
+        mostrarAviso("Foto maior que 3 MB. Escolha uma menor ou comprima antes.");
+        return;
+      }
+      const dadosBase64 = await new Promise((resolve, reject) => {
+        const leitor = new FileReader();
+        leitor.onload = () => resolve(String(leitor.result).split(",")[1]);
+        leitor.onerror = reject;
+        leitor.readAsDataURL(arquivo);
+      });
+      try {
+        const { url } = await chamarApi("/api/admin/upload", {
+          method: "POST",
+          body: JSON.stringify({ nomeArquivo: arquivo.name, tipo: arquivo.type, dadosBase64 }),
+        });
+        fotoEnviadaUrl = url;
+        $("#p-foto-preview").src = urlFoto(url);
+        mostrarAviso("📸 Foto enviada! Agora é só salvar o produto.", "ok");
+      } catch (erro) {
+        if (erro.message === "BACKEND_DESLIGADO") avisoBackendDesligado();
+        else mostrarAviso(escapar(erro.message));
+      }
+    });
+    $("#p-imagem").addEventListener("input", (e) => {
+      if (e.target.value.trim()) $("#p-foto-preview").src = e.target.value.trim();
+    });
+
+    $("#form-produto").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const estoque = {};
+      document.querySelectorAll("[data-estoque]").forEach((i) => {
+        estoque[i.dataset.estoque] = Math.max(0, Math.trunc(Number(i.value) || 0));
+      });
+      const corpo = {
+        nome: $("#p-nome").value.trim(),
+        categoria: $("#p-categoria").value.trim().toLowerCase(),
+        preco: Number($("#p-preco").value),
+        precoAntigo: $("#p-preco-antigo").value ? Number($("#p-preco-antigo").value) : null,
+        tamanhos: tamanhosDoFormulario(),
+        estoque,
+        descricao: $("#p-descricao").value.trim(),
+        // Foto enviada tem prioridade; senão vale a URL colada;
+        // editando sem trocar a foto, mantém a que já estava.
+        imagem: fotoEnviadaUrl || $("#p-imagem").value.trim() ||
+          (produtoEditandoId ? produtos.find((p) => p.id === produtoEditandoId)?.imagem || "" : ""),
+        avaliacao: $("#p-avaliacao").value ? Number($("#p-avaliacao").value) : undefined,
+        novo: $("#p-novo").checked,
+      };
+      const botao = $("#botao-salvar-produto");
+      botao.disabled = true;
+      try {
+        if (produtoEditandoId) {
+          await chamarApi(`/api/produtos/${produtoEditandoId}`, {
+            method: "PUT", body: JSON.stringify(corpo),
+          });
+          mostrarAviso(`✅ <strong>${escapar(corpo.nome)}</strong> atualizado! Já aparece assim na loja.`, "ok");
+        } else {
+          await chamarApi("/api/produtos", { method: "POST", body: JSON.stringify(corpo) });
+          mostrarAviso(`✅ <strong>${escapar(corpo.nome)}</strong> adicionado! Já aparece na loja (com o backend ligado).`, "ok");
+        }
+        limparFormularioProduto();
+        await atualizarTudo();
+      } catch (erro) {
+        if (erro.message === "BACKEND_DESLIGADO") avisoBackendDesligado();
+        else mostrarAviso(escapar(erro.message));
+      } finally {
+        botao.disabled = false;
+      }
+    });
+
+    const excluirProduto = async (id) => {
+      const p = produtos.find((item) => item.id === id);
+      if (!confirm(`Excluir "${p?.nome}" da loja? Essa ação não tem volta.`)) return;
+      try {
+        await chamarApi(`/api/produtos/${id}`, { method: "DELETE" });
+        mostrarAviso(`🗑️ <strong>${escapar(p?.nome)}</strong> excluído da loja.`, "ok");
+        if (produtoEditandoId === id) limparFormularioProduto();
+        await atualizarTudo();
+      } catch (erro) {
+        if (erro.message === "BACKEND_DESLIGADO") avisoBackendDesligado();
+        else mostrarAviso(escapar(erro.message));
+      }
+    };
+
+    // ---------- Pedidos ----------
+    const rotuloPagamento = (pedido) => {
+      const { tipo, parcelas, bandeira, finalCartao } = pedido.pagamento;
+      if (tipo === "pix") return "Pix (5% OFF)";
+      if (tipo === "boleto") return "Boleto";
+      return `Cartão ${bandeira || ""}${finalCartao ? ` •••• ${finalCartao}` : ""} em ${parcelas}x de ${moeda(pedido.total / parcelas)} sem juros`;
+    };
+    const STATUS = ["recebido", "pago", "enviado", "entregue", "cancelado"];
+
+    const renderizarPedidos = () => {
+      // Mantém abertos os detalhes que ele já abriu, mesmo com a
+      // atualização automática redesenhando a lista a cada 10s.
+      const detalhesAbertos = new Set(
+        [...document.querySelectorAll(".detalhe-pedido:not(.escondido)")]
+          .map((el) => el.id.replace("detalhe-", "")));
+      $("#lista-pedidos").innerHTML = pedidos.length
+        ? pedidos.map((pedido) => `
+          <div class="linha ${pedidosNovosNaoVistos.has(pedido.numero) ? "pedido-novo" : ""}" data-linha-pedido="${escapar(pedido.numero)}">
+            <div class="info">
+              <strong>${escapar(pedido.numero)} ${pedidosNovosNaoVistos.has(pedido.numero) ? '<span class="selo novo">NOVO</span>' : ""} <span class="selo ${escapar(pedido.status)}">${escapar(pedido.status)}</span></strong>
+              <span>${escapar(pedido.dados.nome)} · ${escapar(pedido.dados.email)} · ${new Date(pedido.criadoEm).toLocaleString("pt-BR")}</span><br />
+              <span>${pedido.itens.reduce((s, i) => s + i.quantidade, 0)} item(ns) · ${escapar(rotuloPagamento(pedido))}</span>
+            </div>
+            <span class="preco">${moeda(pedido.total)}</span>
+            <select class="status" data-status="${escapar(pedido.numero)}" aria-label="Status do pedido ${escapar(pedido.numero)}">
+              ${STATUS.map((s) => `<option value="${s}" ${s === pedido.status ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+            ${pedidosNovosNaoVistos.has(pedido.numero) ? `<button class="botao secundario pequeno" data-visto="${escapar(pedido.numero)}">✓ Visto</button>` : ""}
+            <button class="botao secundario pequeno" data-detalhe="${escapar(pedido.numero)}">Detalhes</button>
+          </div>
+          <div class="detalhe-pedido ${detalhesAbertos.has(pedido.numero) ? "" : "escondido"}" id="detalhe-${escapar(pedido.numero)}">
+            ${pedido.itens.map((i) => `
+              <div><img src="${escapar(urlFoto(i.imagem))}" alt="" onerror="this.style.opacity=.25" />
+              ${escapar(i.nome)} — tam. ${escapar(i.tamanho)} × ${i.quantidade} · ${moeda(i.precoUnitario * i.quantidade)}</div>`).join("")}
+            <hr style="border-color:var(--borda);margin:10px 0" />
+            Subtotal ${moeda(pedido.subtotal)}
+            ${pedido.desconto ? `· cupom ${escapar(pedido.cupomAplicado)} −${moeda(pedido.desconto)}` : ""}
+            ${pedido.descontoPix ? `· Pix −${moeda(pedido.descontoPix)}` : ""}
+            · frete ${pedido.frete === 0 ? "grátis" : moeda(pedido.frete)}
+            · <strong>total ${moeda(pedido.total)}</strong><br />
+            Entrega: ${escapar(pedido.prazoEntrega)}<br />
+            ${pedido.entrega.freteId === "retirada"
+              ? "Retirada na loja."
+              : `Endereço: ${escapar(pedido.entrega.endereco)}, ${escapar(pedido.entrega.numero)}${pedido.entrega.complemento ? ` — ${escapar(pedido.entrega.complemento)}` : ""}, ${escapar(pedido.entrega.bairro)}, ${escapar(pedido.entrega.cidade)}/${escapar(pedido.entrega.uf)} · CEP ${escapar(pedido.entrega.cep)}`}
+            <br />Cliente: ${escapar(pedido.dados.nome)} · ${escapar(pedido.dados.telefone || "sem telefone")}${pedido.dados.cpf ? ` · CPF ${escapar(pedido.dados.cpf)}` : ""}
+          </div>`).join("")
+        : '<p style="color:var(--gelo-fraco)">Nenhum pedido ainda. Quando alguém finalizar a compra na loja (com o backend ligado), o pedido aparece aqui.</p>';
+
+      document.querySelectorAll("[data-detalhe]").forEach((b) =>
+        b.addEventListener("click", () => {
+          // Abrir os detalhes conta como visto: sai o selo NOVO
+          marcarPedidoVisto(b.dataset.detalhe);
+          document.getElementById(`detalhe-${b.dataset.detalhe}`).classList.toggle("escondido");
+        }));
+      document.querySelectorAll("[data-visto]").forEach((b) =>
+        b.addEventListener("click", () => marcarPedidoVisto(b.dataset.visto)));
+      document.querySelectorAll("[data-status]").forEach((select) =>
+        select.addEventListener("change", async () => {
+          try {
+            await chamarApi(`/api/pedidos/${select.dataset.status}/status`, {
+              method: "PATCH", body: JSON.stringify({ status: select.value }),
+            });
+            mostrarAviso(`✅ Pedido <strong>${escapar(select.dataset.status)}</strong> agora está <strong>${escapar(select.value)}</strong>.`, "ok");
+            await atualizarTudo();
+          } catch (erro) {
+            if (erro.message === "BACKEND_DESLIGADO") avisoBackendDesligado();
+            else mostrarAviso(escapar(erro.message));
+            await atualizarTudo();
+          }
+        }));
+    };
+
+    // ---------- Cupons ----------
+    const renderizarCupons = () => {
+      $("#lista-cupons").innerHTML = cupons.length
+        ? cupons.map((c) => `
+          <div class="linha">
+            <div class="info">
+              <strong>${escapar(c.codigo)} <span class="selo ${c.ativo ? "ativo" : "inativo"}">${c.ativo ? "ativo" : "inativo"}</span></strong>
+              <span>${c.descontoPct}% OFF${c.minimo ? ` · compra mínima ${moeda(c.minimo)}` : ""}${c.validade ? ` · válido até ${new Date(`${c.validade}T12:00:00`).toLocaleDateString("pt-BR")}` : " · sem validade"}</span>
+            </div>
+            <div class="acoes">
+              <button class="botao secundario pequeno" data-alternar-cupom="${escapar(c.codigo)}" data-ativo="${c.ativo}">
+                ${c.ativo ? "Desativar" : "Ativar"}
+              </button>
+              <button class="botao perigo pequeno" data-excluir-cupom="${escapar(c.codigo)}">Excluir</button>
+            </div>
+          </div>`).join("")
+        : '<p style="color:var(--gelo-fraco)">Nenhum cupom ainda.</p>';
+
+      document.querySelectorAll("[data-alternar-cupom]").forEach((b) =>
+        b.addEventListener("click", async () => {
+          try {
+            await chamarApi(`/api/cupons/${b.dataset.alternarCupom}`, {
+              method: "PATCH", body: JSON.stringify({ ativo: b.dataset.ativo !== "true" }),
+            });
+            await atualizarTudo();
+          } catch (erro) { mostrarAviso(escapar(erro.message)); }
+        }));
+      document.querySelectorAll("[data-excluir-cupom]").forEach((b) =>
+        b.addEventListener("click", async () => {
+          if (!confirm(`Excluir o cupom ${b.dataset.excluirCupom}?`)) return;
+          try {
+            await chamarApi(`/api/cupons/${b.dataset.excluirCupom}`, { method: "DELETE" });
+            await atualizarTudo();
+          } catch (erro) { mostrarAviso(escapar(erro.message)); }
+        }));
+    };
+
+    $("#form-cupom").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const cupom = await chamarApi("/api/cupons", {
+          method: "POST",
+          body: JSON.stringify({
+            codigo: $("#c-codigo").value.trim().toUpperCase(),
+            descontoPct: Number($("#c-desconto").value),
+            validade: $("#c-validade").value || null,
+            minimo: $("#c-minimo").value ? Number($("#c-minimo").value) : null,
+          }),
+        });
+        mostrarAviso(`🎟️ Cupom <strong>${escapar(cupom.codigo)}</strong> criado (${cupom.descontoPct}% OFF). Já vale na loja.`, "ok");
+        e.target.reset();
+        await atualizarTudo();
+      } catch (erro) {
+        if (erro.message === "BACKEND_DESLIGADO") avisoBackendDesligado();
+        else mostrarAviso(escapar(erro.message));
+      }
+    });
+
+    // Se já entrou nesta sessão, abre direto no painel
+    if (chaveAdmin) entrarNoPainel();
+  </script>
+</body>
+</html>
