@@ -296,7 +296,7 @@
     // Depois de publicar o backend (Render/Railway), troque pela
     // URL pública, ex.: "https://nordz-backend.onrender.com"
     // ==========================================================
-    const URL_BACKEND = "http://localhost:3333";
+    const URL_BACKEND = ["localhost","127.0.0.1"].includes(location.hostname) ? "http://localhost:3333" : "https://nordz-backend.onrender.com";
 
     const $ = (seletor) => document.querySelector(seletor);
     const escapar = (t = "") => String(t).replace(/[&<>"']/g, (c) =>
