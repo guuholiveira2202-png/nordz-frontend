@@ -106,7 +106,9 @@ export default function App() {
     sacola,
     totalItens,
     toast,
+    toastVisivel,
     mostrarToast,
+    fecharToast,
     carrinhoAberto,
     setCarrinhoAberto,
     adicionarNaSacola,
@@ -654,8 +656,13 @@ export default function App() {
       {/* Sacola lateral (Shopping Bag) */}
       <CartDrawer aoFinalizar={finalizarCompra} />
 
-      {/* Aviso rápido */}
-      <div className={`toast ${toast ? "mostrar" : ""}`} role="status">
+      {/* Aviso rápido: some sozinho em 3s; tocar nele fecha na hora */}
+      <div
+        className={`toast ${toastVisivel ? "mostrar" : ""}`}
+        role="status"
+        aria-hidden={!toastVisivel}
+        onClick={fecharToast}
+      >
         {toast}
       </div>
     </>
