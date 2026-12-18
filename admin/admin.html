@@ -224,13 +224,18 @@
     .aviso code { background: rgba(0,0,0,.4); padding: 2px 8px; border-radius: 6px; }
     #toast {
       position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 80;
-      transform: translate(-50%, 24px); opacity: 0; pointer-events: none;
+      transform: translate(-50%, calc(100% + 40px)); opacity: 0;
+      visibility: hidden; pointer-events: none; cursor: pointer;
       width: min(92vw, 480px); padding: 15px 18px; border-radius: 15px;
       background: #123524; color: #d9f7e8; border: 1px solid rgba(62,207,142,.75);
       box-shadow: 0 16px 40px rgba(0,0,0,.5); line-height: 1.5; font-weight: 600;
-      transition: opacity .25s, transform .25s;
+      transition: opacity .25s ease, transform .25s ease, visibility 0s linear .25s;
     }
-    #toast.mostrar { opacity: 1; transform: translate(-50%, 0); }
+    #toast.mostrar {
+      opacity: 1; visibility: visible; pointer-events: auto;
+      transform: translate(-50%, 0);
+      transition: opacity .25s ease, transform .25s ease, visibility 0s;
+    }
     .escondido { display: none !important; }
 
     /* ----- Monitoramento de pedidos ----- */
@@ -302,7 +307,7 @@
     </header>
 
     <div id="aviso" class="aviso escondido" role="status"></div>
-    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="toast" role="status" aria-live="polite" aria-hidden="true"></div>
 
     <!-- Tela de chave de acesso -->
     <section class="cartao" id="tela-chave">
@@ -705,13 +710,21 @@
     // Sucesso vira toast flutuante (some sozinho); erro fica no aviso
     // fixo no topo, pra ele ler com calma e agir.
     let temporizadorToast = null;
+    const fecharToast = () => {
+      clearTimeout(temporizadorToast);
+      const toast = $("#toast");
+      toast.classList.remove("mostrar");
+      toast.setAttribute("aria-hidden", "true");
+    };
     const mostrarToast = (mensagem) => {
       const toast = $("#toast");
       toast.innerHTML = mensagem;
       toast.classList.add("mostrar");
+      toast.setAttribute("aria-hidden", "false");
       clearTimeout(temporizadorToast);
-      temporizadorToast = setTimeout(() => toast.classList.remove("mostrar"), 4200);
+      temporizadorToast = setTimeout(fecharToast, 4000);
     };
+    $("#toast").addEventListener("click", fecharToast);
     const mostrarAviso = (mensagem, tipo = "erro") => {
       if (tipo === "ok") { esconderAviso(); mostrarToast(mensagem); return; }
       const aviso = $("#aviso");
