@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NORDZ — Coleção Ártica 01</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com">
   <style>
     /* ============================================================
        NORDZ — loja de roupas streetwear (arquivo único)
@@ -447,7 +450,7 @@
       border-radius: 6px;
       background:
         linear-gradient(100deg, rgba(16,28,40,.88) 30%, rgba(44,74,102,.45) 65%, rgba(22,34,46,.25)),
-        url("https://images.unsplash.com/photo-1458668383970-8ddd3927deed?auto=format&fit=crop&w=1600&q=80") center 30%/cover;
+        url("https://images.unsplash.com/photo-1458668383970-8ddd3927deed?auto=format&fit=crop&w=1200&q=75") center 30%/cover;
       min-height: 520px; display: flex; flex-direction: column; justify-content: center;
     }
     .hero::before {
@@ -524,7 +527,7 @@
       display: flex; flex-direction: column; justify-content: flex-end;
       background:
         linear-gradient(180deg, rgba(22,34,46,.25), rgba(16,28,40,.72) 78%),
-        url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=80") center 65%/cover;
+        url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=75") center 65%/cover;
     }
     .slogan-montanha .grafite {
       position: absolute; top: 4%; left: 50%; transform: translateX(-50%) rotate(-4deg) skewX(-14deg);
@@ -602,13 +605,13 @@
     }
     #botao-sacola:hover { background: rgba(127,166,201,.18); }
     #contador-sacola { background: transparent; color: #a8c8e8; min-width: auto; height: auto; padding: 0; font-size: .85rem; }
-    #botao-entrar {
+    #botao-rastreio {
       background: #a8c8e8; color: #101c28; border: 1.5px solid #a8c8e8;
       border-radius: 999px; padding: .65rem 1.25rem; font-weight: 800;
       letter-spacing: .14em; font-size: .85rem; text-transform: uppercase;
       transition: background var(--transicao), transform var(--transicao);
     }
-    #botao-entrar:hover { background: #e8f0f7; transform: translateY(-1px); }
+    #botao-rastreio:hover { background: #e8f0f7; transform: translateY(-1px); }
     #busca { border-radius: 999px 0 0 999px; }
     .busca-topo button { border-radius: 0 999px 999px 0; text-transform: uppercase; letter-spacing: .1em; font-size: .85rem; }
 
@@ -740,7 +743,7 @@
       .produtos { grid-template-columns: 1fr; }
       .produto-foto img { height: 270px; }
       .acoes-topo { order: 2; margin-left: auto; }
-      #botao-entrar { display: none; } /* no celular fica só a BAG */
+      #botao-rastreio { display: none; } /* no celular fica só a BAG */
       .hero-circulo { width: 132px; height: 132px; }
       section[id], .ferramentas[id] { scroll-margin-top: 190px; }
     }
@@ -884,7 +887,7 @@
     /* margin-inline: auto centraliza a busca no espaço livre do topo,
        longe do logo à esquerda e da BAG à direita */
     .busca-topo { margin-inline: auto; min-width: 0; }
-    .busca-topo, #botao-sacola, #botao-entrar { min-height: 2.75rem; align-self: center; }
+    .busca-topo, #botao-sacola, #botao-rastreio { min-height: 2.75rem; align-self: center; }
     #botao-sacola { display: inline-flex; align-items: center; justify-content: center; }
     #busca { width: min(190px, 24vw); min-width: 0; }
     #busca:focus { width: min(320px, 36vw); }
@@ -1202,15 +1205,15 @@
        checkout (fundo claro azulado), linha do tempo vertical.
        ============================================================ */
     /* Botão do topo: 🚚 + texto no desktop, só o ícone no celular */
-    #botao-entrar {
+    #botao-rastreio {
       display: inline-flex; align-items: center; justify-content: center;
       gap: .45rem; letter-spacing: .06em; white-space: nowrap; flex: 0 0 auto;
     }
-    .botao-entrar-icone { font-size: 1rem; line-height: 1; }
+    .botao-rastreio-icone { font-size: 1rem; line-height: 1; }
     @media (max-width: 900px) {
       /* Faixa estreita: botão um pouco menor pra não apertar a busca */
       .acoes-topo { gap: .8rem; }
-      #botao-entrar { padding: .6rem .85rem; font-size: .78rem; letter-spacing: .03em; }
+      #botao-rastreio { padding: .6rem .85rem; font-size: .78rem; letter-spacing: .03em; }
     }
     @media (max-width: 700px) {
       /* O rastreio continua acessível no celular: botão só com 🚚.
@@ -1220,11 +1223,11 @@
       .busca-topo { flex: 1 1 auto; min-width: 0; padding-inline: .55rem; }
       #busca, #busca:focus { width: 100%; min-width: 38px; }
       #botao-sacola { padding: .5rem .5rem .5rem .7rem; }
-      #botao-entrar {
+      #botao-rastreio {
         display: inline-flex; min-width: 2.75rem; min-height: 2.75rem;
         padding: .5rem .65rem; font-size: 1.1rem;
       }
-      .botao-entrar-texto { display: none; }
+      .botao-rastreio-texto { display: none; }
     }
     .rastreio-caixa { width: min(640px, 100%); }
     .rastreio { padding: 1.8rem 2rem 2rem; color: #16222e; }
@@ -1381,6 +1384,496 @@
         flex-basis: 100%; max-width: none;
       }
     }
+
+    /* ============================================================
+       REFINAMENTO PREMIUM (19 dez. 2026) — só visual, sem mudar
+       funcionalidades. Identidade ártica mais polida: brilho de
+       gelo, sombras profundas, microinterações e entrada suave
+       ao rolar (classe .revelar/.visivel via IntersectionObserver).
+       ============================================================ */
+    :root {
+      --gelo: #a8c8e8; --gelo-claro: #e8f0f7; --gelo-fraco: #7fa6c9;
+      --profundo: #101c28; --painel: #16222e; --linha: #33506e;
+      --brilho: 0 0 0 1px rgba(168,200,232,.25), 0 18px 44px rgba(4,10,18,.45);
+      --suave: cubic-bezier(.22,.61,.21,1);
+    }
+    ::selection { background: rgba(168,200,232,.85); color: #101c28; }
+    body { text-rendering: optimizeLegibility; }
+    h1, h2, h3 { text-wrap: balance; }
+
+    /* Topo: sombra de vidro fosco e logo com presença */
+    .topo-fixo { box-shadow: 0 14px 38px rgba(4,10,18,.42); }
+    header h1 { text-shadow: 0 2px 18px rgba(168,200,232,.35); }
+    #busca { transition: background .25s var(--suave), border-color .25s var(--suave), box-shadow .25s var(--suave); }
+    #busca:focus { border-color: var(--gelo); box-shadow: 0 0 0 4px rgba(168,200,232,.18); }
+    .busca-sugestoes { box-shadow: var(--brilho); border: 1px solid rgba(168,200,232,.35); }
+    #botao-sacola, #botao-rastreio {
+      transition: transform .22s var(--suave), background .22s var(--suave),
+                  border-color .22s var(--suave), box-shadow .22s var(--suave);
+    }
+    #botao-sacola:hover, #botao-rastreio:hover { box-shadow: 0 8px 24px rgba(127,166,201,.35); }
+    #botao-sacola:active, #botao-rastreio:active { transform: scale(.96); }
+    #contador-sacola { font-variant-numeric: tabular-nums; }
+    .menu-pilula { box-shadow: inset 0 1px 0 rgba(232,240,247,.08), 0 16px 36px rgba(4,10,18,.4); }
+    nav.categorias button { transition: transform .2s var(--suave), background .2s var(--suave), color .2s var(--suave); }
+    nav.categorias button:hover { transform: translateY(-1px); }
+    nav.categorias button.ativo { box-shadow: 0 6px 18px rgba(168,200,232,.35); }
+
+    /* Hero: profundidade, círculo vivo e CTA com brilho que atravessa */
+    .hero {
+      box-shadow: inset 0 1px 0 rgba(232,240,247,.14), 0 30px 70px rgba(4,10,18,.5);
+      border: 1px solid rgba(168,200,232,.28);
+    }
+    .hero h2 { text-shadow: 0 4px 34px rgba(4,10,18,.65); }
+    .hero-circulo { animation: gelo-pulso 5.5s ease-in-out infinite; }
+    @keyframes gelo-pulso {
+      0%, 100% { box-shadow: 0 0 0 10px rgba(168,200,232,.07), 0 0 48px rgba(168,200,232,.45), inset 0 0 32px rgba(168,200,232,.3); }
+      50% { box-shadow: 0 0 0 14px rgba(168,200,232,.1), 0 0 72px rgba(168,200,232,.65), inset 0 0 42px rgba(168,200,232,.42); }
+    }
+    .hero .botao-explorar, .botao-adicionar, #botao-finalizar, .newsletter button {
+      position: relative; overflow: hidden; isolation: isolate;
+    }
+    .hero .botao-explorar::after, .botao-adicionar::after,
+    #botao-finalizar::after, .newsletter button::after {
+      content: ""; position: absolute; inset: 0; z-index: -1;
+      background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.38) 50%, transparent 65%);
+      transform: translateX(-130%); transition: transform .65s var(--suave);
+    }
+    .hero .botao-explorar:hover::after, .botao-adicionar:hover::after,
+    #botao-finalizar:hover::after, .newsletter button:hover::after { transform: translateX(130%); }
+    .hero .botao-circular { transition: transform .3s var(--suave), background .3s var(--suave), box-shadow .3s var(--suave); }
+    .hero .botao-circular:hover { transform: rotate(45deg) scale(1.06); box-shadow: 0 0 30px rgba(168,200,232,.55); }
+    .hero-numeros strong { font-variant-numeric: tabular-nums; }
+
+    /* Ofertas e seções */
+    .oferta-card { box-shadow: inset 0 1px 0 rgba(232,240,247,.1), 0 18px 40px rgba(4,10,18,.35); }
+    .oferta-card:hover { box-shadow: inset 0 1px 0 rgba(232,240,247,.14), 0 26px 54px rgba(4,10,18,.48); }
+    .secao-topo h2, .secao-categoria > h2 { letter-spacing: .01em; text-shadow: 0 3px 24px rgba(4,10,18,.5); }
+    .secao-seletores select { transition: border-color .2s var(--suave), box-shadow .2s var(--suave); }
+    .secao-seletores select:focus { border-color: var(--gelo); box-shadow: 0 0 0 4px rgba(168,200,232,.16); outline: none; }
+
+    /* Cards de produto: elevação, foto viva e preço com presença.
+       clip-path corta box-shadow, então a sombra vai via filter. */
+    .produto {
+      transition: transform .38s var(--suave), filter .38s var(--suave);
+      filter: drop-shadow(0 14px 28px rgba(4,10,18,.38));
+    }
+    .produto:hover, .produto:focus-visible {
+      transform: translateY(-7px);
+      filter: drop-shadow(0 28px 44px rgba(4,10,18,.52)) drop-shadow(0 0 22px rgba(168,200,232,.35));
+    }
+    .produto:active { transform: translateY(-2px) scale(.995); }
+    .produto-foto { overflow: hidden; }
+    .produto-foto img { transition: transform .7s var(--suave), filter .7s var(--suave); }
+    .produto:hover .produto-foto img { transform: scale(1.07); filter: saturate(1.08) contrast(1.03); }
+    .produto-foto::after {
+      content: ""; position: absolute; inset: auto 0 0; height: 42%; pointer-events: none;
+      background: linear-gradient(180deg, transparent, rgba(16,28,40,.34));
+    }
+    .produto-conteudo h3 { line-height: 1.18; }
+    .preco { font-family: "Oswald", sans-serif; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+    .selo-desconto, .selo-novo, .selo-mais-vendido { box-shadow: 0 8px 20px rgba(4,10,18,.35); z-index: 2; }
+    .chip-tamanho { transition: transform .18s var(--suave), background .18s var(--suave), border-color .18s var(--suave); }
+    .chip-tamanho:hover:not(:disabled) { transform: translateY(-2px); border-color: #2c4a66; }
+    .chip-tamanho:active:not(:disabled) { transform: scale(.94); }
+    .botao-adicionar {
+      background: linear-gradient(135deg, #22374c, #101c28);
+      box-shadow: 0 12px 26px rgba(16,28,40,.4);
+      transition: transform .22s var(--suave), box-shadow .22s var(--suave), background .22s var(--suave);
+    }
+    .botao-adicionar:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 18px 34px rgba(16,28,40,.48); }
+    .botao-adicionar:active:not(:disabled) { transform: scale(.975); }
+
+    /* Feedback, vantagens, slogan, newsletter e rodapé */
+    .depoimento, .vantagem {
+      box-shadow: inset 0 1px 0 rgba(232,240,247,.08), 0 18px 40px rgba(4,10,18,.32);
+      transition: transform .35s var(--suave), border-color .35s var(--suave);
+    }
+    .depoimento:hover, .vantagem:hover { transform: translateY(-5px); border-color: rgba(168,200,232,.55); }
+    .slogan-montanha { box-shadow: inset 0 1px 0 rgba(232,240,247,.12), 0 30px 70px rgba(4,10,18,.48); border: 1px solid rgba(168,200,232,.24); }
+    .newsletter { box-shadow: inset 0 1px 0 rgba(232,240,247,.08), 0 24px 56px rgba(4,10,18,.42); border: 1px solid rgba(168,200,232,.22); }
+    .newsletter input:focus { border-color: var(--gelo); box-shadow: 0 0 0 4px rgba(168,200,232,.16); outline: none; }
+    footer a { text-decoration: none; background-image: linear-gradient(currentColor, currentColor);
+      background-size: 0% 1px; background-repeat: no-repeat; background-position: 0 100%;
+      transition: background-size .3s var(--suave), color .3s var(--suave); }
+    footer a:hover { background-size: 100% 1px; }
+
+    /* Modal, sacola, checkout e toast mais profundos */
+    .modal-caixa, .carrinho, .checkout-caixa, .rastreio-caixa {
+      box-shadow: 0 34px 90px rgba(2,6,12,.62), 0 0 0 1px rgba(168,200,232,.22);
+    }
+    .toast { border: 1px solid rgba(168,200,232,.45); box-shadow: 0 20px 48px rgba(2,6,12,.55); }
+    .item-carrinho img, .rastreio-item img { box-shadow: 0 10px 24px rgba(16,28,40,.28); }
+
+    /* Entrada suave ao rolar (JS adiciona .revelar e depois .visivel;
+       sem JS ou sem IntersectionObserver, nada fica escondido) */
+    .revelar { opacity: 0; transform: translateY(26px); }
+    .revelar.visivel {
+      opacity: 1; transform: none;
+      transition: opacity .75s var(--suave), transform .75s var(--suave);
+    }
+    .produtos .produto.revelar:nth-child(2), .ofertas-fileira .oferta-card.revelar:nth-child(2),
+    .feedback-grade .depoimento.revelar:nth-child(2), .vantagens .vantagem.revelar:nth-child(2) { transition-delay: .07s; }
+    .produtos .produto.revelar:nth-child(3), .ofertas-fileira .oferta-card.revelar:nth-child(3),
+    .feedback-grade .depoimento.revelar:nth-child(3), .vantagens .vantagem.revelar:nth-child(3) { transition-delay: .14s; }
+    .produtos .produto.revelar:nth-child(4), .ofertas-fileira .oferta-card.revelar:nth-child(4),
+    .vantagens .vantagem.revelar:nth-child(4) { transition-delay: .21s; }
+    /* Depois de revelado, o card volta a responder ao hover sem atraso */
+    .produto.revelar.visivel { transition: transform .38s var(--suave), filter .38s var(--suave), opacity .75s var(--suave); }
+
+    /* Celular: toque confortável e hero compacto sem perder presença */
+    @media (max-width: 700px) {
+      .hero { border-radius: 18px; }
+      .hero-circulo { width: 138px; height: 138px; }
+      .produto:hover { transform: none; }
+      .produto:active { transform: scale(.985); }
+      .botao-adicionar { min-height: 3rem; }
+      .chip-tamanho { min-height: 2.35rem; }
+      .revelar { transform: translateY(18px); }
+    }
+    @media (hover: none) {
+      .produto:hover .produto-foto img { transform: none; }
+      .depoimento:hover, .vantagem:hover, .oferta-card:hover { transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-circulo { animation: none !important; }
+      .revelar { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .hero .botao-explorar::after, .botao-adicionar::after,
+      #botao-finalizar::after, .newsletter button::after { display: none; }
+    }
+
+    /* ============================================================
+       CONTA DO CLIENTE — botão Entrar/nome no topo, modal com
+       abas Entrar/Criar conta e área Meus pedidos. Mesmo estilo
+       ártico do rastreio/checkout, sem azul ao tocar.
+       ============================================================ */
+    #botao-entrar, .conta-aba, .conta-mostrar-senha, .conta-link-discreto,
+    .pedido-conta, .checkout-conta button, .conta-acoes button {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    }
+    /* Botão da conta: contorno azul-gelo (a BAG e o 🚚 já são
+       preenchidos); logado ganha fundo gelo translúcido. */
+    #botao-entrar {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: .45rem; flex: 0 0 auto; min-height: 2.75rem; align-self: center;
+      background: transparent; color: #e8f0f7; border: 1.5px solid #7fa6c9;
+      border-radius: 999px; padding: .65rem 1.15rem; font-weight: 800;
+      letter-spacing: .06em; font-size: .85rem; white-space: nowrap;
+      transition: transform .22s var(--suave), background .22s var(--suave),
+                  border-color .22s var(--suave), box-shadow .22s var(--suave);
+    }
+    #botao-entrar:hover {
+      background: rgba(127,166,201,.18); border-color: #a8c8e8;
+      box-shadow: 0 8px 24px rgba(127,166,201,.35); transform: translateY(-1px);
+    }
+    #botao-entrar:active { transform: scale(.96); }
+    #botao-entrar.logado { background: rgba(168,200,232,.2); border-color: #a8c8e8; }
+    .botao-entrar-icone { font-size: 1rem; line-height: 1; }
+    .botao-entrar-texto {
+      max-width: 9rem; overflow: hidden; text-overflow: ellipsis;
+    }
+    /* Com dois botões novos no topo, o texto do 🚚 some antes */
+    @media (max-width: 980px) {
+      .acoes-topo { gap: .8rem; }
+      #botao-rastreio { padding: .6rem .85rem; }
+      .botao-rastreio-texto { display: none; }
+      #botao-entrar { padding: .6rem .95rem; font-size: .8rem; }
+    }
+    @media (max-width: 700px) {
+      /* Celular: 👤 e 🚚 só com ícone, busca encolhe (flex) */
+      header { gap: .45rem; padding: .65rem .55rem; }
+      header h1 { font-size: 1.3rem; }
+      .acoes-topo { gap: .45rem; }
+      .busca-topo { padding-inline: .5rem; }
+      #busca, #busca:focus { min-width: 30px; }
+      #botao-sacola { padding: .5rem .45rem .5rem .65rem; }
+      #botao-entrar, #botao-rastreio {
+        min-width: 2.65rem; min-height: 2.65rem; padding: .5rem .55rem;
+      }
+      .botao-entrar-texto { display: none; }
+    }
+    @media (max-width: 380px) {
+      header { gap: .35rem; padding-inline: .45rem; }
+      header h1 { font-size: 1.12rem; }
+      .acoes-topo { gap: .35rem; }
+      #botao-entrar, #botao-rastreio { min-width: 2.5rem; min-height: 2.5rem; }
+      #botao-sacola { padding: .45rem .4rem .45rem .55rem; font-size: .72rem; letter-spacing: .05em; }
+      #contador-sacola { min-width: 1.35rem; height: 1.35rem; font-size: .8rem; }
+    }
+
+    /* Modal da conta por cima do checkout; rastreio por cima dela
+       (abrir um pedido da lista mostra a linha do tempo e fechar
+       volta pra área do cliente). */
+    #modal-conta { z-index: 55; }
+    #modal-rastreio { z-index: 58; }
+    .conta-caixa {
+      width: min(600px, 100%);
+      box-shadow: 0 34px 90px rgba(2,6,12,.62), 0 0 0 1px rgba(168,200,232,.22);
+    }
+    .conta { padding: 1.8rem 2rem 2rem; color: #16222e; }
+    .conta-topo { padding-right: 2.6rem; }
+    .conta-topo .microtexto { color: #4a6b8a; margin-bottom: .4rem; }
+    .conta-topo h2 { margin: .2rem 0 .35rem; font-size: 1.9rem; overflow-wrap: anywhere; }
+    .conta-intro { color: #33506e; margin: 0; overflow-wrap: anywhere; }
+    .conta-avatar {
+      width: 3.4rem; height: 3.4rem; border-radius: 50%; font-size: 1.6rem;
+      display: flex; align-items: center; justify-content: center; margin-bottom: .9rem;
+      background: radial-gradient(circle, rgba(168,200,232,.5), rgba(44,74,102,.25) 75%);
+      border: 2px solid #a8c8e8; box-shadow: 0 0 24px rgba(127,166,201,.55);
+    }
+    /* Abas Entrar / Criar conta em pílula */
+    .conta-abas {
+      display: flex; gap: .35rem; margin-top: 1.3rem; padding: .35rem;
+      background: #dbe7f2; border: 1px solid #a9c6de; border-radius: 999px;
+    }
+    .conta-aba {
+      flex: 1; min-height: 2.9rem; border: none; border-radius: 999px;
+      background: transparent; color: #2c4a66; font-weight: 900;
+      letter-spacing: .04em; transition: background .22s var(--suave), color .22s var(--suave);
+    }
+    .conta-aba:hover { background: rgba(255,255,255,.55); }
+    .conta-aba[aria-selected="true"] {
+      background: linear-gradient(135deg, #22374c, #101c28); color: #e8f0f7;
+      box-shadow: 0 8px 20px rgba(16,28,40,.35);
+    }
+    .conta-form { display: grid; gap: 1rem; margin-top: 1.3rem; }
+    /* Campos grandes e com 16px: confortável no celular, sem zoom */
+    .conta .campo input {
+      font-size: 16px; min-height: 3.25rem; padding: .95rem 1.2rem;
+      border-radius: 999px;
+    }
+    .conta .campo input:disabled { opacity: .65; }
+    .conta-senha { position: relative; }
+    .conta-senha input { padding-right: 7rem; }
+    .conta-mostrar-senha {
+      position: absolute; right: .4rem; top: 50%; transform: translateY(-50%);
+      min-height: 2.5rem; padding: .45rem .9rem; border-radius: 999px;
+      border: 1.5px solid #a9c6de; background: #eef4fa; color: #2c4a66;
+      font-weight: 900; font-size: .82rem;
+    }
+    .conta-mostrar-senha:hover { background: #dbe7f2; }
+    .conta-mostrar-senha:disabled { opacity: .6; cursor: wait; }
+    .conta-erro {
+      background: #fdecec; border: 1px solid #f2b8b8; color: #8f1d1d;
+      border-radius: 14px; padding: .8rem 1rem; font-weight: 700; margin: 0;
+      overflow-wrap: anywhere;
+    }
+    .conta-aviso {
+      background: #dbe7f2; border: 1px solid #a9c6de; color: #2c4a66;
+      border-radius: 14px; padding: .8rem 1rem; font-weight: 700; margin: 1.1rem 0 0;
+      overflow-wrap: anywhere;
+    }
+    .conta-botao-principal {
+      min-height: 3.4rem; font-size: 1.02rem; margin: 0; width: 100%;
+    }
+    .conta-botao-principal:disabled { opacity: .65; cursor: wait; }
+    .conta-link-discreto {
+      justify-self: center; background: transparent; border: none;
+      color: #2c4a66; font-weight: 800; font-size: .92rem;
+      text-decoration: underline; text-underline-offset: 3px;
+      padding: .55rem .8rem; border-radius: 999px;
+    }
+    .conta-link-discreto:hover { color: #101c28; background: rgba(127,166,201,.18); }
+    /* Área do cliente / Meus pedidos */
+    .conta-email { color: #4a6b8a; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+    .conta-acoes { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.3rem; }
+    .conta-acoes .botao-secundario {
+      flex: 1; min-width: 180px; min-height: 3.1rem; border-radius: 999px;
+    }
+    .conta-acoes button:disabled { opacity: .65; cursor: wait; }
+    .conta-sair { color: #8f1d1d !important; border-color: #d98a8a !important; }
+    .conta-sair:hover { background: #fdecec !important; }
+    .conta-pedidos-titulo { margin: 1.7rem 0 .9rem; font-size: 1.25rem; }
+    .conta-pedidos { display: grid; gap: .8rem; }
+    .pedido-conta {
+      display: grid; gap: .4rem; width: 100%; text-align: left;
+      background: #fff; color: #16222e; border: 1.5px solid #b9d2e8;
+      border-radius: 18px; padding: 1rem 1.1rem;
+      transition: transform .22s var(--suave), border-color .22s var(--suave),
+                  box-shadow .22s var(--suave);
+    }
+    .pedido-conta:hover {
+      border-color: #4a6b8a; transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(16,28,40,.18);
+    }
+    .pedido-conta:active { transform: scale(.99); }
+    .pedido-conta-topo {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: .8rem; flex-wrap: wrap;
+    }
+    .pedido-conta-numero {
+      font-family: "Oswald", "Space Grotesk", sans-serif; font-size: 1.2rem;
+      font-weight: 700; letter-spacing: .02em; overflow-wrap: anywhere;
+    }
+    .pedido-conta-meta {
+      display: flex; justify-content: space-between; gap: .8rem; flex-wrap: wrap;
+      color: #4a6b8a; font-size: .9rem; font-weight: 600;
+    }
+    .pedido-conta-meta strong { color: #16222e; font-size: 1rem; }
+    .pedido-conta-itens {
+      color: #33506e; font-size: .92rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .pedido-conta-ver { color: #2c4a66; font-weight: 900; font-size: .9rem; }
+    .conta-vazia {
+      border: 1.5px dashed #8fb0cc; border-radius: 18px; text-align: center;
+      padding: 1.8rem 1.2rem; background: rgba(255,255,255,.5);
+    }
+    .conta-vazia .icone { font-size: 2.4rem; }
+    .conta-vazia h3 { margin: .5rem 0 .3rem; }
+    .conta-vazia p { color: #33506e; margin: 0 0 1.1rem; }
+    .conta-vazia .botao-adicionar { margin: 0; min-height: 3.1rem; padding-inline: 1.8rem; }
+    /* Faixa da conta na etapa de dados do checkout */
+    .checkout-conta {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: .8rem; flex-wrap: wrap; background: #dbe7f2;
+      border: 1px solid #a9c6de; border-radius: 16px;
+      padding: .85rem 1.05rem; margin-bottom: 1.1rem; color: #2c4a66;
+      font-weight: 700; font-size: .92rem;
+    }
+    .checkout-conta p { margin: 0; overflow-wrap: anywhere; }
+    .checkout-conta button {
+      flex: none; min-height: 2.6rem; padding: .5rem 1.1rem; border-radius: 999px;
+      border: 1.5px solid #2c4a66; background: #fff; color: #16222e; font-weight: 900;
+    }
+    .checkout-conta button:hover { background: #eef4fa; }
+    @media (max-width: 700px) {
+      .conta { padding: 1.3rem 1.1rem 1.5rem; }
+      .conta-acoes .botao-secundario { flex-basis: 100%; }
+      .checkout-conta button { width: 100%; }
+    }
+
+    /* ============================================================
+       ANIMAÇÕES (19 dez. 2026) — movimento sutil e leve:
+       neve discreta, hero vivo, BAG pulsando, timeline animada.
+       Tudo desligado com prefers-reduced-motion.
+       ============================================================ */
+    /* Neve fina caindo atrás do conteúdo (só CSS, sem pesar) */
+    body::before {
+      content: ""; position: fixed; inset: -60px 0 0; z-index: 0;
+      pointer-events: none; opacity: .55;
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,.9) 1.1px, transparent 1.6px),
+        radial-gradient(circle, rgba(232,240,247,.7) 1.6px, transparent 2.2px),
+        radial-gradient(circle, rgba(168,200,232,.55) 2.2px, transparent 3px);
+      background-size: 190px 190px, 270px 270px, 380px 380px;
+      background-position: 0 -60px, 70px -120px, 140px -200px;
+      animation: neve-cair 26s linear infinite;
+    }
+    @keyframes neve-cair {
+      to { background-position: 46px 130px, -24px 150px, 210px 180px; }
+    }
+    main, footer { position: relative; z-index: 1; }
+
+    /* Hero vivo: montanha desliza devagar, grafite flutua */
+    .hero { animation: hero-montanha 24s ease-in-out infinite alternate; }
+    @keyframes hero-montanha {
+      from { background-position: center 26%; }
+      to { background-position: center 38%; }
+    }
+    .hero::before { animation: grafite-flutuar 9s ease-in-out infinite alternate; }
+    @keyframes grafite-flutuar {
+      from { transform: rotate(-6deg) skewX(-12deg) translateY(0); }
+      to { transform: rotate(-5deg) skewX(-12deg) translateY(14px); }
+    }
+    .slogan-montanha .grafite { animation: slogan-flutuar 11s ease-in-out infinite alternate; }
+    @keyframes slogan-flutuar {
+      from { transform: translateX(-50%) rotate(-4deg) skewX(-14deg) translateY(0); }
+      to { transform: translateX(-50%) rotate(-3deg) skewX(-14deg) translateY(12px); }
+    }
+    .hero-circulo strong { animation: logo-respirar 5.5s ease-in-out infinite; }
+    @keyframes logo-respirar {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.045); }
+    }
+
+    /* Botões respondem ao toque */
+    button { -webkit-tap-highlight-color: transparent; }
+    button:active:not(:disabled) { transform: scale(.97); }
+    nav.categorias button:active, .chip-tamanho:active:not(:disabled) { transform: scale(.94); }
+
+    /* Sacola, modal, login e rastreio abrindo com transição macia */
+    .fundo-escuro { transition: opacity .38s var(--suave); }
+    .modal { transition: opacity .38s var(--suave); }
+    .modal-caixa, .checkout-caixa, .rastreio-caixa, .conta-caixa {
+      transform: translateY(22px) scale(.965);
+      transition: transform .45s cubic-bezier(.2,.9,.25,1.12);
+    }
+    .modal.aberto .modal-caixa, .modal.aberto .checkout-caixa,
+    .modal.aberto .rastreio-caixa, .modal.aberto .conta-caixa { transform: none; }
+    .carrinho { transition: transform .48s cubic-bezier(.22,.61,.21,1); }
+    .item-carrinho { animation: subir .45s var(--suave) both; }
+    .item-carrinho:nth-child(2) { animation-delay: .06s; }
+    .item-carrinho:nth-child(3) { animation-delay: .12s; }
+    .item-carrinho:nth-child(4) { animation-delay: .18s; }
+
+    /* Contador da BAG pulsa quando entra item */
+    #contador-sacola { display: inline-flex; align-items: center; justify-content: center; }
+    #contador-sacola.pulso { animation: bag-pulso .55s cubic-bezier(.2,.9,.3,1.4); }
+    #botao-sacola.pulso { animation: bag-botao .55s var(--suave); }
+    @keyframes bag-pulso {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.55); }
+      100% { transform: scale(1); }
+    }
+    @keyframes bag-botao {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.07); box-shadow: 0 0 0 6px rgba(168,200,232,.28); }
+      100% { transform: scale(1); }
+    }
+
+    /* Linha do tempo do rastreio: etapas entram e o trilho cresce */
+    .rastreio-etapa { animation: etapa-entrar .6s var(--suave) both; }
+    .rastreio-etapa:nth-child(2) { animation-delay: .12s; }
+    .rastreio-etapa:nth-child(3) { animation-delay: .24s; }
+    .rastreio-etapa:nth-child(4) { animation-delay: .36s; }
+    .rastreio-etapa:nth-child(5) { animation-delay: .48s; }
+    .rastreio-etapa:nth-child(6) { animation-delay: .6s; }
+    @keyframes etapa-entrar {
+      from { opacity: 0; transform: translateX(-14px); }
+      to { opacity: 1; transform: none; }
+    }
+    .rastreio-etapa::before {
+      transform-origin: top; animation: trilho-crescer .8s var(--suave) both;
+    }
+    @keyframes trilho-crescer { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    .rastreio-marcador { animation: marcador-pop .5s cubic-bezier(.2,.9,.3,1.4) both; }
+    .rastreio-etapa:nth-child(2) .rastreio-marcador { animation-delay: .12s; }
+    .rastreio-etapa:nth-child(3) .rastreio-marcador { animation-delay: .24s; }
+    .rastreio-etapa:nth-child(4) .rastreio-marcador { animation-delay: .36s; }
+    .rastreio-etapa:nth-child(5) .rastreio-marcador { animation-delay: .48s; }
+    .rastreio-etapa:nth-child(6) .rastreio-marcador { animation-delay: .6s; }
+    @keyframes marcador-pop { from { transform: scale(.4); } to { transform: scale(1); } }
+    .frete-barra span { transition: width .7s var(--suave); }
+
+    /* Celular: neve mais leve ainda */
+    @media (max-width: 700px) {
+      body::before { opacity: .38; background-size: 150px 150px, 230px 230px, 320px 320px; }
+      .hero { animation-duration: 30s; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body::before, .hero, .hero::before, .slogan-montanha .grafite,
+      .hero-circulo strong, .item-carrinho, .rastreio-etapa,
+      .rastreio-etapa::before, .rastreio-marcador,
+      #contador-sacola.pulso, #botao-sacola.pulso { animation: none !important; }
+      .modal-caixa, .checkout-caixa, .rastreio-caixa, .conta-caixa { transform: none !important; }
+      button:active:not(:disabled) { transform: none; }
+    }
+
+    /* Performance: celular e aparelho fraco sem blur/sombra pesada */
+    .produto:hover .produto-foto img, .carrinho { will-change: transform; }
+    @media (max-width: 700px) {
+      .fundo-escuro { backdrop-filter: none; }
+      .produto { filter: drop-shadow(0 8px 16px rgba(4,10,18,.32)); }
+      .produto:hover, .produto:focus-visible { filter: drop-shadow(0 14px 24px rgba(4,10,18,.42)); }
+      .hero, .slogan-montanha { box-shadow: 0 16px 36px rgba(4,10,18,.42); }
+      .hero::before, .slogan-montanha .grafite { filter: blur(1.5px); }
+    }
+    body.aparelho-fraco::before { display: none; }
+    body.aparelho-fraco .produto, body.aparelho-fraco .oferta-card,
+    body.aparelho-fraco .depoimento, body.aparelho-fraco .vantagem { filter: none; box-shadow: none; }
+    body.aparelho-fraco .fundo-escuro { backdrop-filter: none; }
   </style>
 </head>
 <body>
@@ -1409,7 +1902,9 @@
         <button id="botao-sacola" type="button" aria-label="Abrir sacola">
           BAG <span id="contador-sacola">0</span>
         </button>
-        <button id="botao-entrar" type="button" aria-label="Acompanhar entrega" title="Acompanhar entrega"><span class="botao-entrar-icone" aria-hidden="true">🚚</span><span class="botao-entrar-texto">Acompanhar entrega</span></button>
+        <!-- Conta do cliente: Entrar (deslogado) ou primeiro nome (logado) -->
+        <button id="botao-entrar" type="button" aria-label="Entrar na sua conta" title="Entrar"><span class="botao-entrar-icone" aria-hidden="true">👤</span><span class="botao-entrar-texto">Entrar</span></button>
+        <button id="botao-rastreio" type="button" aria-label="Acompanhar entrega" title="Acompanhar entrega"><span class="botao-rastreio-icone" aria-hidden="true">🚚</span><span class="botao-rastreio-texto">Acompanhar entrega</span></button>
       </div>
     </header>
 
@@ -1435,17 +1930,17 @@
       </div>
       <div class="hero-acoes">
         <a class="botao-circular" href="#vitrine" aria-label="Ver a coleção">↗</a>
-        <div class="hero-preco"><span>PUFFER AURORA A PARTIR DE</span><strong>R$ 549,90</strong></div>
+        <div class="hero-preco"><span id="hero-preco-rotulo">PUFFER AURORA A PARTIR DE</span><strong id="hero-preco-valor">R$ 549,90</strong></div>
         <a class="botao-explorar" href="#vitrine">Explorar catálogo</a>
       </div>
       <div class="hero-miniaturas" aria-hidden="true">
-        <figure><img src="https://images.unsplash.com/photo-1544923246-77307dd654cb?auto=format&fit=crop&w=400&q=80" alt=""><figcaption>01</figcaption></figure>
-        <figure><img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=400&q=80" alt=""><figcaption>02</figcaption></figure>
-        <span class="hero-numeracao">01 ——— 20</span>
+        <figure><img src="https://images.unsplash.com/photo-1544923246-77307dd654cb?auto=format&fit=crop&w=300&q=75" alt="" loading="lazy" decoding="async"><figcaption>01</figcaption></figure>
+        <figure><img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=300&q=75" alt="" loading="lazy" decoding="async"><figcaption>02</figcaption></figure>
+        <span class="hero-numeracao" id="hero-numeracao">01 ——— 20</span>
       </div>
       <div class="hero-numeros">
-        <div><strong>20 modelos</strong><span>em 5 categorias</span></div>
-        <div><strong>4.8 ★</strong><span>avaliação média</span></div>
+        <div><strong id="hero-total-modelos">20 modelos</strong><span id="hero-total-categorias">em 5 categorias</span></div>
+        <div><strong id="hero-avaliacao-valor">4.8 ★</strong><span id="hero-avaliacao-rotulo">avaliação média</span></div>
         <div><strong>10x</strong><span>sem juros</span></div>
       </div>
     </section>
@@ -1633,6 +2128,14 @@
     </div>
   </div>
 
+  <!-- Conta do cliente: entrar/criar conta e Meus pedidos -->
+  <div class="modal" id="modal-conta" role="dialog" aria-modal="true" aria-labelledby="conta-titulo" inert aria-hidden="true">
+    <div class="modal-caixa conta-caixa">
+      <button class="modal-fechar" id="conta-fechar" type="button" aria-label="Fechar conta">✕</button>
+      <div id="conta-conteudo"></div>
+    </div>
+  </div>
+
   <!-- Aviso rápido -->
   <div class="toast" id="toast" role="status" aria-hidden="true"></div>
 
@@ -1667,7 +2170,7 @@
       { id: "acessorios", nome: "Acessórios", descricao: "Gorros, mochilas e óculos pra fechar o visual ártico." },
     ];
 
-    const foto = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=80`;
+    const foto = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=700&q=75`;
     const TAMANHOS_ROUPA = ["P", "M", "G", "GG"];
     const TAMANHOS_CALCA = ["38", "40", "42", "44", "46"];
     const TAMANHOS_TENIS = ["34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45"];
@@ -1820,7 +2323,7 @@
 
     // Escapa texto antes de jogar no innerHTML. Nome/descricao/foto vem
     // da API (ADM) e dados do pedido vem do servidor: sem isso, um nome
-    // tipo <img onerror=...> executava script na loja (XSS).
+    // tipo <img onerror=... loading="lazy" decoding="async"> executava script na loja (XSS).
     const escaparHtml = (texto) => String(texto ?? "").replace(/[&<>"']/g, (c) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
     }[c]));
@@ -1848,7 +2351,7 @@
     // Aberta, o fundo trava a rolagem e o foco volta pra quem abriu.
     const focoAnteriorCamada = new WeakMap();
     const sincronizarFundo = () => {
-      const algumaAberta = ["#modal-produto", "#modal-checkout", "#modal-rastreio", "#painel-carrinho"]
+      const algumaAberta = ["#modal-produto", "#modal-checkout", "#modal-rastreio", "#modal-conta", "#painel-carrinho"]
         .some((seletor) => $(seletor).classList.contains("aberto"));
       $("#fundo-escuro").classList.toggle("aberto", algumaAberta);
       document.body.style.overflow = algumaAberta ? "hidden" : "";
@@ -1984,7 +2487,7 @@
         <article class="produto" tabindex="0" data-abrir="${p.id}"
                  aria-label="Abrir ${escaparHtml(p.nome)} em nova aba">
           <div class="produto-foto">
-            <img src="${escaparHtml(urlFoto(p.imagem))}" alt="${escaparHtml(p.nome)}" loading="lazy">
+            <img src="${escaparHtml(urlFoto(p.imagem))}" alt="${escaparHtml(p.nome)}" loading="lazy" decoding="async">
             ${pct ? `<span class="selo-desconto">-${pct}%</span>` : ""}
             ${p.novo ? `<span class="selo-novo">NOVO</span>` : ""}
             ${IDS_MAIS_VENDIDOS.includes(p.id) ? `<span class="selo-mais-vendido">🔥 Mais vendido</span>` : ""}
@@ -2033,6 +2536,7 @@
         </div>`;
     };
 
+    // Hero acompanha o catálogo real: sem produtos, nada de preço/modelos de exemplo
 
     const mostrarProdutos = () => {
 
@@ -2261,7 +2765,7 @@
           ? `<p class="sugestao-titulo">Sugestões</p>` + produtos.map((p, i) => `
               <button type="button" class="sugestao-item" id="sugestao-${i}" role="option"
                       aria-selected="false" data-sugestao-indice="${i}" data-sugestao-id="${p.id}">
-                <img src="${escaparHtml(urlFoto(p.imagem))}" alt="" loading="lazy">
+                <img src="${escaparHtml(urlFoto(p.imagem))}" alt="" loading="lazy" decoding="async">
                 <span class="sugestao-info">
                   <span class="sugestao-nome">${destacarTrecho(p.nome, termo)}</span>
                   <span class="sugestao-categoria">${escaparHtml(nomeCategoria(p.categoria))}</span>
@@ -2498,7 +3002,7 @@
         $("#conteudo").innerHTML = `
           <div class="grade">
             <div class="foto">
-              <img src="${escaparHtml(p.imagem)}" alt="${escaparHtml(p.nome)}">
+              <img src="${escaparHtml(p.imagem)}" alt="${escaparHtml(p.nome)}" loading="lazy" decoding="async">
               ${pct ? `<span class="selo">-${pct}%</span>` : ""}
               ${p.novo ? `<span class="selo selo-novo">NOVO</span>` : ""}
             </div>
@@ -2541,7 +3045,7 @@
               <div class="parecidos-grade">
                 ${parecidos.map((outro) => `
                   <button type="button" class="parecido" data-parecido="${outro.id}">
-                    <img src="${escaparHtml(outro.imagem)}" alt="${escaparHtml(outro.nome)}" loading="lazy">
+                    <img src="${escaparHtml(outro.imagem)}" alt="${escaparHtml(outro.nome)}" loading="lazy" decoding="async">
                     <span><strong>${escaparHtml(outro.nome)}</strong><span>${formatarPreco(outro.preco)}</span></span>
                   </button>`).join("")}
               </div>
@@ -2780,7 +3284,7 @@
 
       $("#modal-conteudo").innerHTML = `
         <div class="modal-grade">
-          <div class="modal-foto"><img src="${escaparHtml(urlFoto(p.imagem))}" alt="${escaparHtml(p.nome)}"></div>
+          <div class="modal-foto"><img src="${escaparHtml(urlFoto(p.imagem))}" alt="${escaparHtml(p.nome)}" loading="lazy" decoding="async"></div>
           <div class="modal-info">
             <p class="produto-categoria">${escaparHtml(nomeCategoria(p.categoria))}${p.novo ? " · lançamento" : ""}</p>
             <h2 id="modal-nome">${escaparHtml(p.nome)}</h2>
@@ -2818,7 +3322,7 @@
             <div class="parecidos-grade">
               ${parecidos.map((outro) => `
                 <button type="button" class="parecido" data-parecido="${outro.id}">
-                  <img src="${escaparHtml(urlFoto(outro.imagem))}" alt="${escaparHtml(outro.nome)}" loading="lazy">
+                  <img src="${escaparHtml(urlFoto(outro.imagem))}" alt="${escaparHtml(outro.nome)}" loading="lazy" decoding="async">
                   <div><strong>${escaparHtml(outro.nome)}</strong><span>${formatarPreco(outro.preco)}</span></div>
                 </button>`).join("")}
             </div>
@@ -3011,7 +3515,16 @@
       const { subtotal, desconto, frete, total } = calcularTotais();
       const conhecidos = estado.sacola.filter((item) => produtoPorId(item.id));
       const totalItens = conhecidos.reduce((soma, item) => soma + item.quantidade, 0);
-      $("#contador-sacola").textContent = totalItens;
+      const contadorSacola = $("#contador-sacola");
+      const itensAntes = Number(contadorSacola.textContent) || 0;
+      contadorSacola.textContent = totalItens;
+      if (totalItens > itensAntes) {
+        contadorSacola.classList.remove("pulso");
+        $("#botao-sacola").classList.remove("pulso");
+        void contadorSacola.offsetWidth; // reinicia a animação
+        contadorSacola.classList.add("pulso");
+        $("#botao-sacola").classList.add("pulso");
+      }
 
       // Itens
       $("#itens-carrinho").innerHTML = conhecidos.length === 0
@@ -3024,7 +3537,7 @@
             const p = produtoPorId(item.id);
             return `
               <div class="item-carrinho">
-                <img src="${escaparHtml(urlFoto(p.imagem))}" alt="${escaparHtml(p.nome)}">
+                <img src="${escaparHtml(urlFoto(p.imagem))}" alt="${escaparHtml(p.nome)}" loading="lazy" decoding="async">
                 <div class="item-info">
                   <h3>${escaparHtml(p.nome)}</h3>
                   <p class="item-detalhe">${escaparHtml(nomeCategoria(p.categoria))} · Tamanho ${escaparHtml(item.tamanho)} · ${formatarPreco(p.preco)} cada</p>
@@ -3097,8 +3610,10 @@
     // Esc/clique no fundo fecham SO ela (antes fechavam tudo de uma vez)
     // e o Tab fica preso dentro dela enquanto estiver aberta.
     const camadaSuperior = () => {
-      // Rastreio pode abrir por cima da confirmação do checkout: é o topo.
+      // Rastreio pode abrir por cima da confirmação do checkout e da
+      // área do cliente: é o topo. A conta abre por cima do checkout.
       if ($("#modal-rastreio").classList.contains("aberto")) return ["#modal-rastreio", fecharRastreio];
+      if ($("#modal-conta").classList.contains("aberto")) return ["#modal-conta", fecharConta];
       if ($("#modal-checkout").classList.contains("aberto")) return ["#modal-checkout", fecharCheckout];
       if ($("#modal-produto").classList.contains("aberto")) return ["#modal-produto", fecharDetalhe];
       if ($("#painel-carrinho").classList.contains("aberto")) return ["#painel-carrinho", fecharCarrinho];
@@ -3337,7 +3852,7 @@
       const p = produtoPorId(item.id);
       return `
         <div class="checkout-resumo-item">
-          <img src="${escaparHtml(urlFoto(p.imagem))}" alt="">
+          <img src="${escaparHtml(urlFoto(p.imagem))}" alt="" loading="lazy" decoding="async">
           <div class="info">
             <strong>${escaparHtml(p.nome)}</strong>
             <span>Tam. ${escaparHtml(item.tamanho)} · ${item.quantidade}x ${formatarPreco(p.preco)}</span>
@@ -3392,6 +3907,16 @@
 
     const etapaDadosHtml = () => `
       <h3>Seus dados</h3>
+      ${sessaoConta ? `
+        <div class="checkout-conta">
+          <p>👤 Comprando como <strong>${escaparHtml(sessaoConta.usuario.nome)}</strong>
+             (${escaparHtml(sessaoConta.usuario.email)}) — o pedido fica em Meus pedidos.</p>
+          <button type="button" id="checkout-meus-pedidos">📦 Meus pedidos</button>
+        </div>` : `
+        <div class="checkout-conta">
+          <p>👤 Já tem conta? Entre pra preencher nome e e-mail e acompanhar o pedido.</p>
+          <button type="button" id="checkout-entrar-conta">Entrar</button>
+        </div>`}
       <div class="checkout-campos">
         ${campoHtml({ id: "nome", rotulo: "Nome completo", valor: checkout.dados.nome, largo: true, autocomplete: "name", placeholder: "Como está no documento" })}
         ${campoHtml({ id: "email", rotulo: "E-mail", valor: checkout.dados.email, tipo: "email", autocomplete: "email", placeholder: "voce@email.com" })}
@@ -3650,6 +4175,7 @@
       // Etapas validadas de uma compra anterior nao valem pra esta
       // (sacola/total podem ter mudado): valida de novo no caminho.
       checkout.etapasValidadas.clear();
+      preencherCheckoutComConta(); // logado: nome/e-mail já vêm da conta
       fecharCarrinho();
       desenharCheckout({ focar: true });
       abrirCamada("#modal-checkout");
@@ -3743,6 +4269,15 @@
       }
       if (evento.target.closest("#confirmacao-fechar")) {
         fecharCheckout();
+        return;
+      }
+      if (evento.target.closest("#confirmacao-meus-pedidos") ||
+          evento.target.closest("#checkout-meus-pedidos")) {
+        abrirAreaCliente(); // por cima do checkout; fechar volta pra ele
+        return;
+      }
+      if (evento.target.closest("#checkout-entrar-conta")) {
+        abrirConta({ destino: "checkout" }); // login por cima do checkout
         return;
       }
       if (evento.target.closest("#confirmacao-rastrear")) {
@@ -3840,10 +4375,16 @@
 
     // Tenta salvar no backend local; se estiver desligado, segue local.
     const enviarPedidoBackend = async (pedido) => {
+      // Logado, o pedido vai vinculado à conta (Authorization opcional
+      // na API); deslogado, vai como visitante, igual antes.
+      const tokenConta = sessaoConta?.token ?? "";
       try {
         const resposta = await fetchComPrazo(`${URL_BACKEND}/api/pedidos`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            ...(tokenConta ? { Authorization: `Bearer ${tokenConta}` } : {}),
+          },
           body: JSON.stringify({
             itens: pedido.itens.map(({ id, tamanho, quantidade }) => ({ id, tamanho, quantidade })),
             cupom: pedido.cupomAplicado,
@@ -3861,6 +4402,12 @@
           // Backend ligado mas recusou (ex.: tamanho esgotado, cupom
           // vencido): mostra o motivo e NÃO confirma localmente.
           const corpo = await resposta.json().catch(() => ({}));
+          if (resposta.status === 401 && tokenConta) {
+            // Sessão venceu no meio da compra: limpa e pede login de
+            // novo, em vez de salvar o pedido sem vínculo com a conta.
+            limparSessaoConta();
+            return { erroServidor: "Sua sessão expirou e o pedido não foi enviado. Volte à etapa Dados, entre de novo e confirme outra vez." };
+          }
           return { erroServidor: corpo.erro || "O servidor recusou o pedido." };
         }
         const corpo = await resposta.json().catch(() => null);
@@ -4014,7 +4561,8 @@
           </div>
           <p>Isso é uma simulação — nenhum pagamento foi feito.<br>Obrigado por comprar na NORDZ!</p>
           <div class="confirmacao-acoes">
-            <button type="button" class="botao-adicionar" id="confirmacao-rastrear">🚚 Acompanhar entrega</button>
+            ${sessaoConta ? `<button type="button" class="botao-adicionar" id="confirmacao-meus-pedidos">📦 Meus pedidos</button>` : ""}
+            <button type="button" class="${sessaoConta ? "botao-secundario" : "botao-adicionar"}" id="confirmacao-rastrear">🚚 Acompanhar entrega</button>
             <button type="button" class="botao-secundario" id="confirmacao-fechar">Continuar comprando</button>
           </div>
         </div>`;
@@ -4029,6 +4577,7 @@
     const rastreio = {
       numero: "", contato: "", erros: {}, erro: "", avisoDemo: "",
       carregando: false, resultado: null, tentativa: 0,
+      origemConta: false, // veio de Meus pedidos: mostra "voltar"
     };
 
     // "123456", "nordz123456" e "NORDZ-123456" viram "NORDZ-123456"
@@ -4246,7 +4795,7 @@
               return `
               <div class="rastreio-item">
                 ${fotoValida
-                  ? `<img src="${escaparHtml(urlFoto(imagem))}" alt="" loading="lazy">`
+                  ? `<img src="${escaparHtml(urlFoto(imagem))}" alt="" loading="lazy" decoding="async">`
                   : `<span class="rastreio-item-sem-foto" aria-hidden="true">❄️</span>`}
                 <div class="info">
                   <strong>${escaparHtml(item.nome ?? "Produto")}</strong>
@@ -4261,6 +4810,10 @@
             ${temTotal ? `<div class="resumo-linha resumo-total"><span>Total</span><strong>${formatarPreco(total)}</strong></div>` : ""}
           </div>` : ""}
         <div class="rastreio-acoes">
+          ${rastreio.origemConta ? `
+          <button type="button" class="botao-secundario" id="rastreio-voltar-conta" ${rastreio.carregando ? "disabled" : ""}>
+            ← Voltar pros meus pedidos
+          </button>` : ""}
           <button type="button" class="botao-secundario" id="rastreio-atualizar" ${rastreio.carregando ? "disabled" : ""}>
             ${rastreio.carregando ? "⏳ Atualizando…" : "🔄 Atualizar status"}
           </button>
@@ -4347,16 +4900,28 @@
         rastreio.erro = "";
         rastreio.erros = {};
       }
+      // Pedido vindo de Meus pedidos já chega pronto (mesmo formato
+      // do rastreio): mostra a linha do tempo sem nova consulta.
+      if (opcoes.resultado !== undefined) {
+        rastreio.resultado = opcoes.resultado;
+        rastreio.erro = "";
+        rastreio.erros = {};
+        rastreio.avisoDemo = "";
+        if (opcoes.resultado?.numero) rastreio.numero = String(opcoes.resultado.numero);
+      }
+      rastreio.origemConta = Boolean(opcoes.origemConta);
       if (opcoes.avisoDemo !== undefined) rastreio.avisoDemo = opcoes.avisoDemo;
       desenharRastreio();
       abrirCamada("#modal-rastreio", rastreio.resultado ? "#rastreio-titulo" : "#rastreio-numero");
       if (opcoes.consultar) consultarRastreio();
     };
     const fecharRastreio = () => fecharCamada("#modal-rastreio");
-    $("#botao-entrar").addEventListener("click", () => abrirRastreio());
+    // 🚚 do topo e link do rodapé: logado vai pra Meus pedidos;
+    // deslogado entra primeiro (com opção de consultar sem login).
+    $("#botao-rastreio").addEventListener("click", () => acompanharEntrega());
     $("#link-rastrear-rodape").addEventListener("click", (evento) => {
       evento.preventDefault();
-      abrirRastreio();
+      acompanharEntrega();
     });
     $("#rastreio-fechar").addEventListener("click", fecharRastreio);
     $("#rastreio-conteudo").addEventListener("submit", (evento) => {
@@ -4377,6 +4942,11 @@
       }
     });
     $("#rastreio-conteudo").addEventListener("click", (evento) => {
+      if (evento.target.closest("#rastreio-voltar-conta")) {
+        fecharRastreio(); // a área do cliente continua aberta embaixo
+        if (!$("#modal-conta").classList.contains("aberto")) abrirAreaCliente();
+        return;
+      }
       if (evento.target.closest("#rastreio-outro")) {
         rastreio.numero = "";
         rastreio.contato = "";
@@ -4384,6 +4954,7 @@
         rastreio.erro = "";
         rastreio.erros = {};
         rastreio.avisoDemo = "";
+        rastreio.origemConta = false;
         desenharRastreio();
         $("#rastreio-numero")?.focus();
         return;
@@ -4405,6 +4976,673 @@
       }
     });
     desenharRastreio();
+
+    // ---------- Conta do cliente ----------
+    // Entrar / Criar conta / Meus pedidos. A sessão fica em
+    // localStorage "nordz-conta" { token, usuario }; a senha nunca
+    // é guardada — vive só no campo até o envio.
+    const CHAVE_CONTA = "nordz-conta";
+    const sessaoValida = (valor) => Boolean(valor && typeof valor === "object" &&
+      typeof valor.token === "string" && valor.token.trim() &&
+      valor.usuario && typeof valor.usuario === "object" &&
+      typeof valor.usuario.nome === "string" && valor.usuario.nome.trim() &&
+      typeof valor.usuario.email === "string" && valor.usuario.email.trim());
+    // Só token + id/nome/e-mail entram na sessão (nada além disso).
+    const normalizarSessao = (valor) => sessaoValida(valor) ? {
+      token: valor.token,
+      usuario: {
+        id: valor.usuario.id ?? null,
+        nome: String(valor.usuario.nome).trim(),
+        email: String(valor.usuario.email).trim(),
+      },
+    } : null;
+    const carregarSessaoConta = () => {
+      try {
+        const sessao = normalizarSessao(
+          JSON.parse(localStorage.getItem(CHAVE_CONTA) ?? "null"));
+        if (!sessao) localStorage.removeItem(CHAVE_CONTA);
+        return sessao;
+      } catch { return null; } // sem localStorage: conta só na sessão da página
+    };
+    let sessaoConta = carregarSessaoConta();
+
+    const conta = {
+      visao: "auth",       // "auth" (entrar/criar) | "area" (meus pedidos)
+      aba: "entrar",       // "entrar" | "cadastro"
+      nome: "", email: "", mostrarSenha: false, // senha NÃO fica no estado
+      erros: {}, erro: "", aviso: "",
+      carregando: false, tentativa: 0,
+      destino: null,       // pra onde ir depois do login: "pedidos" | "checkout"
+      mostrarSemLogin: false,
+      pedidos: null, pedidosCarregando: false, pedidosErro: "", pedidosTentativa: 0,
+    };
+
+    const primeiroNomeConta = () =>
+      String(sessaoConta?.usuario.nome ?? "").trim().split(/\s+/)[0] ?? "";
+
+    // Botão do topo: 👤 Entrar deslogado, 👤 primeiro nome logado.
+    // textContent (nunca innerHTML) pro nome vindo da API.
+    const atualizarBotaoConta = () => {
+      const botao = $("#botao-entrar");
+      const texto = botao.querySelector(".botao-entrar-texto");
+      if (sessaoConta) {
+        texto.textContent = primeiroNomeConta();
+        botao.classList.add("logado");
+        botao.setAttribute("aria-label", `Minha conta: ${sessaoConta.usuario.nome}. Abrir meus pedidos`);
+        botao.title = "Meus pedidos";
+      } else {
+        texto.textContent = "Entrar";
+        botao.classList.remove("logado");
+        botao.setAttribute("aria-label", "Entrar na sua conta");
+        botao.title = "Entrar";
+      }
+    };
+    const salvarSessaoConta = (sessao) => {
+      sessaoConta = sessao;
+      try { localStorage.setItem(CHAVE_CONTA, JSON.stringify(sessao)); } catch { /* só na página */ }
+      atualizarBotaoConta();
+    };
+    const limparSessaoConta = () => {
+      sessaoConta = null;
+      try { localStorage.removeItem(CHAVE_CONTA); } catch { /* idem */ }
+      conta.pedidos = null;
+      conta.pedidosErro = "";
+      conta.pedidosCarregando = false;
+      atualizarBotaoConta();
+    };
+    // Logado, o checkout já nasce com nome/e-mail da conta.
+    const preencherCheckoutComConta = ({ sobrescrever = false } = {}) => {
+      if (!sessaoConta) return;
+      if (sobrescrever || !checkout.dados.nome.trim()) {
+        checkout.dados.nome = sessaoConta.usuario.nome;
+      }
+      if (sobrescrever || !checkout.dados.email.trim()) {
+        checkout.dados.email = sessaoConta.usuario.email;
+      }
+    };
+
+    // ----- Tela de entrar / criar conta -----
+    const campoContaHtml = ({ id, rotulo, tipo = "text", valor = "",
+                              autocomplete = "", placeholder = "" }) => `
+      <div class="campo ${conta.erros[id] ? "com-erro" : ""}">
+        <label for="conta-${id}">${rotulo}</label>
+        <input id="conta-${id}" name="${id}" type="${tipo}" value="${escaparHtml(valor)}"
+               ${autocomplete ? `autocomplete="${autocomplete}"` : ""}
+               ${placeholder ? `placeholder="${placeholder}"` : ""}
+               ${id === "email" ? 'inputmode="email" autocapitalize="none" spellcheck="false"' : ""}
+               aria-invalid="${Boolean(conta.erros[id])}"
+               aria-describedby="erro-conta-${id}">
+        <p class="erro-campo" id="erro-conta-${id}" role="alert">${escaparHtml(conta.erros[id] ?? "")}</p>
+      </div>`;
+
+    const formContaHtml = () => {
+      const cadastro = conta.aba === "cadastro";
+      return `
+      <div class="conta">
+        <div class="conta-topo">
+          <div class="conta-avatar" aria-hidden="true">👤</div>
+          <p class="microtexto">[ MINHA CONTA ] [ COLEÇÃO ÁRTICA 01 ]</p>
+          <h2 id="conta-titulo" tabindex="-1">${cadastro ? "Crie sua conta ❄️" : "Que bom te ver 👋"}</h2>
+          <p class="conta-intro">${cadastro
+            ? "Crie sua conta pra acompanhar seus pedidos e finalizar a compra mais rápido."
+            : "Entre pra ver seus pedidos e acompanhar a entrega sem digitar código."}</p>
+        </div>
+        <p class="conta-aviso" id="conta-aviso" role="status" ${conta.aviso ? "" : "hidden"}>${escaparHtml(conta.aviso)}</p>
+        <div class="conta-abas" role="tablist" aria-label="Entrar ou criar conta">
+          <button type="button" class="conta-aba" id="conta-aba-entrar" role="tab"
+                  data-conta-aba="entrar" aria-selected="${!cadastro}"
+                  aria-controls="form-conta">Entrar</button>
+          <button type="button" class="conta-aba" id="conta-aba-cadastro" role="tab"
+                  data-conta-aba="cadastro" aria-selected="${cadastro}"
+                  aria-controls="form-conta">Criar conta</button>
+        </div>
+        <form class="conta-form" id="form-conta" role="tabpanel"
+              aria-labelledby="conta-aba-${conta.aba}" novalidate>
+          ${cadastro ? campoContaHtml({
+            id: "nome", rotulo: "Seu nome", valor: conta.nome,
+            autocomplete: "name", placeholder: "Como você quer ser chamado(a)",
+          }) : ""}
+          ${campoContaHtml({
+            id: "email", rotulo: "E-mail", tipo: "email", valor: conta.email,
+            autocomplete: "email", placeholder: "voce@email.com",
+          })}
+          <div class="campo ${conta.erros.senha ? "com-erro" : ""}">
+            <label for="conta-senha">Senha</label>
+            <div class="conta-senha">
+              <input id="conta-senha" name="senha"
+                     type="${conta.mostrarSenha ? "text" : "password"}" value=""
+                     autocomplete="${cadastro ? "new-password" : "current-password"}"
+                     placeholder="${cadastro ? "Crie uma senha" : "Sua senha"}"
+                     aria-invalid="${Boolean(conta.erros.senha)}"
+                     aria-describedby="${cadastro ? "dica-conta-senha " : ""}erro-conta-senha">
+              <button type="button" class="conta-mostrar-senha" id="conta-mostrar-senha"
+                      aria-pressed="${conta.mostrarSenha}"
+                      aria-label="${conta.mostrarSenha ? "Ocultar senha" : "Mostrar senha"}">
+                ${conta.mostrarSenha ? "🙈 Ocultar" : "👁️ Mostrar"}
+              </button>
+            </div>
+            ${cadastro ? `<p class="dica-campo" id="dica-conta-senha">Use pelo menos 6 caracteres.</p>` : ""}
+            <p class="erro-campo" id="erro-conta-senha" role="alert">${escaparHtml(conta.erros.senha ?? "")}</p>
+          </div>
+          <p class="conta-erro" id="conta-erro-geral" tabindex="-1" role="alert"
+             ${conta.erro ? "" : "hidden"}>${escaparHtml(conta.erro)}</p>
+          <p class="rastreio-carregando" id="conta-carregando" role="status"
+             ${conta.carregando ? "" : "hidden"}>
+            <span class="rastreio-spinner" aria-hidden="true"></span>
+            <span>Falando com o servidor… pode levar um pouquinho, ele pode estar acordando ❄️</span>
+          </p>
+          <button type="submit" class="botao-adicionar conta-botao-principal" id="conta-enviar"
+                  ${conta.carregando ? "disabled" : ""}>
+            ${conta.carregando
+              ? (cadastro ? "⏳ Criando sua conta…" : "⏳ Entrando…")
+              : (cadastro ? "❄️ Criar minha conta" : "👤 Entrar na minha conta")}
+          </button>
+          <button type="button" class="conta-link-discreto" data-conta-aba="${cadastro ? "entrar" : "cadastro"}">
+            ${cadastro ? "Já tenho conta — entrar" : "Ainda não tem conta? Criar conta"}
+          </button>
+          ${conta.mostrarSemLogin ? `
+          <button type="button" class="conta-link-discreto" id="conta-sem-login">
+            🚚 Consultar pedido sem login
+          </button>` : ""}
+        </form>
+      </div>`;
+    };
+
+    // ----- Área do cliente: Meus pedidos -----
+    const seloPedidoHtml = (pedido) => {
+      const status = String(pedido.status ?? "").toLowerCase();
+      const cancelado = status.includes("cancel");
+      const entregue = status.includes("entregue") || status.includes("conclu");
+      return `<span class="rastreio-selo ${cancelado ? "selo-cancelado" : entregue ? "selo-entregue" : ""}">
+        ${cancelado ? "❌ " : entregue ? "✅ " : ""}${escaparHtml(pedido.statusRotulo ?? pedido.status ?? "Em andamento")}
+      </span>`;
+    };
+    const resumoItensPedido = (pedido) => {
+      const itens = Array.isArray(pedido.itens)
+        ? pedido.itens.filter((i) => i && typeof i === "object") : [];
+      if (!itens.length) return "Itens do pedido";
+      return itens.map((item) => {
+        const qtd = Math.max(1, Math.trunc(Number(item.quantidade)) || 1);
+        return `${qtd}x ${String(item.nome ?? "Produto")}${item.tamanho ? ` (tam. ${item.tamanho})` : ""}`;
+      }).join(" · ");
+    };
+    const pedidoContaHtml = (pedido, indice) => {
+      const total = Number(pedido.total);
+      const temTotal = pedido.total != null && Number.isFinite(total);
+      const data = formatarDataHoraRastreio(pedido.criadoEm);
+      const itens = resumoItensPedido(pedido);
+      return `
+      <button type="button" class="pedido-conta" data-pedido-indice="${indice}"
+              aria-label="Ver entrega do pedido ${escaparHtml(pedido.numero ?? "")}">
+        <span class="pedido-conta-topo">
+          <span class="pedido-conta-numero">${escaparHtml(pedido.numero ?? "Pedido")}</span>
+          ${seloPedidoHtml(pedido)}
+        </span>
+        <span class="pedido-conta-meta">
+          <span>${data ? `Pedido feito em ${escaparHtml(data)}` : ""}</span>
+          ${temTotal ? `<strong>${formatarPreco(total)}</strong>` : ""}
+        </span>
+        <span class="pedido-conta-itens" title="${escaparHtml(itens)}">${escaparHtml(itens)}</span>
+        <span class="pedido-conta-ver">🚚 Ver entrega →</span>
+      </button>`;
+    };
+
+    const areaClienteHtml = () => {
+      const { usuario } = sessaoConta;
+      let corpoPedidos = "";
+      if (conta.pedidosCarregando && !conta.pedidos) {
+        corpoPedidos = `
+          <p class="rastreio-carregando" role="status">
+            <span class="rastreio-spinner" aria-hidden="true"></span>
+            <span>Buscando seus pedidos… pode levar um pouquinho, o servidor pode estar acordando ❄️</span>
+          </p>`;
+      } else if (conta.pedidosErro && !conta.pedidos?.length) {
+        corpoPedidos = `
+          <p class="conta-erro" role="alert">${escaparHtml(conta.pedidosErro)}</p>
+          <div class="conta-acoes">
+            <button type="button" class="botao-secundario" id="conta-pedidos-tentar">🔄 Tentar de novo</button>
+          </div>`;
+      } else if (conta.pedidos && conta.pedidos.length === 0) {
+        corpoPedidos = `
+          <div class="conta-vazia">
+            <div class="icone" aria-hidden="true">🛍️</div>
+            <h3>Nenhum pedido por aqui ainda</h3>
+            <p>Quando você comprar na NORDZ, seus pedidos aparecem aqui pra acompanhar a entrega.</p>
+            <button type="button" class="botao-adicionar" id="conta-continuar-comprando">Ver a coleção ❄️</button>
+          </div>`;
+      } else if (conta.pedidos) {
+        corpoPedidos = `
+          ${conta.pedidosErro ? `<p class="conta-erro" role="alert" style="margin-bottom:.8rem">${escaparHtml(conta.pedidosErro)}</p>` : ""}
+          ${conta.pedidosCarregando ? `
+          <p class="rastreio-carregando" role="status" style="margin-bottom:.8rem">
+            <span class="rastreio-spinner" aria-hidden="true"></span>
+            <span>Atualizando seus pedidos…</span>
+          </p>` : ""}
+          <div class="conta-pedidos">
+            ${conta.pedidos.map(pedidoContaHtml).join("")}
+          </div>`;
+      }
+      return `
+      <div class="conta">
+        <div class="conta-topo">
+          <div class="conta-avatar" aria-hidden="true">👤</div>
+          <p class="microtexto">[ MINHA CONTA ] [ COLEÇÃO ÁRTICA 01 ]</p>
+          <h2 id="conta-titulo" tabindex="-1">Olá, ${escaparHtml(primeiroNomeConta())} 👋</h2>
+          <p class="conta-email">${escaparHtml(usuario.email)}</p>
+        </div>
+        <div class="conta-acoes">
+          <button type="button" class="botao-secundario" id="conta-atualizar-pedidos"
+                  ${conta.pedidosCarregando ? "disabled" : ""}>
+            ${conta.pedidosCarregando ? "⏳ Atualizando…" : "🔄 Atualizar lista"}
+          </button>
+          <button type="button" class="botao-secundario conta-sair" id="conta-sair">Sair da conta</button>
+        </div>
+        <h3 class="conta-pedidos-titulo">📦 Meus pedidos</h3>
+        ${corpoPedidos}
+      </div>`;
+    };
+
+    // Redesenha sem roubar o foco de quem está dentro do modal
+    // (atualizar a lista não joga a pessoa de volta pro topo).
+    const desenharConta = () => {
+      const ativo = document.activeElement;
+      const dentro = ativo?.closest?.("#conta-conteudo") ? ativo : null;
+      const idAtivo = dentro?.id || "";
+      const indiceAtivo = dentro?.dataset?.pedidoIndice;
+      $("#conta-conteudo").innerHTML =
+        conta.visao === "area" && sessaoConta ? areaClienteHtml() : formContaHtml();
+      if (!$("#modal-conta").classList.contains("aberto")) return;
+      const alvo = idAtivo ? document.getElementById(idAtivo)
+        : indiceAtivo !== undefined
+          ? document.querySelector(`[data-pedido-indice="${indiceAtivo}"]`)
+          : null;
+      if (alvo && !alvo.disabled) alvo.focus();
+      else if (dentro) $("#conta-titulo")?.focus();
+    };
+
+    const abrirConta = ({ aba = "entrar", destino = null,
+                          mostrarSemLogin = false, aviso = "" } = {}) => {
+      if (sessaoConta) { abrirAreaCliente(); return; }
+      conta.visao = "auth";
+      conta.aba = aba;
+      conta.destino = destino;
+      conta.mostrarSemLogin = mostrarSemLogin;
+      conta.aviso = aviso;
+      conta.erro = "";
+      conta.erros = {};
+      conta.mostrarSenha = false;
+      desenharConta();
+      abrirCamada("#modal-conta", aba === "cadastro" ? "#conta-nome" : "#conta-email");
+    };
+    const abrirAreaCliente = () => {
+      if (!sessaoConta) {
+        abrirConta({ destino: "pedidos", mostrarSemLogin: true });
+        return;
+      }
+      conta.visao = "area";
+      conta.destino = null;
+      conta.mostrarSemLogin = false;
+      conta.aviso = "";
+      desenharConta();
+      abrirCamada("#modal-conta", "#conta-titulo");
+      carregarPedidosConta();
+    };
+    // 🚚 Acompanhar entrega: logado abre Meus pedidos; deslogado
+    // entra primeiro (com a opção discreta de consultar sem login).
+    const acompanharEntrega = () => {
+      if (sessaoConta) abrirAreaCliente();
+      else abrirConta({ destino: "pedidos", mostrarSemLogin: true });
+    };
+    const fecharConta = () => {
+      if (conta.carregando) {
+        mostrarToast("⏳ Só um instante, estamos confirmando sua conta…");
+        return;
+      }
+      const campoSenha = $("#conta-senha");
+      if (campoSenha) campoSenha.value = ""; // senha não fica no campo fechado
+      conta.mostrarSenha = false;
+      fecharCamada("#modal-conta");
+    };
+
+    const trocarAbaConta = (aba) => {
+      if (conta.carregando || conta.aba === aba) return;
+      conta.nome = $("#conta-nome")?.value ?? conta.nome;
+      conta.email = $("#conta-email")?.value ?? conta.email;
+      conta.aba = aba;
+      conta.erros = {};
+      conta.erro = "";
+      conta.mostrarSenha = false;
+      desenharConta();
+      $(`#conta-aba-${aba}`)?.focus();
+    };
+
+    const mostrarErroConta = (mensagem, focar = true) => {
+      conta.erro = mensagem;
+      const caixa = $("#conta-erro-geral");
+      if (!caixa) return;
+      caixa.textContent = mensagem;
+      caixa.hidden = !mensagem;
+      if (mensagem && focar) caixa.focus();
+    };
+    const definirCarregandoConta = (carregando) => {
+      conta.carregando = carregando;
+      const caixa = $("#conta-carregando");
+      if (caixa) caixa.hidden = !carregando;
+      document.querySelectorAll("#form-conta input, #form-conta button, .conta-aba")
+        .forEach((el) => { el.disabled = carregando; });
+      const enviar = $("#conta-enviar");
+      if (enviar) {
+        enviar.textContent = carregando
+          ? (conta.aba === "cadastro" ? "⏳ Criando sua conta…" : "⏳ Entrando…")
+          : (conta.aba === "cadastro" ? "❄️ Criar minha conta" : "👤 Entrar na minha conta");
+      }
+    };
+    const marcarErroCampoConta = (id) => {
+      const campo = $(`#conta-${id}`);
+      if (!campo) return;
+      const erro = conta.erros[id] ?? "";
+      campo.setAttribute("aria-invalid", String(Boolean(erro)));
+      campo.closest(".campo")?.classList.toggle("com-erro", Boolean(erro));
+      const caixa = $(`#erro-conta-${id}`);
+      if (caixa) caixa.textContent = erro;
+    };
+
+    const enviarConta = async () => {
+      if (conta.carregando) return;
+      const cadastro = conta.aba === "cadastro";
+      conta.nome = $("#conta-nome")?.value ?? conta.nome;
+      conta.email = $("#conta-email")?.value ?? conta.email;
+      const senha = $("#conta-senha")?.value ?? "";
+      const erros = {};
+      if (cadastro && conta.nome.trim().length < 2) {
+        erros.nome = "Digite seu nome pra gente te conhecer.";
+      }
+      if (!emailValido(conta.email)) {
+        erros.email = "Digite um e-mail válido, tipo voce@email.com.";
+      }
+      if (!senha) erros.senha = "Digite sua senha.";
+      else if (cadastro && senha.length < 6) {
+        erros.senha = "Sua senha precisa de pelo menos 6 caracteres.";
+      }
+      conta.erros = erros;
+      ["nome", "email", "senha"].forEach(marcarErroCampoConta);
+      if (Object.keys(erros).length) {
+        mostrarErroConta("", false);
+        $("#conta-conteudo").querySelector('[aria-invalid="true"]')?.focus();
+        mostrarToast("⚠️ Confira os campos destacados.");
+        return;
+      }
+      mostrarErroConta("", false);
+      conta.aviso = "";
+      const caixaAviso = $("#conta-aviso");
+      if (caixaAviso) caixaAviso.hidden = true;
+      const tentativa = ++conta.tentativa;
+      definirCarregandoConta(true);
+      try {
+        // Prazo longo: o Render gratuito dorme e pode levar ~1 min.
+        const resposta = await fetchComPrazo(
+          `${URL_BACKEND}/api/conta/${cadastro ? "cadastro" : "login"}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(cadastro
+              ? { nome: conta.nome.trim(), email: conta.email.trim(), senha }
+              : { email: conta.email.trim(), senha }),
+          }, 60000);
+        const corpo = await resposta.json().catch(() => null);
+        if (tentativa !== conta.tentativa) return; // resposta velha
+        if (resposta.ok) {
+          const sessao = normalizarSessao(corpo);
+          if (!sessao) {
+            mostrarErroConta("O servidor respondeu de um jeito inesperado. Tente de novo em instantes.");
+            return;
+          }
+          salvarSessaoConta(sessao);
+          preencherCheckoutComConta({ sobrescrever: true });
+          conta.nome = "";
+          conta.email = sessao.usuario.email;
+          conta.erros = {};
+          mostrarToast(`👋 Olá, ${primeiroNomeConta()}! ${cadastro
+            ? "Conta criada com sucesso." : "Você entrou na sua conta."}`);
+          if (conta.destino === "checkout") {
+            // Login por cima do checkout: volta pra ele já preenchido.
+            conta.destino = null;
+            conta.carregando = false;
+            fecharConta();
+            if ($("#modal-checkout").classList.contains("aberto") && !checkout.pedido) {
+              desenharCheckout();
+              ($("#checkout-telefone") ??
+                $("#checkout-conteudo").querySelector("input, select, button"))?.focus();
+            }
+          } else {
+            conta.visao = "area";
+            conta.destino = null;
+            conta.mostrarSemLogin = false;
+            desenharConta();
+            $("#conta-titulo")?.focus();
+            carregarPedidosConta();
+          }
+          return;
+        }
+        if (resposta.status === 409) {
+          conta.erros = { email: "Este e-mail já tem uma conta." };
+          marcarErroCampoConta("email");
+          mostrarErroConta(corpo?.erro ||
+            "Este e-mail já tem uma conta. Toque em Entrar e use sua senha.");
+        } else if (resposta.status === 401) {
+          // Genérico de propósito: não revela se o e-mail existe.
+          mostrarErroConta("E-mail ou senha incorretos. Confira e tente de novo.");
+        } else if (resposta.status === 429) {
+          mostrarErroConta(corpo?.erro ||
+            "Muitas tentativas seguidas — aguarde um pouquinho e tente de novo.");
+        } else {
+          mostrarErroConta(corpo?.erro ||
+            "Não consegui concluir agora. Confira os dados e tente de novo em instantes.");
+        }
+      } catch (erro) {
+        if (tentativa !== conta.tentativa) return;
+        mostrarErroConta(erro?.prazoEsgotado
+          ? "O servidor demorou demais pra responder. Tente de novo em instantes."
+          : "Não consegui falar com o servidor agora (ele pode estar fora do ar). Confira sua internet e tente de novo.");
+      } finally {
+        if (tentativa === conta.tentativa) definirCarregandoConta(false);
+      }
+    };
+
+    const carregarPedidosConta = async () => {
+      if (!sessaoConta || conta.pedidosCarregando) return;
+      const token = sessaoConta.token;
+      const tentativa = ++conta.pedidosTentativa;
+      conta.pedidosCarregando = true;
+      conta.pedidosErro = "";
+      if (conta.visao === "area") desenharConta();
+      try {
+        const resposta = await fetchComPrazo(`${URL_BACKEND}/api/conta/pedidos`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }, 60000);
+        const corpo = await resposta.json().catch(() => null);
+        if (tentativa !== conta.pedidosTentativa || sessaoConta?.token !== token) return;
+        if (resposta.status === 401) {
+          // Sessão venceu: limpa e pede login de novo, sem perder o caminho.
+          limparSessaoConta();
+          conta.visao = "auth";
+          conta.aba = "entrar";
+          conta.destino = "pedidos";
+          conta.mostrarSemLogin = true;
+          conta.aviso = "Sua sessão expirou. Entre de novo pra ver seus pedidos.";
+          conta.erro = "";
+          conta.erros = {};
+          desenharConta();
+          $("#conta-email")?.focus();
+          return;
+        }
+        if (resposta.ok && Array.isArray(corpo?.pedidos)) {
+          conta.pedidos = corpo.pedidos.filter((p) => p && typeof p === "object");
+        } else if (resposta.ok) {
+          conta.pedidosErro = "O servidor respondeu de um jeito inesperado. Tente de novo em instantes.";
+        } else {
+          conta.pedidosErro = corpo?.erro || (resposta.status === 429
+            ? "Muitas tentativas seguidas — aguarde um pouquinho e tente de novo."
+            : "Não consegui carregar seus pedidos agora. Tente de novo em instantes.");
+        }
+      } catch (erro) {
+        if (tentativa !== conta.pedidosTentativa || sessaoConta?.token !== token) return;
+        conta.pedidosErro = erro?.prazoEsgotado
+          ? "O servidor demorou demais pra responder. Tente de novo em instantes — seus pedidos continuam lá."
+          : "Não consegui falar com o servidor agora (ele pode estar fora do ar). Confira sua internet e tente de novo.";
+      } finally {
+        if (tentativa === conta.pedidosTentativa) {
+          conta.pedidosCarregando = false;
+          if (conta.visao === "area" && sessaoConta) desenharConta();
+        }
+      }
+    };
+
+    const sairConta = () => {
+      limparSessaoConta();
+      conta.visao = "auth";
+      conta.aba = "entrar";
+      conta.destino = null;
+      conta.mostrarSemLogin = false;
+      conta.nome = "";
+      conta.email = "";
+      conta.erros = {};
+      conta.erro = "";
+      conta.aviso = "";
+      desenharConta();
+      $("#conta-email")?.focus();
+      mostrarToast("👋 Você saiu da sua conta. Até logo!");
+    };
+
+    // Confere a sessão guardada (GET /api/conta/me) sem travar a loja:
+    // 401 limpa a sessão; servidor fora do ar mantém o login local.
+    const validarSessaoConta = async () => {
+      if (!sessaoConta) return;
+      const token = sessaoConta.token;
+      try {
+        const resposta = await fetchComPrazo(`${URL_BACKEND}/api/conta/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }, 60000);
+        if (sessaoConta?.token !== token) return;
+        if (resposta.status === 401) {
+          limparSessaoConta();
+          if ($("#modal-conta").classList.contains("aberto") && conta.visao === "area") {
+            conta.visao = "auth";
+            conta.aba = "entrar";
+            conta.destino = "pedidos";
+            conta.mostrarSemLogin = true;
+            conta.aviso = "Sua sessão expirou. Entre de novo pra ver seus pedidos.";
+            desenharConta();
+            $("#conta-email")?.focus();
+          }
+          return;
+        }
+        if (!resposta.ok) return;
+        const corpo = await resposta.json().catch(() => null);
+        if (sessaoConta?.token !== token) return;
+        const sessao = normalizarSessao({ token, usuario: corpo?.usuario });
+        if (!sessao) return;
+        salvarSessaoConta(sessao);
+        preencherCheckoutComConta();
+        if (conta.visao === "area") desenharConta();
+      } catch { /* offline/servidor dormindo: mantém a sessão */ }
+    };
+
+    // Cliques, digitação e Enter do modal da conta (delegação)
+    $("#botao-entrar").addEventListener("click", () => {
+      if (sessaoConta) abrirAreaCliente();
+      else abrirConta();
+    });
+    $("#conta-fechar").addEventListener("click", fecharConta);
+    $("#conta-conteudo").addEventListener("submit", (evento) => {
+      if (evento.target.id !== "form-conta") return;
+      evento.preventDefault(); // Enter envia
+      enviarConta();
+    });
+    $("#conta-conteudo").addEventListener("input", (evento) => {
+      const campo = evento.target;
+      if (campo.id === "conta-nome") conta.nome = campo.value;
+      if (campo.id === "conta-email") conta.email = campo.value;
+      const id = campo.name;
+      if (id && conta.erros[id]) {
+        delete conta.erros[id];
+        marcarErroCampoConta(id);
+      }
+    });
+    $("#conta-conteudo").addEventListener("click", (evento) => {
+      const aba = evento.target.closest("[data-conta-aba]");
+      if (aba) { trocarAbaConta(aba.dataset.contaAba); return; }
+      if (evento.target.closest("#conta-mostrar-senha")) {
+        const campo = $("#conta-senha");
+        const botao = $("#conta-mostrar-senha");
+        conta.mostrarSenha = !conta.mostrarSenha;
+        if (campo) campo.type = conta.mostrarSenha ? "text" : "password";
+        if (botao) {
+          botao.textContent = conta.mostrarSenha ? "🙈 Ocultar" : "👁️ Mostrar";
+          botao.setAttribute("aria-pressed", String(conta.mostrarSenha));
+          botao.setAttribute("aria-label",
+            conta.mostrarSenha ? "Ocultar senha" : "Mostrar senha");
+        }
+        return;
+      }
+      if (evento.target.closest("#conta-sem-login")) {
+        fecharConta();
+        abrirRastreio(); // rastreio por código, como antes
+        return;
+      }
+      if (evento.target.closest("#conta-sair")) { sairConta(); return; }
+      if (evento.target.closest("#conta-atualizar-pedidos") ||
+          evento.target.closest("#conta-pedidos-tentar")) {
+        carregarPedidosConta();
+        return;
+      }
+      if (evento.target.closest("#conta-continuar-comprando")) {
+        fecharConta();
+        return;
+      }
+      const pedidoBotao = evento.target.closest("[data-pedido-indice]");
+      if (pedidoBotao && sessaoConta) {
+        const pedido = conta.pedidos?.[Number(pedidoBotao.dataset.pedidoIndice)];
+        if (!pedido) return;
+        // Mesma linha do tempo do rastreio, por cima da área do cliente.
+        abrirRastreio({
+          numero: pedido.numero ?? "",
+          contato: sessaoConta.usuario.email,
+          resultado: pedido,
+          origemConta: true,
+        });
+      }
+    });
+    // Setas trocam de aba pelo teclado, como manda o padrão de abas.
+    $("#conta-conteudo").addEventListener("keydown", (evento) => {
+      if (!evento.target.closest?.(".conta-aba")) return;
+      if (["ArrowRight", "ArrowLeft", "Home", "End"].includes(evento.key)) {
+        evento.preventDefault();
+        trocarAbaConta(conta.aba === "entrar" ? "cadastro" : "entrar");
+      }
+    });
+    // Outra aba entrou/saiu da conta: esta acompanha.
+    window.addEventListener("storage", (evento) => {
+      if (evento.key !== CHAVE_CONTA) return;
+      sessaoConta = carregarSessaoConta();
+      atualizarBotaoConta();
+      preencherCheckoutComConta();
+      if (!$("#modal-conta").classList.contains("aberto")) return;
+      if (sessaoConta && conta.visao === "auth") {
+        conta.visao = "area";
+        desenharConta();
+        carregarPedidosConta();
+      } else if (!sessaoConta && conta.visao === "area") {
+        conta.visao = "auth";
+        conta.aba = "entrar";
+        conta.aviso = "Você saiu da conta em outra aba. Entre de novo pra continuar.";
+        desenharConta();
+      }
+    });
+
+    atualizarBotaoConta();
+    preencherCheckoutComConta();
+    desenharConta();
+    validarSessaoConta();
 
     // ---------- Newsletter ----------
     $("#form-newsletter").addEventListener("submit", async (evento) => {
@@ -4467,36 +5705,52 @@
     // O prazo é longo porque o backend publicado (Render gratuito)
     // dorme sem uso e pode levar ~1 minuto pra acordar.
     let cargaCatalogo = 0;
+    // Cache do catálogo no aparelho: na próxima visita a vitrine abre
+    // na hora com a última lista conhecida e a API atualiza atrás.
+    const aplicarCatalogoApi = (produtosApi) => {
+      const idsVistos = new Set();
+      PRODUTOS = produtosApi.map(normalizarProdutoApi).filter((produto) => {
+        if (!produto || idsVistos.has(produto.id)) return false;
+        idsVistos.add(produto.id);
+        return true;
+      });
+      estado.catalogoDaApi = true;
+      const idsConhecidos = new Set(CATEGORIAS.map((c) => c.id));
+      for (const produto of PRODUTOS) {
+        if (!idsConhecidos.has(produto.categoria)) {
+          idsConhecidos.add(produto.categoria);
+          CATEGORIAS.push({
+            id: produto.categoria,
+            nome: produto.categoria.charAt(0).toUpperCase() + produto.categoria.slice(1),
+            descricao: "Novidades da loja.",
+          });
+        }
+      }
+      recalcularMaisVendidos();
+    };
     const carregarProdutosDaApi = async () => {
       const carga = ++cargaCatalogo;
+      if (estado.catalogoCarregando) {
+        try {
+          const cache = JSON.parse(localStorage.getItem("nordz-cache-produtos") || "null");
+          if (Array.isArray(cache?.produtos)) {
+            aplicarCatalogoApi(cache.produtos);
+            estado.catalogoCarregando = false;
+            montarMenu(); mostrarProdutos(); atualizarCarrinho();
+          }
+        } catch { /* cache quebrado: segue pro carregando normal */ }
+      }
       try {
         const resposta = await fetchComPrazo(`${URL_BACKEND}/api/produtos`, {}, 60000);
         if (!resposta.ok) throw new Error(`API respondeu ${resposta.status}`);
         const produtosApi = await resposta.json();
         if (!Array.isArray(produtosApi)) throw new Error("API não devolveu uma lista");
         if (carga !== cargaCatalogo) return; // carga mais nova ja assumiu
-        // Normaliza e descarta produto malformado/duplicado: um item
-        // quebrado da API nao pode derrubar a vitrine inteira.
-        const idsVistos = new Set();
-        PRODUTOS = produtosApi.map(normalizarProdutoApi).filter((produto) => {
-          if (!produto || idsVistos.has(produto.id)) return false;
-          idsVistos.add(produto.id);
-          return true;
-        });
-        estado.catalogoDaApi = true;
-        // Categorias: mantém as conhecidas e adiciona as novas do ADM
-        const idsConhecidos = new Set(CATEGORIAS.map((c) => c.id));
-        for (const produto of PRODUTOS) {
-          if (!idsConhecidos.has(produto.categoria)) {
-            idsConhecidos.add(produto.categoria);
-            CATEGORIAS.push({
-              id: produto.categoria,
-              nome: produto.categoria.charAt(0).toUpperCase() + produto.categoria.slice(1),
-              descricao: "Novidades da loja.",
-            });
-          }
-        }
-        recalcularMaisVendidos();
+        aplicarCatalogoApi(produtosApi);
+        try {
+          localStorage.setItem("nordz-cache-produtos",
+            JSON.stringify({ quando: Date.now(), produtos: produtosApi }));
+        } catch { /* sem espaço: só não cacheia */ }
       } catch {
         if (carga !== cargaCatalogo) return;
         /* backend fora do ar: modo demonstração com o catálogo local */
@@ -4521,6 +5775,41 @@
       }
     };
     carregarProdutosDaApi();
+  </script>
+  <script>
+    /* Entrada suave ao rolar: observa seções/cards (inclusive os
+       desenhados depois pela API) e revela quando entram na tela.
+       Sem IntersectionObserver ou com movimento reduzido, mostra tudo. */
+    (() => {
+      const seletor = ".ofertas, .secao-categoria, .feedback, .slogan-montanha, " +
+        ".vantagens, .newsletter, .produto, .oferta-card, .depoimento, .vantagem";
+      const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (navigator.connection?.saveData || (navigator.hardwareConcurrency || 8) <= 4) {
+        document.body.classList.add("aparelho-fraco");
+      }
+      if (reduzido || !("IntersectionObserver" in window)) return;
+      const observador = new IntersectionObserver((entradas) => {
+        for (const entrada of entradas) {
+          if (!entrada.isIntersecting) continue;
+          entrada.target.classList.add("visivel");
+          observador.unobserve(entrada.target);
+        }
+      }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+      const preparar = (raiz) => {
+        const alvos = [];
+        if (raiz.nodeType === 1 && raiz.matches(seletor)) alvos.push(raiz);
+        if (raiz.querySelectorAll) alvos.push(...raiz.querySelectorAll(seletor));
+        for (const alvo of alvos) {
+          if (alvo.classList.contains("revelar")) continue;
+          alvo.classList.add("revelar");
+          observador.observe(alvo);
+        }
+      };
+      preparar(document);
+      new MutationObserver((mutacoes) => {
+        for (const m of mutacoes) for (const no of m.addedNodes) preparar(no);
+      }).observe(document.body, { childList: true, subtree: true });
+    })();
   </script>
 </body>
 </html>
