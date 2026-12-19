@@ -119,7 +119,9 @@
 
     /* ----- Abas (fixas sob o cabeçalho, toque fácil) ----- */
     .abas {
-      position: sticky; top: 76px; z-index: 39;
+      /* top acompanha a altura real do cabeçalho (medida no script):
+         no celular ele quebra em duas linhas e a aba não fica escondida */
+      position: sticky; top: var(--topo-altura, 76px); z-index: 39;
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
       margin: 0 -14px 16px; padding: 10px 14px;
       background: rgba(10, 18, 30, .97); border-bottom: 1px solid var(--borda);
@@ -286,7 +288,7 @@
       .topo, .abas { margin-left: -12px; margin-right: -12px; padding-left: 12px; padding-right: 12px; }
       .topo { padding-top: 12px; padding-bottom: 12px; }
       .logo { font-size: 1.5rem; }
-      .abas { top: 70px; }
+      .abas { top: var(--topo-altura, 70px); }
       .aba { font-size: .92rem; padding: 9px 4px; }
       .cartao { padding: 17px 15px; }
       .resumo-grade { grid-template-columns: repeat(2, 1fr); gap: 10px; }
@@ -335,7 +337,7 @@
           <label for="campo-chave">Chave de ADM</label>
           <input id="campo-chave" type="password" autocomplete="current-password" placeholder="nordz-admin" required />
         </div>
-        <button class="botao" type="submit">Entrar no painel</button>
+        <button class="botao" type="submit" id="botao-entrar">Entrar no painel</button>
       </form>
     </section>
 
@@ -455,7 +457,7 @@
             <div><label for="c-desconto">Desconto (%) *</label><input id="c-desconto" type="number" min="1" max="90" step="1" required placeholder="20" /></div>
             <div><label for="c-validade">Validade (opcional)</label><input id="c-validade" type="date" /></div>
             <div><label for="c-minimo">Compra mínima R$ (opcional)</label><input id="c-minimo" type="number" min="0" step="0.01" placeholder="199.90" /></div>
-            <button class="botao" type="submit">🎟️ Criar cupom</button>
+            <button class="botao" type="submit" id="botao-criar-cupom">🎟️ Criar cupom</button>
           </form>
         </div>
         <div class="cartao">
@@ -481,19 +483,39 @@
     const URL_BACKEND = ["localhost","127.0.0.1"].includes(location.hostname) ? "http://localhost:3333" : "https://nordz-backend.onrender.com";
 
     const $ = (seletor) => document.querySelector(seletor);
-    const escapar = (t = "") => String(t).replace(/[&<>"']/g, (c) =>
+    const escapar = (t = "") => String(t ?? "").replace(/[&<>"']/g, (c) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    const moeda = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const moeda = (v) => (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    // Altura real do cabeçalho fixo -> as abas grudam logo abaixo dele
+    // (no celular o cabeçalho quebra em duas linhas).
+    const medirTopo = () => {
+      const topo = document.querySelector(".topo");
+      if (topo) document.documentElement.style.setProperty("--topo-altura", `${topo.offsetHeight}px`);
+    };
+    medirTopo();
+    if ("ResizeObserver" in window) new ResizeObserver(medirTopo).observe(document.querySelector(".topo"));
+    window.addEventListener("resize", medirTopo);
+
+    // sessionStorage pode lançar em contexto restrito: nunca derruba o painel
+    const sessao = {
+      ler: () => { try { return sessionStorage.getItem("nordz-admin-chave") || ""; } catch { return ""; } },
+      guardar: (valor) => { try { sessionStorage.setItem("nordz-admin-chave", valor); } catch { /* segue só na memória */ } },
+      apagar: () => { try { sessionStorage.removeItem("nordz-admin-chave"); } catch { /* idem */ } },
+    };
     // Foto enviada pelo ADM vem como /uploads/... — completa com o backend
     const urlFoto = (imagem) =>
       imagem?.startsWith("/") ? `${URL_BACKEND}${imagem}` : (imagem || "");
 
-    let chaveAdmin = sessionStorage.getItem("nordz-admin-chave") || "";
+    let chaveAdmin = sessao.ler();
     let produtos = [];
     let pedidos = [];
     let cupons = [];
     let produtoEditandoId = null;
     let fotoEnviadaUrl = ""; // URL devolvida pelo upload, se houver
+    let geracaoUpload = 0; // invalida upload atrasado (trocar/cancelar/salvar)
+    let uploadEmAndamento = false;
+    let salvandoProduto = false;
 
     // ---------- Monitoramento da chegada de pedidos ----------
     // O painel pergunta ao backend a cada 10 segundos se chegou pedido.
@@ -592,11 +614,14 @@
         ? "Toca um aviso quando chega pedido novo (depois do primeiro clique na página). Clique pra desligar."
         : "Aviso sonoro desligado. Clique pra ligar.";
     };
-    const tocarAvisoSonoro = () => {
+    const tocarAvisoSonoro = async () => {
       if (!somLigado || !jaInteragiu) return; // sem interação, sem som (autoplay)
       try {
         contextoAudio ??= new (window.AudioContext || window.webkitAudioContext)();
-        if (contextoAudio.state === "suspended") contextoAudio.resume().catch(() => {});
+        // Só agenda os bipes com o áudio rodando: agendar suspenso fazia
+        // o aviso tocar atrasado, no próximo clique qualquer.
+        if (contextoAudio.state === "suspended") await contextoAudio.resume().catch(() => {});
+        if (contextoAudio.state !== "running") return;
         // Dois bipes curtos e discretos (mi → lá)
         [659.25, 880].forEach((frequencia, indice) => {
           const inicio = contextoAudio.currentTime + indice * 0.18;
@@ -662,7 +687,15 @@
     // Recebe a lista vinda do backend, detecta o que chegou de novo,
     // guarda o estado e avisa (som/notificação) se for o caso.
     const definirPedidos = (lista, { avisar = true } = {}) => {
-      pedidos = lista;
+      // Pedido antigo/incompleto no banco não derruba a renderização
+      pedidos = (Array.isArray(lista) ? lista : []).map((pedido) => ({
+        ...pedido,
+        dados: pedido?.dados ?? {},
+        pagamento: pedido?.pagamento ?? {},
+        entrega: pedido?.entrega ?? {},
+        itens: Array.isArray(pedido?.itens) ? pedido.itens : [],
+      }));
+      lista = pedidos;
       // Pedido que sumiu do backend (banco zerado) sai dos não vistos
       const numerosAtuais = new Set(lista.map((pedido) => pedido.numero));
       [...pedidosNovosNaoVistos].forEach((numero) => {
@@ -699,10 +732,15 @@
 
     // ---------- Comunicação com o backend ----------
     const chamarApi = async (caminho, opcoes = {}) => {
+      const { timeoutMs, ...resto } = opcoes;
       let resposta;
       try {
         resposta = await fetch(`${URL_BACKEND}${caminho}`, {
-          ...opcoes,
+          ...resto,
+          // Prazo generoso: o Render gratuito dorme e pode levar ~1 min
+          // pra acordar. Sem prazo, uma checagem travada bloqueava o
+          // monitoramento pra sempre (a guarda de "em andamento").
+          signal: AbortSignal.timeout(timeoutMs ?? 60_000),
           headers: {
             "Content-Type": "application/json",
             "x-admin-key": chaveAdmin,
@@ -713,7 +751,11 @@
         throw new Error("BACKEND_DESLIGADO");
       }
       const corpo = await resposta.json().catch(() => ({}));
-      if (!resposta.ok) throw new Error(corpo.erro || `Erro ${resposta.status}`);
+      if (!resposta.ok) {
+        const erro = new Error(corpo.erro || `Erro ${resposta.status}`);
+        erro.status = resposta.status; // 401 = chave errada/expirada
+        throw erro;
+      }
       return corpo;
     };
 
@@ -750,20 +792,46 @@
     );
 
     // ---------- Entrada / saída ----------
+    let entrando = false;
+    // Chave recusada com o painel aberto (ex.: ADMIN_KEY trocada no
+    // backend): volta pra tela de chave em vez de ficar tentando a
+    // cada 10s com o painel "conectado" mentindo.
+    const sessaoExpirada = () => {
+      sessao.apagar();
+      chaveAdmin = "";
+      if (temporizadorPedidos) { clearInterval(temporizadorPedidos); temporizadorPedidos = null; }
+      $("#painel").classList.add("escondido");
+      $("#tela-chave").classList.remove("escondido");
+      $("#botao-atualizar").classList.add("escondido");
+      $("#botao-sair").classList.add("escondido");
+      mostrarAviso("🔒 A chave de ADM foi recusada pelo backend. Digite a chave atual pra entrar de novo.");
+      $("#campo-chave").focus();
+    };
     const entrarNoPainel = async () => {
+      if (entrando) return; // duplo clique/Enter com backend acordando
+      entrando = true;
+      const botao = $("#botao-entrar");
+      botao.disabled = true;
+      botao.textContent = "Entrando… (o servidor pode estar acordando)";
       try {
         await chamarApi("/api/cupons"); // testa a chave numa rota de ADM
       } catch (e) {
         if (e.message === "BACKEND_DESLIGADO") { avisoBackendDesligado(); return; }
+        sessao.apagar(); // chave guardada inválida não fica em loop no reload
         mostrarAviso("🔒 Chave de ADM incorreta. Confira e tente de novo.");
         return;
+      } finally {
+        entrando = false;
+        botao.disabled = false;
+        botao.textContent = "Entrar no painel";
       }
-      sessionStorage.setItem("nordz-admin-chave", chaveAdmin);
+      sessao.guardar(chaveAdmin);
       $("#tela-chave").classList.add("escondido");
       $("#painel").classList.remove("escondido");
       $("#botao-atualizar").classList.remove("escondido");
       $("#botao-sair").classList.remove("escondido");
       esconderAviso();
+      medirTopo();
       await atualizarTudo();
       iniciarMonitoramentoPedidos();
     };
@@ -774,7 +842,7 @@
       entrarNoPainel();
     });
     $("#botao-sair").addEventListener("click", () => {
-      sessionStorage.removeItem("nordz-admin-chave");
+      sessao.apagar();
       location.reload();
     });
     $("#botao-atualizar").addEventListener("click", () => atualizarTudo());
@@ -790,52 +858,75 @@
     });
 
     // ---------- Carregar dados ----------
-    const atualizarTudo = async () => {
-      let listaPedidos;
+    // Sequência das buscas: resposta antiga que chega atrasada (ex.:
+    // checagem automática iniciada antes de mudar um status) não
+    // sobrescreve o estado mais novo.
+    let sequenciaBusca = 0; // atualizarTudo (produtos/cupons)
+    let sequenciaPedidos = 0; // qualquer busca de pedidos
+    let assinaturaPedidosRenderizada = null;
+    const pedidosMudaram = (lista) => JSON.stringify(lista) !== assinaturaPedidosRenderizada;
+    const atualizarTudo = async ({ mensagemErro = null, preservarAviso = false } = {}) => {
+      const sequencia = ++sequenciaBusca;
+      const sequenciaPed = ++sequenciaPedidos;
+      let listaProdutos, listaPedidos, listaCupons;
       try {
-        [produtos, listaPedidos, cupons] = await Promise.all([
+        [listaProdutos, listaPedidos, listaCupons] = await Promise.all([
           chamarApi("/api/produtos"),
           chamarApi("/api/pedidos"),
           chamarApi("/api/cupons"),
         ]);
       } catch (e) {
-        if (e.message === "BACKEND_DESLIGADO") {
-          atualizarIndicadorConexao("desligado");
-          avisoBackendDesligado();
-        } else {
-          atualizarIndicadorConexao("desligado", e.message);
-          mostrarAviso(escapar(e.message));
-        }
+        if (sequencia !== sequenciaBusca) return;
+        if (e.status === 401) { sessaoExpirada(); return; }
+        atualizarIndicadorConexao("desligado",
+          e.message === "BACKEND_DESLIGADO" ? "" : e.message);
+        // Depois de salvar algo, o erro é só da atualização da lista —
+        // não pode parecer que o salvamento falhou (risco de duplicar).
+        if (mensagemErro) mostrarAviso(mensagemErro);
+        else if (e.message === "BACKEND_DESLIGADO") avisoBackendDesligado();
+        else mostrarAviso(escapar(e.message));
         return;
       }
-      definirPedidos(listaPedidos); // detecta e avisa pedido novo
+      if (sequencia !== sequenciaBusca) return; // busca mais nova já venceu
+      produtos = listaProdutos;
+      cupons = listaCupons;
       atualizarIndicadorConexao("conectado");
-      esconderAviso();
-      renderizarResumo();
+      if (!preservarAviso) esconderAviso();
       renderizarProdutos();
-      renderizarPedidos();
       renderizarCupons();
+      // Pedidos só se nenhuma checagem mais nova já trouxe lista fresca
+      if (sequenciaPed === sequenciaPedidos) {
+        definirPedidos(listaPedidos); // detecta e avisa pedido novo
+        if (pedidosMudaram(pedidos)) renderizarPedidos();
+      }
+      renderizarResumo();
     };
 
     // Checagem automática: busca só os pedidos (leve) a cada 10s.
     // Se o backend cair, o indicador avisa e a próxima checagem tenta
     // de novo sozinha; quando ele volta, pedido que chegou nesse meio
     // tempo é detectado e avisado normalmente.
+    let statusEmAndamento = 0; // PATCH de status rolando: não redesenha
     const checarPedidosNovos = async () => {
       if (checagemEmAndamento || !chaveAdmin) return;
       checagemEmAndamento = true;
+      const sequencia = ++sequenciaPedidos;
       try {
         const lista = await chamarApi("/api/pedidos");
+        if (sequencia !== sequenciaPedidos) return; // busca mais nova venceu
         definirPedidos(lista);
+        const mudou = pedidosMudaram(pedidos);
         atualizarIndicadorConexao("conectado");
         renderizarResumo();
+        if (!mudou) return; // nada novo: não redesenha (detalhe/foco intactos)
         // Não redesenha a lista enquanto ele está mexendo num status;
         // redesenha assim que o foco sair da lista (ver focusout abaixo).
         const focoNaLista = $("#lista-pedidos").contains(document.activeElement)
           && document.activeElement !== document.body;
-        if (focoNaLista) renderPedidosAdiada = true;
+        if (focoNaLista || statusEmAndamento > 0) renderPedidosAdiada = true;
         else renderizarPedidos();
       } catch (e) {
+        if (e.status === 401) { sessaoExpirada(); return; }
         atualizarIndicadorConexao("desligado",
           e.message === "BACKEND_DESLIGADO" ? "" : e.message);
       } finally {
@@ -861,7 +952,7 @@
       $("#resumo-pedidos").textContent = pedidos.length;
       const faturamento = pedidos
         .filter((p) => p.status !== "cancelado")
-        .reduce((soma, p) => soma + p.total, 0);
+        .reduce((soma, p) => soma + (Number(p.total) || 0), 0);
       $("#resumo-faturamento").textContent = moeda(faturamento);
       const esgotados = produtos.reduce(
         (soma, p) => soma + Object.values(p.estoque || {}).filter((q) => q === 0).length, 0);
@@ -885,8 +976,8 @@
             </div>
             <span class="preco">${moeda(p.preco)}</span>
             <div class="acoes">
-              <button class="botao secundario pequeno" data-editar="${p.id}">✏️ Editar</button>
-              <button class="botao perigo pequeno" data-excluir="${p.id}">Excluir</button>
+              <button class="botao secundario pequeno" data-editar="${escapar(p.id)}">✏️ Editar</button>
+              <button class="botao perigo pequeno" data-excluir="${escapar(p.id)}">Excluir</button>
             </div>
           </div>`).join("")
         : '<div class="vazio"><div class="vazio-icone" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></div><strong>Nenhum produto ainda</strong>Adicione a primeira roupa no formulário acima — ela aparece na loja na hora.</div>';
@@ -894,18 +985,25 @@
       document.querySelectorAll("[data-editar]").forEach((b) =>
         b.addEventListener("click", () => preencherFormulario(Number(b.dataset.editar))));
       document.querySelectorAll("[data-excluir]").forEach((b) =>
-        b.addEventListener("click", () => excluirProduto(Number(b.dataset.excluir))));
+        b.addEventListener("click", () => excluirProduto(Number(b.dataset.excluir), b)));
     };
 
-    // Campos de estoque acompanham os tamanhos digitados
+    // Campos de estoque acompanham os tamanhos digitados.
+    // Sem repetir tamanho: "M, M" gerava dois campos com o mesmo id
+    // e chips duplicados na loja.
     const tamanhosDoFormulario = () =>
-      $("#p-tamanhos").value.split(",").map((t) => t.trim()).filter(Boolean);
+      [...new Set($("#p-tamanhos").value.split(",").map((t) => t.trim()).filter(Boolean))];
+    // Categoria vira slug (calcas, roupas-intimas): espaço/acento no id
+    // quebrava o menu da loja e duplicava categoria ("Calças" ≠ "calcas").
+    const slugCategoria = (texto) => texto.trim().toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
     const renderizarCamposEstoque = (estoqueAtual = {}) => {
       $("#p-estoque").innerHTML = tamanhosDoFormulario().map((t) => `
         <div class="estoque-item">
           <label for="estoque-${escapar(t)}">${escapar(t)}</label>
           <input id="estoque-${escapar(t)}" data-estoque="${escapar(t)}" type="number" min="0" step="1"
-                 value="${estoqueAtual[t] ?? 10}" />
+                 value="${escapar(estoqueAtual[t] ?? 10)}" />
         </div>`).join("") ||
         '<p style="color:var(--gelo-fraco)">Digite os tamanhos pra liberar o estoque.</p>';
     };
@@ -918,6 +1016,8 @@
     const limparFormularioProduto = () => {
       produtoEditandoId = null;
       fotoEnviadaUrl = "";
+      geracaoUpload++; // upload que chegar depois não vale pro próximo produto
+      uploadEmAndamento = false;
       $("#form-produto").reset();
       $("#p-foto-preview").removeAttribute("src");
       $("#p-estoque").innerHTML = "";
@@ -932,6 +1032,9 @@
       if (!p) return;
       produtoEditandoId = id;
       fotoEnviadaUrl = "";
+      geracaoUpload++;
+      uploadEmAndamento = false;
+      $("#p-foto-arquivo").value = ""; // senão reselecionar a mesma foto não dispara change
       $("#p-nome").value = p.nome;
       $("#p-categoria").value = p.categoria;
       $("#p-preco").value = p.preco;
@@ -954,48 +1057,90 @@
     $("#p-foto-arquivo").addEventListener("change", async (e) => {
       const arquivo = e.target.files[0];
       if (!arquivo) return;
-      if (!arquivo.type.startsWith("image/")) {
+      if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(arquivo.type)) {
         mostrarAviso("Escolha um arquivo de imagem (JPG, PNG, WEBP ou GIF).");
+        e.target.value = "";
         return;
       }
       if (arquivo.size > 3 * 1024 * 1024) {
         mostrarAviso("Foto maior que 3 MB. Escolha uma menor ou comprima antes.");
+        e.target.value = "";
         return;
       }
-      const dadosBase64 = await new Promise((resolve, reject) => {
-        const leitor = new FileReader();
-        leitor.onload = () => resolve(String(leitor.result).split(",")[1]);
-        leitor.onerror = reject;
-        leitor.readAsDataURL(arquivo);
-      });
+      const geracao = ++geracaoUpload;
+      uploadEmAndamento = true;
+      $("#botao-salvar-produto").disabled = true; // não salva sem a foto que está subindo
       try {
+        const dadosBase64 = await new Promise((resolve, reject) => {
+          const leitor = new FileReader();
+          leitor.onload = () => resolve(String(leitor.result).split(",")[1]);
+          leitor.onerror = () => reject(new Error("Não consegui ler o arquivo da foto. Tente de novo."));
+          leitor.readAsDataURL(arquivo);
+        });
         const { url } = await chamarApi("/api/admin/upload", {
           method: "POST",
+          timeoutMs: 120_000, // foto de 3 MB em conexão lenta
           body: JSON.stringify({ nomeArquivo: arquivo.name, tipo: arquivo.type, dadosBase64 }),
         });
+        if (geracao !== geracaoUpload) return; // trocou/cancelou no meio: descarta
         fotoEnviadaUrl = url;
+        $("#p-imagem").value = "";
         $("#p-foto-preview").src = urlFoto(url);
         mostrarAviso("📸 Foto enviada! Agora é só salvar o produto.", "ok");
       } catch (erro) {
-        if (erro.message === "BACKEND_DESLIGADO") avisoBackendDesligado();
+        if (geracao !== geracaoUpload) return;
+        if (erro.status === 401) sessaoExpirada();
+        else if (erro.message === "BACKEND_DESLIGADO") avisoBackendDesligado();
         else mostrarAviso(escapar(erro.message));
+      } finally {
+        if (geracao === geracaoUpload) {
+          uploadEmAndamento = false;
+          if (!salvandoProduto) $("#botao-salvar-produto").disabled = false;
+        }
       }
     });
     $("#p-imagem").addEventListener("input", (e) => {
-      if (e.target.value.trim()) $("#p-foto-preview").src = e.target.value.trim();
+      // URL colada por último vence: sem isto a prévia mostrava a URL,
+      // mas o salvamento usava a foto enviada antes.
+      if (e.target.value.trim()) {
+        fotoEnviadaUrl = "";
+        geracaoUpload++;
+        uploadEmAndamento = false;
+        if (!salvandoProduto) $("#botao-salvar-produto").disabled = false;
+        $("#p-foto-arquivo").value = "";
+        $("#p-foto-preview").src = e.target.value.trim();
+      }
     });
 
     $("#form-produto").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (salvandoProduto) return; // Enter repetido não duplica o produto
+      if (uploadEmAndamento) {
+        mostrarAviso("⏳ A foto ainda está subindo — espere terminar pra salvar.");
+        return;
+      }
+      const preco = Number($("#p-preco").value);
+      const precoAntigo = $("#p-preco-antigo").value ? Number($("#p-preco-antigo").value) : null;
+      if (precoAntigo !== null && !(precoAntigo > preco)) {
+        mostrarAviso("O preço antigo precisa ser maior que o preço atual (ou deixe vazio).");
+        $("#p-preco-antigo").focus();
+        return;
+      }
+      const categoria = slugCategoria($("#p-categoria").value);
+      if (!categoria) {
+        mostrarAviso("Informe a categoria (ex.: jaquetas, moletons, tenis).");
+        $("#p-categoria").focus();
+        return;
+      }
       const estoque = {};
       document.querySelectorAll("[data-estoque]").forEach((i) => {
         estoque[i.dataset.estoque] = Math.max(0, Math.trunc(Number(i.value) || 0));
       });
       const corpo = {
         nome: $("#p-nome").value.trim(),
-        categoria: $("#p-categoria").value.trim().toLowerCase(),
-        preco: Number($("#p-preco").value),
-        precoAntigo: $("#p-preco-antigo").value ? Number($("#p-preco-antigo").value) : null,
+        categoria,
+        preco,
+        precoAntigo,
         tamanhos: tamanhosDoFormulario(),
         estoque,
         descricao: $("#p-descricao").value.trim(),
@@ -1007,6 +1152,7 @@
         novo: $("#p-novo").checked,
       };
       const botao = $("#botao-salvar-produto");
+      salvandoProduto = true;
       botao.disabled = true;
       try {
         if (produtoEditandoId) {
@@ -1019,39 +1165,51 @@
           mostrarAviso(`✅ <strong>${escapar(corpo.nome)}</strong> adicionado! Já aparece na loja (com o backend ligado).`, "ok");
         }
         limparFormularioProduto();
-        await atualizarTudo();
+        await atualizarTudo({
+          mensagemErro: "✅ O produto foi salvo, mas não consegui atualizar a lista agora. Clique em Atualizar pra conferir — não cadastre de novo.",
+        });
       } catch (erro) {
-        if (erro.message === "BACKEND_DESLIGADO") avisoBackendDesligado();
+        if (erro.status === 401) sessaoExpirada();
+        else if (erro.message === "BACKEND_DESLIGADO") avisoBackendDesligado();
         else mostrarAviso(escapar(erro.message));
       } finally {
+        salvandoProduto = false;
         botao.disabled = false;
       }
     });
 
-    const excluirProduto = async (id) => {
+    const excluirProduto = async (id, botao) => {
       const p = produtos.find((item) => item.id === id);
-      if (!confirm(`Excluir "${p?.nome}" da loja? Essa ação não tem volta.`)) return;
+      if (!p || botao?.disabled) return;
+      if (!confirm(`Excluir "${p.nome}" da loja? Essa ação não tem volta.`)) return;
+      if (botao) botao.disabled = true; // segundo clique não gera erro 404
       try {
         await chamarApi(`/api/produtos/${id}`, { method: "DELETE" });
-        mostrarAviso(`🗑️ <strong>${escapar(p?.nome)}</strong> excluído da loja.`, "ok");
+        mostrarAviso(`🗑️ <strong>${escapar(p.nome)}</strong> excluído da loja.`, "ok");
         if (produtoEditandoId === id) limparFormularioProduto();
-        await atualizarTudo();
+        await atualizarTudo({
+          mensagemErro: "🗑️ O produto foi excluído, mas não consegui atualizar a lista agora. Clique em Atualizar pra conferir.",
+        });
       } catch (erro) {
-        if (erro.message === "BACKEND_DESLIGADO") avisoBackendDesligado();
+        if (botao) botao.disabled = false;
+        if (erro.status === 401) sessaoExpirada();
+        else if (erro.message === "BACKEND_DESLIGADO") avisoBackendDesligado();
         else mostrarAviso(escapar(erro.message));
       }
     };
 
     // ---------- Pedidos ----------
     const rotuloPagamento = (pedido) => {
-      const { tipo, parcelas, bandeira, finalCartao } = pedido.pagamento;
+      const { tipo, bandeira, finalCartao } = pedido.pagamento ?? {};
+      const parcelas = Math.max(1, Math.trunc(Number(pedido.pagamento?.parcelas) || 1));
       if (tipo === "pix") return "Pix (5% OFF)";
       if (tipo === "boleto") return "Boleto";
-      return `Cartão ${bandeira || ""}${finalCartao ? ` •••• ${finalCartao}` : ""} em ${parcelas}x de ${moeda(pedido.total / parcelas)} sem juros`;
+      return `Cartão ${bandeira || ""}${finalCartao ? ` •••• ${finalCartao}` : ""} em ${parcelas}x de ${moeda((Number(pedido.total) || 0) / parcelas)} sem juros`;
     };
     const STATUS = ["recebido", "pago", "enviado", "entregue", "cancelado"];
 
     const renderizarPedidos = () => {
+      assinaturaPedidosRenderizada = JSON.stringify(pedidos);
       // Mantém abertos os detalhes que ele já abriu, mesmo com a
       // atualização automática redesenhando a lista a cada 10s.
       const detalhesAbertos = new Set(
@@ -1063,7 +1221,7 @@
             <div class="info">
               <strong>${escapar(pedido.numero)} ${pedidosNovosNaoVistos.has(pedido.numero) ? '<span class="selo novo">NOVO</span>' : ""} <span class="selo ${escapar(pedido.status)}">${escapar(pedido.status)}</span></strong>
               <span>${escapar(pedido.dados.nome)} · ${escapar(pedido.dados.email)} · ${new Date(pedido.criadoEm).toLocaleString("pt-BR")}</span><br />
-              <span>${pedido.itens.reduce((s, i) => s + i.quantidade, 0)} item(ns) · ${escapar(rotuloPagamento(pedido))}</span>
+              <span>${pedido.itens.reduce((s, i) => s + (Number(i.quantidade) || 0), 0)} item(ns) · ${escapar(rotuloPagamento(pedido))}</span>
             </div>
             <span class="preco">${moeda(pedido.total)}</span>
             <select class="status" data-status="${escapar(pedido.numero)}" aria-label="Status do pedido ${escapar(pedido.numero)}">
@@ -1075,7 +1233,7 @@
           <div class="detalhe-pedido ${detalhesAbertos.has(pedido.numero) ? "" : "escondido"}" id="detalhe-${escapar(pedido.numero)}">
             ${pedido.itens.map((i) => `
               <div><img src="${escapar(urlFoto(i.imagem))}" alt="" onerror="this.style.opacity=.25" />
-              ${escapar(i.nome)} — tam. ${escapar(i.tamanho)} × ${i.quantidade} · ${moeda(i.precoUnitario * i.quantidade)}</div>`).join("")}
+              ${escapar(i.nome)} — tam. ${escapar(i.tamanho)} × ${escapar(i.quantidade)} · ${moeda((Number(i.precoUnitario) || 0) * (Number(i.quantidade) || 0))}</div>`).join("")}
             <hr style="border-color:var(--borda);margin:10px 0" />
             Subtotal ${moeda(pedido.subtotal)}
             ${pedido.desconto ? `· cupom ${escapar(pedido.cupomAplicado)} −${moeda(pedido.desconto)}` : ""}
@@ -1100,16 +1258,28 @@
         b.addEventListener("click", () => marcarPedidoVisto(b.dataset.visto)));
       document.querySelectorAll("[data-status]").forEach((select) =>
         select.addEventListener("change", async () => {
+          const numero = select.dataset.status;
+          const novoStatus = select.value;
+          select.disabled = true; // mudar de novo no meio gerava corrida de PATCH
+          statusEmAndamento++;
+          sequenciaPedidos++; // checagem antiga não traz o status velho de volta
           try {
-            await chamarApi(`/api/pedidos/${select.dataset.status}/status`, {
-              method: "PATCH", body: JSON.stringify({ status: select.value }),
+            await chamarApi(`/api/pedidos/${encodeURIComponent(numero)}/status`, {
+              method: "PATCH", body: JSON.stringify({ status: novoStatus }),
             });
-            mostrarAviso(`✅ Pedido <strong>${escapar(select.dataset.status)}</strong> agora está <strong>${escapar(select.value)}</strong>.`, "ok");
-            await atualizarTudo();
+            mostrarAviso(`✅ Pedido <strong>${escapar(numero)}</strong> agora está <strong>${escapar(novoStatus)}</strong>.`, "ok");
+            await atualizarTudo({
+              mensagemErro: "✅ O status foi alterado, mas não consegui atualizar a lista agora. Clique em Atualizar pra conferir.",
+            });
           } catch (erro) {
+            if (erro.status === 401) { sessaoExpirada(); return; }
             if (erro.message === "BACKEND_DESLIGADO") avisoBackendDesligado();
             else mostrarAviso(escapar(erro.message));
-            await atualizarTudo();
+            await atualizarTudo({ preservarAviso: true }); // erro continua visível
+          } finally {
+            statusEmAndamento--;
+            select.disabled = false;
+            if (renderPedidosAdiada) { renderPedidosAdiada = false; renderizarPedidos(); }
           }
         }));
     };
@@ -1121,10 +1291,10 @@
           <div class="linha">
             <div class="info">
               <strong>${escapar(c.codigo)} <span class="selo ${c.ativo ? "ativo" : "inativo"}">${c.ativo ? "ativo" : "inativo"}</span></strong>
-              <span>${c.descontoPct}% OFF${c.minimo ? ` · compra mínima ${moeda(c.minimo)}` : ""}${c.validade ? ` · válido até ${new Date(`${c.validade}T12:00:00`).toLocaleDateString("pt-BR")}` : " · sem validade"}</span>
+              <span>${escapar(c.descontoPct)}% OFF${c.minimo ? ` · compra mínima ${moeda(c.minimo)}` : ""}${c.validade ? ` · válido até ${new Date(`${c.validade}T12:00:00`).toLocaleDateString("pt-BR")}` : " · sem validade"}</span>
             </div>
             <div class="acoes">
-              <button class="botao secundario pequeno" data-alternar-cupom="${escapar(c.codigo)}" data-ativo="${c.ativo}">
+              <button class="botao secundario pequeno" data-alternar-cupom="${escapar(c.codigo)}" data-ativo="${c.ativo ? "true" : "false"}">
                 ${c.ativo ? "Desativar" : "Ativar"}
               </button>
               <button class="botao perigo pequeno" data-excluir-cupom="${escapar(c.codigo)}">Excluir</button>
@@ -1134,41 +1304,78 @@
 
       document.querySelectorAll("[data-alternar-cupom]").forEach((b) =>
         b.addEventListener("click", async () => {
+          if (b.disabled) return;
+          b.disabled = true; // duplo clique alternava duas vezes (voltava ao original)
           try {
-            await chamarApi(`/api/cupons/${b.dataset.alternarCupom}`, {
+            await chamarApi(`/api/cupons/${encodeURIComponent(b.dataset.alternarCupom)}`, {
               method: "PATCH", body: JSON.stringify({ ativo: b.dataset.ativo !== "true" }),
             });
             await atualizarTudo();
-          } catch (erro) { mostrarAviso(escapar(erro.message)); }
+          } catch (erro) {
+            b.disabled = false;
+            if (erro.status === 401) sessaoExpirada();
+            else if (erro.message === "BACKEND_DESLIGADO") avisoBackendDesligado();
+            else mostrarAviso(escapar(erro.message));
+          }
         }));
       document.querySelectorAll("[data-excluir-cupom]").forEach((b) =>
         b.addEventListener("click", async () => {
+          if (b.disabled) return;
           if (!confirm(`Excluir o cupom ${b.dataset.excluirCupom}?`)) return;
+          b.disabled = true;
           try {
-            await chamarApi(`/api/cupons/${b.dataset.excluirCupom}`, { method: "DELETE" });
+            await chamarApi(`/api/cupons/${encodeURIComponent(b.dataset.excluirCupom)}`, { method: "DELETE" });
             await atualizarTudo();
-          } catch (erro) { mostrarAviso(escapar(erro.message)); }
+          } catch (erro) {
+            b.disabled = false;
+            if (erro.status === 401) sessaoExpirada();
+            else if (erro.message === "BACKEND_DESLIGADO") avisoBackendDesligado();
+            else mostrarAviso(escapar(erro.message));
+          }
         }));
     };
 
+    let criandoCupom = false;
     $("#form-cupom").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (criandoCupom) return; // duplo clique: o 2º POST virava erro "já existe"
+      const descontoPct = Number($("#c-desconto").value);
+      const validade = $("#c-validade").value || null;
+      const minimo = $("#c-minimo").value ? Number($("#c-minimo").value) : null;
+      if (!Number.isInteger(descontoPct) || descontoPct < 1 || descontoPct > 90) {
+        mostrarAviso("Desconto do cupom: número inteiro de 1% a 90%.");
+        return;
+      }
+      if (validade && new Date(`${validade}T23:59:59`) < new Date()) {
+        mostrarAviso("A validade do cupom já passou — escolha uma data futura ou deixe vazio.");
+        return;
+      }
+      if (minimo !== null && !(minimo >= 0)) {
+        mostrarAviso("Compra mínima não pode ser negativa.");
+        return;
+      }
+      criandoCupom = true;
+      $("#botao-criar-cupom").disabled = true;
       try {
         const cupom = await chamarApi("/api/cupons", {
           method: "POST",
           body: JSON.stringify({
             codigo: $("#c-codigo").value.trim().toUpperCase(),
-            descontoPct: Number($("#c-desconto").value),
-            validade: $("#c-validade").value || null,
-            minimo: $("#c-minimo").value ? Number($("#c-minimo").value) : null,
+            descontoPct, validade, minimo,
           }),
         });
-        mostrarAviso(`🎟️ Cupom <strong>${escapar(cupom.codigo)}</strong> criado (${cupom.descontoPct}% OFF). Já vale na loja.`, "ok");
+        mostrarAviso(`🎟️ Cupom <strong>${escapar(cupom.codigo)}</strong> criado (${escapar(cupom.descontoPct)}% OFF). Já vale na loja.`, "ok");
         e.target.reset();
-        await atualizarTudo();
+        await atualizarTudo({
+          mensagemErro: "🎟️ O cupom foi criado, mas não consegui atualizar a lista agora. Clique em Atualizar pra conferir.",
+        });
       } catch (erro) {
-        if (erro.message === "BACKEND_DESLIGADO") avisoBackendDesligado();
+        if (erro.status === 401) sessaoExpirada();
+        else if (erro.message === "BACKEND_DESLIGADO") avisoBackendDesligado();
         else mostrarAviso(escapar(erro.message));
+      } finally {
+        criandoCupom = false;
+        $("#botao-criar-cupom").disabled = false;
       }
     });
 
