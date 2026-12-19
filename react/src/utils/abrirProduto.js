@@ -4,6 +4,7 @@
 import {
   CHAVE_SACOLA,
   FRETE_GRATIS_A_PARTIR_DE,
+  URL_BACKEND,
   imagensDoProduto,
   obterCategorias,
   obterProdutos,
@@ -24,7 +25,7 @@ import {
     const scriptPaginaProduto = () => {
       // Dados injetados via globalThis: assim o build minificado do React
       // não renomeia as referências dentro desta função (ela vira texto).
-      const { PRODUTOS, CATEGORIAS, PRODUTO_INICIAL_ID, FRETE_GRATIS_A_PARTIR_DE, CHAVE_SACOLA } = globalThis;
+      const { PRODUTOS, CATEGORIAS, PRODUTO_INICIAL_ID, FRETE_GRATIS_A_PARTIR_DE, CHAVE_SACOLA, URL_BACKEND } = globalThis;
       const $ = (seletor) => document.querySelector(seletor);
       const escaparHtml = (texto) => String(texto).replace(/[&<>"']/g, (c) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -61,6 +62,20 @@ import {
       let tamanhoEscolhido = tamanhoPadrao(produtoAtual);
       let quantidade = 1;
       let indiceFoto = 0;
+      // Avise-me (tamanho esgotado): sessão da loja no mesmo aparelho
+      // pré-preenche nome/e-mail e manda o token junto, se logado.
+      const sessaoConta = (() => {
+        try {
+          const salva = JSON.parse(localStorage.getItem("nordz-conta") ?? "null");
+          return salva?.token && salva?.usuario ? salva : null;
+        } catch { return null; }
+      })();
+      let aviseAberto = false;
+      let aviseNome = sessaoConta?.usuario?.nome ?? "";
+      let aviseEmail = sessaoConta?.usuario?.email ?? "";
+      let aviseErro = "";
+      let aviseSucesso = "";
+      let aviseEnviando = false;
 
       const mostrarStatus = (mensagem, erro = false) => {
         const status = $("#status");
@@ -230,8 +245,30 @@ import {
                 ${p.tamanhos.map((t) => `
                   <button type="button" class="tamanho ${t === tamanhoEscolhido ? "selecionado" : ""} ${tamanhoEsgotado(p, t) ? "esgotado" : ""}"
                           data-tamanho="${escaparHtml(t)}" aria-pressed="${t === tamanhoEscolhido}"
-                          ${tamanhoEsgotado(p, t) ? 'disabled title="Esgotado"' : ""}>${escaparHtml(t)}${tamanhoEsgotado(p, t) ? " · esgotado" : ""}</button>`).join("")}
+                          ${tamanhoEsgotado(p, t) ? 'title="Esgotado — toque pra pedir aviso"' : ""}>${escaparHtml(t)}${tamanhoEsgotado(p, t) ? " · esgotado" : ""}</button>`).join("")}
               </div>
+
+              ${tamanhoEsgotado(p, tamanhoEscolhido) ? `
+              <div class="avise-me">
+                <p class="avise-me-texto">😕 O tamanho <strong>${escaparHtml(tamanhoEscolhido)}</strong> está esgotado no momento.</p>
+                ${aviseSucesso ? `<p class="avise-me-sucesso" role="status">✅ ${escaparHtml(aviseSucesso)}</p>`
+                : !aviseAberto ? `<button type="button" class="botao-avise-me" data-avise-abrir>🔔 Avise-me quando voltar</button>`
+                : `
+                <div class="avise-me-form">
+                  <label>Nome <span class="opcional">(opcional)</span>
+                    <input id="avise-nome" autocomplete="name" placeholder="Como você quer ser chamado(a)" value="${escaparHtml(aviseNome)}">
+                  </label>
+                  <label>E-mail
+                    <input id="avise-email" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" value="${escaparHtml(aviseEmail)}" aria-invalid="${Boolean(aviseErro)}">
+                  </label>
+                  ${aviseErro ? `<p class="avise-me-erro" role="alert">⚠️ ${escaparHtml(aviseErro)}</p>` : ""}
+                  <div class="avise-me-acoes">
+                    <button type="button" class="botao-avise-me" data-avise-enviar ${aviseEnviando ? "disabled" : ""}>${aviseEnviando ? "Cadastrando…" : "🔔 Avise-me quando voltar"}</button>
+                    <button type="button" class="avise-me-cancelar" data-avise-cancelar ${aviseEnviando ? "disabled" : ""}>Cancelar</button>
+                  </div>
+                  ${aviseEnviando ? `<p class="avise-me-texto" role="status">Cadastrando seu aviso… se o servidor estiver acordando, pode levar até 1 minuto.</p>` : ""}
+                </div>`}
+              </div>` : ""}
 
               <p class="rotulo">Quantidade</p>
               <div class="quantidade">
@@ -260,6 +297,74 @@ import {
             </section>` : ""}`;
       };
 
+      // POST /api/produtos/:id/avise-me { tamanho, email, nome }
+      // (Bearer se logado). Erro do servidor aparece como veio.
+      const enviarAviseMe = async () => {
+        if (aviseEnviando) return;
+        aviseNome = $("#avise-nome")?.value ?? aviseNome;
+        aviseEmail = $("#avise-email")?.value ?? aviseEmail;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(aviseEmail.trim())) {
+          aviseErro = "Digite um e-mail válido, tipo voce@email.com.";
+          desenhar();
+          $("#avise-email")?.focus();
+          return;
+        }
+        aviseEnviando = true;
+        aviseErro = "";
+        desenhar();
+        try {
+          const resposta = await fetch(
+            `${URL_BACKEND}/api/produtos/${encodeURIComponent(produtoAtual.id)}/avise-me`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                ...(sessaoConta?.token
+                  ? { Authorization: `Bearer ${sessaoConta.token}` }
+                  : {}),
+              },
+              body: JSON.stringify({
+                tamanho: tamanhoEscolhido,
+                email: aviseEmail.trim(),
+                nome: aviseNome.trim(),
+              }),
+              signal: AbortSignal.timeout(60_000),
+            }
+          );
+          const corpo = await resposta.json().catch(() => ({}));
+          if (!resposta.ok) {
+            aviseErro = corpo.erro || "Não consegui cadastrar o aviso agora. Tente de novo em instantes.";
+            mostrarStatus(`⚠️ ${aviseErro}`, true);
+            return;
+          }
+          aviseSucesso = (typeof corpo.mensagem === "string" && corpo.mensagem)
+            || `Pronto! Avisaremos ${aviseEmail.trim()} quando o tamanho ${tamanhoEscolhido} de ${produtoAtual.nome} voltar. 🔔`;
+          aviseAberto = false;
+          mostrarStatus(`🔔 ${aviseSucesso}`);
+        } catch (falha) {
+          aviseErro = falha?.name === "TimeoutError" || falha?.name === "AbortError"
+            ? "O servidor demorou demais pra responder (ele pode estar acordando). Tente de novo em instantes."
+            : "Não consegui falar com o servidor agora — confira sua conexão e tente de novo.";
+          mostrarStatus(`⚠️ ${aviseErro}`, true);
+        } finally {
+          aviseEnviando = false;
+          desenhar();
+        }
+      };
+
+      // Digitar no avise-me não redesenha (só guarda o valor)
+      document.addEventListener("input", (evento) => {
+        if (evento.target.id === "avise-nome") aviseNome = evento.target.value;
+        if (evento.target.id === "avise-email") aviseEmail = evento.target.value;
+      });
+      // Enter nos campos do avise-me envia (sem form na página)
+      document.addEventListener("keydown", (evento) => {
+        if (evento.key !== "Enter") return;
+        if (evento.target.id !== "avise-nome" && evento.target.id !== "avise-email") return;
+        evento.preventDefault();
+        enviarAviseMe();
+      });
+
       document.addEventListener("click", (evento) => {
         if (evento.target.closest("[data-foto-anterior]")) {
           irParaFoto(indiceFoto - 1);
@@ -277,7 +382,26 @@ import {
         const botaoTamanho = evento.target.closest("[data-tamanho]");
         if (botaoTamanho) {
           tamanhoEscolhido = botaoTamanho.dataset.tamanho;
+          aviseAberto = false;
+          aviseErro = "";
+          aviseSucesso = "";
           desenhar();
+          return;
+        }
+        if (evento.target.closest("[data-avise-abrir]")) {
+          aviseAberto = true;
+          desenhar();
+          $("#avise-email")?.focus();
+          return;
+        }
+        if (evento.target.closest("[data-avise-cancelar]")) {
+          aviseAberto = false;
+          aviseErro = "";
+          desenhar();
+          return;
+        }
+        if (evento.target.closest("[data-avise-enviar]")) {
+          enviarAviseMe();
           return;
         }
         const botaoQtd = evento.target.closest("[data-qtd]");
@@ -304,6 +428,9 @@ import {
           tamanhoEscolhido = tamanhoPadrao(outro);
           quantidade = 1;
           indiceFoto = 0; // parecido abre na capa, com a galeria dele
+          aviseAberto = false;
+          aviseErro = "";
+          aviseSucesso = "";
           $("#status").hidden = true;
           desenhar();
           window.scrollTo({ top: 0, behavior: "smooth" });
@@ -523,6 +650,50 @@ import {
     .botao-secundario { background: transparent; color: #16222e; border: 1.5px solid #16222e; }
     .botao-secundario:hover { background: #dbe7f2; }
     .entrega { color: #4a6b8a; font-size: .9rem; margin-top: 1.1rem; }
+    /* Avise-me (tamanho esgotado): mesmo visual do modal da loja */
+    .avise-me {
+      margin-top: 1rem; padding: 1rem 1.1rem; border-radius: 14px;
+      background: #f7fbff; border: 1.5px dashed #a9c6de;
+      animation: avise-entrar .3s ease both;
+    }
+    @keyframes avise-entrar {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+    .avise-me-texto { color: #33506e; margin: 0 0 .8rem; }
+    .avise-me-sucesso { color: #14532d; font-weight: 800; margin: 0; }
+    .avise-me-erro { color: #c81e1e; font-weight: 700; margin: 0; }
+    .botao-avise-me {
+      padding: .85rem 1.2rem; border-radius: 999px; font: inherit;
+      font-weight: 900; letter-spacing: .04em; cursor: pointer;
+      background: #16222e; color: #fff; border: 1.5px solid #16222e;
+      transition: transform .2s ease, opacity .2s ease;
+    }
+    .botao-avise-me:hover { background: #2c4a66; }
+    .botao-avise-me:active { transform: scale(.97); }
+    .botao-avise-me:disabled { opacity: .55; cursor: wait; }
+    .avise-me-form { display: grid; gap: .8rem; }
+    .avise-me-form label { display: grid; gap: .35rem; font-weight: 800; font-size: .9rem; }
+    .avise-me-form .opcional { color: #4a6b8a; font-weight: 600; }
+    .avise-me-form input {
+      width: 100%; min-height: 3rem; padding: .8rem 1rem; font-size: 1rem;
+      border: 1.5px solid #a9c6de; border-radius: 12px; background: #fff; color: #16222e;
+    }
+    .avise-me-form input:focus {
+      outline: none; border-color: #2c4a66; box-shadow: 0 0 0 3px rgba(127,166,201,.35);
+    }
+    .avise-me-form input[aria-invalid="true"] { border-color: #c81e1e; }
+    .avise-me-acoes { display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; }
+    .avise-me-cancelar {
+      background: none; border: none; padding: .6rem .4rem; font: inherit;
+      font-weight: 800; color: #2c4a66; text-decoration: underline;
+      text-underline-offset: 3px; cursor: pointer;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .avise-me { animation: none; }
+      .botao-avise-me { transition: none; }
+      .botao-avise-me:active { transform: none; }
+    }
     .parecidos { margin-top: 2rem; }
     .parecidos h2 { color: #fff; font-size: 1.8rem; }
     .parecidos-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
@@ -562,6 +733,7 @@ import {
     globalThis.PRODUTO_INICIAL_ID = ${JSON.stringify(produto.id)};
     globalThis.FRETE_GRATIS_A_PARTIR_DE = ${FRETE_GRATIS_A_PARTIR_DE};
     globalThis.CHAVE_SACOLA = ${JSON.stringify(CHAVE_SACOLA)};
+    globalThis.URL_BACKEND = ${JSON.stringify(URL_BACKEND)};
     (${scriptPaginaProduto.toString()})();
   <\/script>
 </body>
