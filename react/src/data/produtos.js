@@ -70,21 +70,54 @@ let categoriasAtuais = CATEGORIAS_LOCAIS;
 export const obterProdutos = () => produtosAtuais;
 export const obterCategorias = () => categoriasAtuais;
 
-// Troca o catálogo pelos produtos da API, mantendo as categorias
-// conhecidas e adicionando as novas criadas no ADM.
+// Troca o catálogo pelos produtos da API. Só entram as categorias
+// que têm produto de verdade (menu/rodapé não mostram categoria
+// vazia) e cada produto é saneado: campo faltando/tipo errado no
+// banco não pode derrubar a vitrine (ex.: avaliacao undefined quebrava
+// o card inteiro no toFixed).
 export const definirCatalogo = (produtosApi) => {
-  produtosAtuais = produtosApi;
-  const conhecidas = new Map(categoriasAtuais.map((c) => [c.id, c]));
-  for (const produto of produtosApi) {
-    if (!conhecidas.has(produto.categoria)) {
-      conhecidas.set(produto.categoria, {
-        id: produto.categoria,
-        nome: produto.categoria.charAt(0).toUpperCase() + produto.categoria.slice(1),
-        descricao: "Novidades da loja.",
-      });
-    }
+  const numero = (valor, padrao = 0) =>
+    Number.isFinite(Number(valor)) ? Number(valor) : padrao;
+  produtosAtuais = (Array.isArray(produtosApi) ? produtosApi : []).map((p) => {
+    const preco = Math.max(0, numero(p?.preco));
+    const precoAntigo = numero(p?.precoAntigo);
+    const tamanhos = [...new Set(
+      (Array.isArray(p?.tamanhos) ? p.tamanhos : []).map((t) => String(t).trim()).filter(Boolean)
+    )];
+    const estoque = p?.estoque && typeof p.estoque === "object" && !Array.isArray(p.estoque)
+      ? Object.fromEntries(tamanhos.map((t) => [t, Math.max(0, Math.trunc(numero(p.estoque[t])))]))
+      : {}; // API sem estoque = esgotado (o backend recusa o pedido)
+    return {
+      ...p,
+      id: numero(p?.id, p?.id),
+      nome: String(p?.nome ?? "Produto"),
+      categoria: String(p?.categoria ?? ""),
+      preco,
+      precoAntigo: precoAntigo > preco ? precoAntigo : null,
+      avaliacao: Math.min(5, Math.max(0, numero(p?.avaliacao, 5))),
+      avaliacoes: Math.max(0, Math.trunc(numero(p?.avaliacoes))),
+      tamanhos,
+      estoque,
+      descricao: String(p?.descricao ?? ""),
+      imagem: String(p?.imagem ?? ""),
+      novo: Boolean(p?.novo),
+    };
+  });
+  const conhecidas = new Map(CATEGORIAS_LOCAIS.map((c) => [c.id, c]));
+  const presentes = new Map();
+  for (const produto of produtosAtuais) {
+    if (!produto.categoria || presentes.has(produto.categoria)) continue;
+    presentes.set(produto.categoria, conhecidas.get(produto.categoria) ?? {
+      id: produto.categoria,
+      nome: produto.categoria.charAt(0).toUpperCase() + produto.categoria.slice(1),
+      descricao: "Novidades da loja.",
+    });
   }
-  categoriasAtuais = [...conhecidas.values()];
+  // Mantém a ordem conhecida (jaquetas, moletons…) e as novas no fim
+  categoriasAtuais = [
+    ...CATEGORIAS_LOCAIS.filter((c) => presentes.has(c.id)),
+    ...[...presentes.values()].filter((c) => !conhecidas.has(c.id)),
+  ];
 };
 
 // Estoque por tamanho: só existe quando os dados vêm da API.
@@ -92,6 +125,7 @@ export const definirCatalogo = (produtosApi) => {
 export const tamanhoEsgotado = (produto, tamanho) =>
   Boolean(produto.estoque) && (produto.estoque[tamanho] ?? 0) <= 0;
 export const produtoEsgotado = (produto) =>
+  produto.tamanhos.length === 0 ||
   produto.tamanhos.every((t) => tamanhoEsgotado(produto, t));
 // Tamanho padrão do card/modal, já pulando tamanho esgotado
 export const tamanhoPadrao = (produto) => {
@@ -106,11 +140,13 @@ export const tamanhoPadrao = (produto) => {
 };
 // Foto enviada pelo ADM vem como /uploads/... — completa com o backend
 export const urlFoto = (imagem) =>
-  imagem?.startsWith("/") ? `${URL_BACKEND}${imagem}` : (imagem || "");
+  typeof imagem === "string" && imagem.startsWith("/")
+    ? `${URL_BACKEND}${imagem}`
+    : (typeof imagem === "string" ? imagem : "");
 
 // ---------- Funções de apoio (helpers) ----------
 export const formatarPreco = (valor) =>
-  valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  (Number(valor) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 export const produtoPorId = (id) => produtosAtuais.find((p) => p.id === id);
 
@@ -118,16 +154,19 @@ export const nomeCategoria = (id) =>
   categoriasAtuais.find((c) => c.id === id)?.nome ?? id;
 
 export const descontoPct = ({ preco, precoAntigo }) =>
-  precoAntigo ? Math.round((1 - preco / precoAntigo) * 100) : 0;
+  precoAntigo > preco ? Math.round((1 - preco / precoAntigo) * 100) : 0;
 
 export const estrelas = (avaliacao) => {
-  const cheias = Math.round(avaliacao);
+  const cheias = Math.min(5, Math.max(0, Math.round(Number(avaliacao) || 0)));
   return "★".repeat(cheias) + "☆".repeat(5 - cheias);
 };
 
 // Mais vendidos: os 4 com mais avaliações ganham selo 🔥 e seção própria.
+// Produto da API nasce com 0 avaliações: sem avaliação, sem selo/seção
+// (antes a única jaqueta da loja virava "mais vendida" duplicada).
 export const idsMaisVendidos = () =>
-  [...produtosAtuais]
+  produtosAtuais
+    .filter((p) => (p.avaliacoes ?? 0) > 0)
     .sort((a, b) => b.avaliacoes - a.avaliacoes)
     .slice(0, 4)
     .map((p) => p.id);
@@ -135,7 +174,7 @@ export const idsMaisVendidos = () =>
 // ---------- Busca com sugestões (autocomplete) ----------
 // Busca sem diferenciar maiúsculas nem acentos ("tenis" acha "Tênis").
 export const normalizarTexto = (texto = "") =>
-  texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  String(texto ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 // Termos mostrados quando o campo de busca está vazio.
 export const BUSCAS_POPULARES = ["Puffer", "Moletons", "Cargo", "Tênis", "Gorro"];
@@ -143,7 +182,7 @@ export const BUSCAS_POPULARES = ["Puffer", "Moletons", "Cargo", "Tênis", "Gorro
 // Produtos relacionados ao termo: nome começando com ele vem primeiro,
 // depois nome contendo, categoria e descrição; desempate por avaliação.
 export const sugestoesDeBusca = (termoBruto, limite = 6) => {
-  const termo = normalizarTexto(termoBruto.trim());
+  const termo = normalizarTexto(String(termoBruto ?? "").trim());
   if (!termo) return [];
   const relevancia = (p) => {
     const nome = normalizarTexto(p.nome);
