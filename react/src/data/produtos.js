@@ -22,7 +22,7 @@ const CATEGORIAS_LOCAIS = [
       { id: "acessorios", nome: "Acessórios", descricao: "Gorros, mochilas e óculos pra fechar o visual ártico." },
     ];
 
-const foto = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=700&q=75`;
+const foto = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=600&q=70`;
     const TAMANHOS_ROUPA = ["P", "M", "G", "GG"];
     const TAMANHOS_CALCA = ["38", "40", "42", "44", "46"];
     const TAMANHOS_TENIS = ["34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45"];
