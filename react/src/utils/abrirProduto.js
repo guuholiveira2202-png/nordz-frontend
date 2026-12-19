@@ -4,6 +4,7 @@
 import {
   CHAVE_SACOLA,
   FRETE_GRATIS_A_PARTIR_DE,
+  imagensDoProduto,
   obterCategorias,
   obterProdutos,
   urlFoto,
@@ -44,10 +45,22 @@ import {
           ? (p.tamanhos.find((t) => !tamanhoEsgotado(p, t)) ?? preferido)
           : preferido;
       };
+      // Galeria: fotos já vêm saneadas da loja (máx. 8, capa primeiro);
+      // aqui só confere de novo, sem repetir, com reserva pra [imagem].
+      const fotosDoProduto = (p) => {
+        const validas = [...new Set(
+          (Array.isArray(p.imagens) ? p.imagens : [])
+            .filter((f) => typeof f === "string" && /^https?:\/\//i.test(f.trim()))
+            .map((f) => f.trim())
+        )].slice(0, 8);
+        if (validas.length > 0) return validas;
+        return typeof p.imagem === "string" && p.imagem ? [p.imagem] : [];
+      };
 
       let produtoAtual = PRODUTOS.find((p) => p.id === PRODUTO_INICIAL_ID) ?? PRODUTOS[0];
       let tamanhoEscolhido = tamanhoPadrao(produtoAtual);
       let quantidade = 1;
+      let indiceFoto = 0;
 
       const mostrarStatus = (mensagem, erro = false) => {
         const status = $("#status");
@@ -126,9 +139,73 @@ import {
         }
       };
 
+      // Troca só a foto da galeria (sem redesenhar a página inteira):
+      // imagem grande, contador, bolinha e miniatura ativas.
+      const irParaFoto = (novoIndice) => {
+        const fotos = fotosDoProduto(produtoAtual);
+        if (fotos.length < 2) return;
+        indiceFoto = ((novoIndice % fotos.length) + fotos.length) % fotos.length;
+        const img = $("#galeria-foto-atual");
+        if (!img) return;
+        // Reinicia a animação de entrada trocando o nó pela cópia
+        const nova = img.cloneNode(false);
+        nova.src = fotos[indiceFoto];
+        nova.alt = `${produtoAtual.nome} — foto ${indiceFoto + 1} de ${fotos.length}`;
+        nova.loading = indiceFoto === 0 ? "eager" : "lazy";
+        img.replaceWith(nova);
+        const contador = $("#galeria-contador");
+        if (contador) contador.textContent = `📸 ${indiceFoto + 1}/${fotos.length}`;
+        document.querySelectorAll("[data-foto-indice]").forEach((botao) => {
+          const ativo = Number(botao.dataset.fotoIndice) === indiceFoto;
+          botao.classList.toggle("ativa", ativo);
+          if (botao.classList.contains("galeria-miniatura")) {
+            botao.setAttribute("aria-pressed", String(ativo));
+          } else if (ativo) {
+            botao.setAttribute("aria-current", "true");
+          } else {
+            botao.removeAttribute("aria-current");
+          }
+        });
+      };
+
       const desenhar = () => {
         const p = produtoAtual;
         const pct = descontoPct(p);
+        const fotos = fotosDoProduto(p);
+        if (indiceFoto >= fotos.length) indiceFoto = 0;
+        const selos = `
+              ${pct ? `<span class="selo">-${pct}%</span>` : ""}
+              ${p.novo ? `<span class="selo selo-novo">NOVO</span>` : ""}`;
+        // 1 foto: bloco de sempre. 2+: palco com setas/bolinhas/
+        // contador e faixa de miniaturas (lazy fora da capa).
+        const blocoFoto = fotos.length < 2 ? `
+            <div class="foto">
+              <img src="${escaparHtml(fotos[0] ?? p.imagem ?? "")}" alt="${escaparHtml(p.nome)}">
+              ${selos}
+            </div>` : `
+            <div class="foto galeria" role="group" aria-roledescription="galeria de fotos" aria-label="Fotos de ${escaparHtml(p.nome)}">
+              <div class="galeria-palco" id="galeria-palco">
+                <img id="galeria-foto-atual" class="galeria-foto-atual" src="${escaparHtml(fotos[indiceFoto])}"
+                     alt="${escaparHtml(p.nome)} — foto ${indiceFoto + 1} de ${fotos.length}"
+                     loading="${indiceFoto === 0 ? "eager" : "lazy"}" decoding="async" draggable="false">
+                ${selos}
+                <button type="button" class="galeria-seta galeria-seta-anterior" data-foto-anterior aria-label="Foto anterior">‹</button>
+                <button type="button" class="galeria-seta galeria-seta-proxima" data-foto-proxima aria-label="Próxima foto">›</button>
+                <span class="galeria-contador" id="galeria-contador" aria-live="polite">📸 ${indiceFoto + 1}/${fotos.length}</span>
+                <div class="galeria-bolinhas">
+                  ${fotos.map((foto, i) => `
+                    <button type="button" class="galeria-bolinha ${i === indiceFoto ? "ativa" : ""}" data-foto-indice="${i}"
+                            aria-label="Ir para a foto ${i + 1} de ${fotos.length}"${i === indiceFoto ? ' aria-current="true"' : ""}></button>`).join("")}
+                </div>
+              </div>
+              <div class="galeria-miniaturas">
+                ${fotos.map((foto, i) => `
+                  <button type="button" class="galeria-miniatura ${i === indiceFoto ? "ativa" : ""}" data-foto-indice="${i}"
+                          aria-label="Ver foto ${i + 1} de ${fotos.length} de ${escaparHtml(p.nome)}" aria-pressed="${i === indiceFoto}">
+                    <img src="${escaparHtml(foto)}" alt="" loading="${i === 0 ? "eager" : "lazy"}" decoding="async" draggable="false">
+                  </button>`).join("")}
+              </div>
+            </div>`;
         const parecidos = PRODUTOS
           .filter((outro) => outro.categoria === p.categoria && outro.id !== p.id)
           .slice(0, 3);
@@ -136,11 +213,7 @@ import {
 
         $("#conteudo").innerHTML = `
           <div class="grade">
-            <div class="foto">
-              <img src="${escaparHtml(p.imagem)}" alt="${escaparHtml(p.nome)}">
-              ${pct ? `<span class="selo">-${pct}%</span>` : ""}
-              ${p.novo ? `<span class="selo selo-novo">NOVO</span>` : ""}
-            </div>
+            ${blocoFoto}
             <section class="info">
               <p class="microtexto">[ COLEÇÃO ÁRTICA 01 ] [ ${escaparHtml(nomeCategoria(p.categoria).toUpperCase())} ]</p>
               <p class="categoria">${escaparHtml(nomeCategoria(p.categoria))}${p.novo ? " · lançamento" : ""}</p>
@@ -188,6 +261,19 @@ import {
       };
 
       document.addEventListener("click", (evento) => {
+        if (evento.target.closest("[data-foto-anterior]")) {
+          irParaFoto(indiceFoto - 1);
+          return;
+        }
+        if (evento.target.closest("[data-foto-proxima]")) {
+          irParaFoto(indiceFoto + 1);
+          return;
+        }
+        const botaoFoto = evento.target.closest("[data-foto-indice]");
+        if (botaoFoto) {
+          irParaFoto(Number(botaoFoto.dataset.fotoIndice));
+          return;
+        }
         const botaoTamanho = evento.target.closest("[data-tamanho]");
         if (botaoTamanho) {
           tamanhoEscolhido = botaoTamanho.dataset.tamanho;
@@ -217,6 +303,7 @@ import {
           produtoAtual = outro;
           tamanhoEscolhido = tamanhoPadrao(outro);
           quantidade = 1;
+          indiceFoto = 0; // parecido abre na capa, com a galeria dele
           $("#status").hidden = true;
           desenhar();
           window.scrollTo({ top: 0, behavior: "smooth" });
@@ -234,6 +321,33 @@ import {
         }
       });
 
+      // Teclado ←/→ troca a foto da galeria (sem roubar seta de campo)
+      document.addEventListener("keydown", (evento) => {
+        if (evento.key !== "ArrowLeft" && evento.key !== "ArrowRight") return;
+        if (evento.target.closest?.("input, textarea, select, [contenteditable]")) return;
+        if (fotosDoProduto(produtoAtual).length < 2) return;
+        evento.preventDefault();
+        irParaFoto(indiceFoto + (evento.key === "ArrowRight" ? 1 : -1));
+      });
+
+      // Swipe no palco: arrasto horizontal de verdade (>= 40px)
+      let toqueInicial = null;
+      document.addEventListener("touchstart", (evento) => {
+        if (!evento.target.closest("#galeria-palco")) return;
+        const toque = evento.touches[0];
+        toqueInicial = toque ? { x: toque.clientX, y: toque.clientY } : null;
+      }, { passive: true });
+      document.addEventListener("touchend", (evento) => {
+        const inicio = toqueInicial;
+        toqueInicial = null;
+        const toque = evento.changedTouches[0];
+        if (!inicio || !toque || !evento.target.closest("#galeria-palco")) return;
+        const dx = toque.clientX - inicio.x;
+        const dy = toque.clientY - inicio.y;
+        if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy)) return;
+        irParaFoto(indiceFoto + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
       desenhar();
     };
 
@@ -241,7 +355,11 @@ import {
     const paginaProdutoHtml = (produto) => {
       // Dados injetados na nova aba; o replace evita fechar o script sem querer.
       const dados = JSON.stringify({
-        PRODUTOS: obterProdutos().map((item) => ({ ...item, imagem: urlFoto(item.imagem) })),
+        // imagem = capa e imagens = galeria inteira, já com URL completa
+        PRODUTOS: obterProdutos().map((item) => {
+          const imagens = imagensDoProduto(item).map(urlFoto);
+          return { ...item, imagem: imagens[0] ?? urlFoto(item.imagem), imagens };
+        }),
         CATEGORIAS: obterCategorias(),
       }).replace(/</g, "\\u003c");
       return `<!DOCTYPE html>
@@ -291,6 +409,84 @@ import {
       border-radius: 3px; padding: .3rem .6rem; font-weight: 800; font-size: .85rem;
     }
     .selo-novo { left: auto; right: 1rem; background: #e8f0f7; color: #16222e; }
+    /* Galeria (2+ fotos): palco + setas/bolinhas/contador + miniaturas.
+       Sem azul ao tocar; 1 foto só mantém o bloco .foto de sempre. */
+    button { -webkit-tap-highlight-color: transparent; }
+    .foto.galeria { display: flex; flex-direction: column; min-width: 0; }
+    .galeria-palco {
+      position: relative; flex: 1; min-height: 520px; overflow: hidden;
+      background: #a9c6de; touch-action: pan-y;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .foto .galeria-palco > img.galeria-foto-atual {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      min-height: 0; max-height: none; object-fit: cover; display: block;
+      user-select: none; -webkit-user-drag: none;
+      animation: galeria-entrar .35s cubic-bezier(.22,.61,.21,1) both;
+    }
+    @keyframes galeria-entrar {
+      from { opacity: .35; transform: scale(1.02); }
+      to { opacity: 1; transform: none; }
+    }
+    .galeria-palco .selo { z-index: 3; }
+    .galeria-seta {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 3;
+      width: 2.75rem; height: 2.75rem; border-radius: 50%;
+      border: 1px solid rgba(168,200,232,.65);
+      background: rgba(16,28,40,.72); color: #e8f0f7;
+      font: inherit; font-size: 1.7rem; line-height: 1; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: background .2s ease, transform .2s ease;
+    }
+    .galeria-seta-anterior { left: .8rem; }
+    .galeria-seta-proxima { right: .8rem; }
+    .galeria-seta:hover { background: rgba(44,74,102,.92); }
+    .galeria-seta:active { transform: translateY(-50%) scale(.93); }
+    .galeria-contador {
+      position: absolute; bottom: .8rem; left: .8rem; z-index: 3;
+      background: rgba(16,28,40,.78); color: #e8f0f7;
+      border: 1px solid rgba(168,200,232,.5); border-radius: 999px;
+      font-size: .75rem; font-weight: 800; letter-spacing: .06em;
+      padding: .28rem .65rem; pointer-events: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .galeria-bolinhas {
+      position: absolute; bottom: .8rem; left: 50%; transform: translateX(-50%);
+      z-index: 3; display: flex; gap: .45rem; padding: .4rem .6rem;
+      background: rgba(16,28,40,.55); border-radius: 999px;
+    }
+    .galeria-bolinha {
+      width: .55rem; height: .55rem; padding: 0; border-radius: 999px;
+      border: 1px solid rgba(232,240,247,.8); background: transparent; cursor: pointer;
+      transition: background .2s ease, transform .2s ease;
+    }
+    .galeria-bolinha.ativa { background: #a8c8e8; transform: scale(1.25); }
+    .galeria-miniaturas {
+      display: flex; gap: .55rem; padding: .7rem;
+      overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      background: linear-gradient(180deg, #d7e6f3, #b9d2e8);
+    }
+    .galeria-miniaturas::-webkit-scrollbar { display: none; }
+    .galeria-miniatura {
+      flex: 0 0 auto; width: 64px; height: 64px; padding: 0;
+      border: 2px solid transparent; border-radius: 6px; overflow: hidden;
+      background: #a9c6de; cursor: pointer; opacity: .72;
+      transition: opacity .2s ease, border-color .2s ease, transform .2s ease;
+    }
+    .foto .galeria-miniatura img {
+      width: 100%; height: 100%; min-height: 0; max-height: none;
+      object-fit: cover; display: block; user-select: none; -webkit-user-drag: none;
+    }
+    .galeria-miniatura:hover { opacity: 1; transform: translateY(-2px); }
+    .galeria-miniatura.ativa { opacity: 1; border-color: #16222e; }
+    .galeria button:focus-visible { outline: 3px solid rgba(168,200,232,.95); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      .foto .galeria-palco > img.galeria-foto-atual { animation: none !important; }
+      .galeria-seta, .galeria-bolinha, .galeria-miniatura { transition: none !important; }
+      .galeria-miniatura:hover { transform: none; }
+      .galeria-seta:active { transform: translateY(-50%); }
+    }
     .info { padding: clamp(1.4rem, 3vw, 2.4rem); }
     .microtexto { font-size: .68rem; letter-spacing: .28em; text-transform: uppercase; color: #4a6b8a; font-weight: 700; }
     .categoria { text-transform: uppercase; letter-spacing: .16em; font-size: .72rem; font-weight: 800; color: #4a6b8a; margin: .8rem 0 0; }
@@ -343,6 +539,11 @@ import {
     @media (max-width: 760px) {
       .grade { grid-template-columns: 1fr; }
       .foto img { min-height: 320px; max-height: 430px; }
+      .galeria-palco { flex: none; height: clamp(320px, 78vw, 430px); min-height: 0; }
+      .galeria-seta { width: 2.5rem; height: 2.5rem; font-size: 1.5rem; }
+      .galeria-seta-anterior { left: .55rem; }
+      .galeria-seta-proxima { right: .55rem; }
+      .galeria-miniatura { width: 54px; height: 54px; }
       .parecidos-grade { grid-template-columns: 1fr; }
       header { padding: .8rem 1rem; }
       .status { margin-inline: 1rem; }
