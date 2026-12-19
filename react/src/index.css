@@ -2032,3 +2032,191 @@ body.aparelho-fraco .galeria-bolinhas { background: rgba(16,28,40,.88); }
       body::before { animation: none !important; top: 0; height: 100dvh; }
     }
 
+
+/* ============================================================
+   FAVORITOS + AVISE-ME + RECUPERAR SENHA
+   Coração nos cards/modal, botão ❤️ no topo com contador,
+   painel de favoritos, aviso de tamanho esgotado e pergunta
+   de segurança. Animações só transform/opacity (leves no
+   celular) e sem azul ao tocar.
+   ============================================================ */
+/* Botão do topo: mesma pílula do Entrar/Rastreio */
+#botao-favoritos {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  background: transparent; color: #e8f0f7; border: 1.5px solid #7fa6c9;
+  border-radius: 999px; padding: .65rem 1.1rem; font-weight: 800;
+  letter-spacing: .1em; font-size: .85rem; text-transform: uppercase;
+  min-height: 2.75rem; align-self: center; flex: 0 0 auto; white-space: nowrap;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background .22s var(--suave, ease), transform .22s var(--suave, ease),
+    box-shadow .22s var(--suave, ease);
+}
+#botao-favoritos:hover { background: rgba(127,166,201,.18); box-shadow: 0 8px 24px rgba(127,166,201,.35); }
+#botao-favoritos:active { transform: scale(.96); }
+#botao-favoritos:focus-visible { outline: 3px solid rgba(168,200,232,.9); outline-offset: 2px; }
+.contador-favoritos {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 1.45rem; height: 1.45rem; padding: 0 .35rem; border-radius: 999px;
+  background: #a8c8e8; color: #101c28; font-size: .8rem; font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  animation: favoritos-pulso .4s var(--suave, ease) both;
+}
+@keyframes favoritos-pulso {
+  0% { transform: scale(.6); opacity: .4; }
+  60% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Coração sobre a foto do card (canto superior direito;
+   o selo NOVO desce pra não ficar embaixo dele) */
+.produto-foto .selo-novo { top: 3.7rem; }
+.botao-favorito {
+  border: none; cursor: pointer; font: inherit;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .2s var(--suave, ease), background .2s var(--suave, ease),
+    opacity .2s var(--suave, ease);
+}
+.botao-favorito.sobre-foto {
+  position: absolute; top: .8rem; right: .8rem; z-index: 3;
+  width: 2.6rem; height: 2.6rem; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(16,28,40,.72); border: 1px solid rgba(168,200,232,.55);
+  font-size: 1.15rem; line-height: 1;
+}
+.botao-favorito.sobre-foto:hover { background: rgba(44,74,102,.92); transform: scale(1.08); }
+.botao-favorito.sobre-foto:active { transform: scale(.92); }
+.botao-favorito.ativo .botao-favorito-coracao {
+  display: inline-block;
+  animation: coracao-bate .45s var(--suave, ease) both;
+}
+@keyframes coracao-bate {
+  0% { transform: scale(.5); opacity: .5; }
+  55% { transform: scale(1.35); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.botao-favorito:focus-visible { outline: 3px solid rgba(168,200,232,.95); outline-offset: 2px; }
+/* Coração com texto no modal do produto */
+.botao-favorito.com-texto {
+  flex: 1; min-width: 150px; padding: 1rem 1.2rem; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  background: transparent; color: #16222e; border: 1.5px solid #b9d2e8;
+  font-weight: 900; letter-spacing: .08em; text-transform: uppercase;
+}
+.botao-favorito.com-texto:hover { background: #eef4fa; border-color: #4a6b8a; }
+.botao-favorito.com-texto:active { transform: scale(.97); }
+.botao-favorito.com-texto.ativo { background: #fdecec; border-color: #e5a3a3; }
+
+/* Painel de favoritos */
+.favoritos-caixa { width: min(640px, 100%); max-height: 92dvh; }
+.favoritos-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
+.favorito-item {
+  display: flex; align-items: center; gap: .9rem;
+  background: #fff; border: 1.5px solid #b9d2e8; border-radius: 18px;
+  padding: .8rem .95rem; color: #16222e;
+  animation: favorito-entrar .3s var(--suave, ease) both;
+}
+@keyframes favorito-entrar {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.favorito-item img, .favorito-sem-foto {
+  flex: none; width: 64px; height: 76px; object-fit: cover;
+  border-radius: 12px; background: #c9dcee;
+}
+.favorito-sem-foto {
+  display: inline-flex; align-items: center; justify-content: center; font-size: 1.8rem;
+}
+.favorito-info { flex: 1; min-width: 0; display: grid; gap: .15rem; }
+.favorito-info strong {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.favorito-preco { color: #2c4a66; font-weight: 800; font-size: .92rem; }
+.favorito-acoes { flex: none; display: grid; gap: .45rem; justify-items: stretch; }
+.favorito-abrir, .favorito-remover {
+  border-radius: 999px; padding: .5rem .95rem; min-height: 2.5rem;
+  font-weight: 800; font-size: .85rem; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .2s var(--suave, ease), background .2s var(--suave, ease),
+    opacity .2s var(--suave, ease);
+}
+.favorito-abrir { background: #16222e; color: #fff; border: 1.5px solid #16222e; }
+.favorito-abrir:hover { background: #2c4a66; }
+.favorito-remover { background: #fff; color: #8f1616; border: 1.5px solid #e5a3a3; }
+.favorito-remover:hover { background: #fdecec; }
+.favorito-abrir:active, .favorito-remover:active { transform: scale(.96); }
+.favorito-abrir:focus-visible, .favorito-remover:focus-visible {
+  outline: 3px solid rgba(44,74,102,.55); outline-offset: 2px;
+}
+
+/* Avise-me (modal do produto) */
+.avise-me {
+  margin-top: 1rem; padding: 1rem 1.1rem; border-radius: 14px;
+  background: #f7fbff; border: 1.5px dashed #a9c6de;
+  animation: favorito-entrar .3s var(--suave, ease) both;
+}
+.avise-me-texto { color: #33506e; margin: 0 0 .8rem; }
+.avise-me-sucesso { color: #14532d; font-weight: 800; margin: 0; }
+.avise-me-erro { color: #c81e1e; font-weight: 700; margin: 0; }
+.botao-avise-me {
+  padding: .85rem 1.2rem; border-radius: 999px; font: inherit;
+  font-weight: 900; letter-spacing: .04em; cursor: pointer;
+  background: #16222e; color: #fff; border: 1.5px solid #16222e;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .2s var(--suave, ease), background .2s var(--suave, ease),
+    opacity .2s var(--suave, ease);
+}
+.botao-avise-me:hover { background: #2c4a66; }
+.botao-avise-me:active { transform: scale(.97); }
+.botao-avise-me:disabled { opacity: .55; cursor: wait; }
+.botao-avise-me:focus-visible { outline: 3px solid rgba(44,74,102,.55); outline-offset: 2px; }
+.avise-me-form { display: grid; gap: .8rem; }
+.avise-me-form .campo input {
+  min-height: 3rem; border-radius: 12px; font-size: 1rem;
+  -webkit-tap-highlight-color: transparent;
+}
+.avise-me-acoes { display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; }
+.avise-me-cancelar {
+  background: none; border: none; padding: .6rem .4rem; font: inherit;
+  font-weight: 800; color: #2c4a66; text-decoration: underline;
+  text-underline-offset: 3px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Conta: pergunta de segurança, esqueci a senha, sucesso */
+.conta-campos select {
+  min-height: 3.15rem; border-radius: 14px; font-size: 1rem;
+  -webkit-tap-highlight-color: transparent;
+}
+.conta-esqueci { display: block; margin-top: .9rem; }
+.conta-sucesso {
+  background: #e7f6ec; border: 1px solid #9fd3ae; color: #14532d;
+  border-radius: 14px; padding: .85rem 1rem; font-weight: 700;
+}
+
+/* Celular: topo ganha o coração sem apertar a busca
+   (busca focada esconde os ícones, como já fazia) */
+@media (max-width: 700px) {
+  #botao-favoritos {
+    width: auto; height: 2.75rem; padding: 0 .5rem; gap: .3rem; font-size: 1.05rem;
+  }
+  .botao-favoritos-texto { display: none; }
+  .contador-favoritos { min-width: 1.3rem; height: 1.3rem; font-size: .74rem; }
+  header:has(.busca-topo:focus-within) #botao-favoritos { display: none; }
+  .botao-favorito.sobre-foto { top: .55rem; right: .55rem; width: 2.4rem; height: 2.4rem; font-size: 1.05rem; }
+  .produto-foto .selo-novo { top: 3.25rem; right: .55rem; }
+  .favorito-item { padding: .7rem .8rem; gap: .7rem; }
+  .favorito-item img, .favorito-sem-foto { width: 54px; height: 64px; }
+  .favorito-abrir, .favorito-remover { padding: .45rem .7rem; font-size: .8rem; }
+  .botao-favorito.com-texto { min-width: 130px; padding: .85rem .8rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #botao-favoritos, .botao-favorito, .favorito-abrir, .favorito-remover,
+  .botao-avise-me { transition: none !important; }
+  .contador-favoritos, .botao-favorito.ativo .botao-favorito-coracao,
+  .favorito-item, .avise-me { animation: none !important; }
+  #botao-favoritos:active, .botao-favorito.sobre-foto:hover,
+  .botao-favorito.sobre-foto:active, .botao-favorito.com-texto:active,
+  .favorito-abrir:active, .favorito-remover:active,
+  .botao-avise-me:active { transform: none; }
+}

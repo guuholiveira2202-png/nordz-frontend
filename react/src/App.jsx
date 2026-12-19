@@ -30,6 +30,14 @@ import ContaModal, {
   salvarSessaoConta,
 } from "./components/ContaModal.jsx";
 import { abrirProdutoNovaAba } from "./utils/abrirProduto.js";
+import FavoritosModal from "./components/FavoritosModal.jsx";
+import {
+  buscarFavoritosApi,
+  enviarFavoritosApi,
+  lerFavoritosLocais,
+  salvarFavoritosLocais,
+  unirFavoritos,
+} from "./utils/favoritos.js";
 
 const ORDENACOES = {
   relevancia: (a, b) => b.avaliacao * b.avaliacoes - a.avaliacao * a.avaliacoes,
@@ -142,6 +150,13 @@ export default function App() {
   const [sessaoConta, setSessaoConta] = useState(lerSessaoConta);
   const [contaInicial, setContaInicial] = useState(null);
   const [contaEnviando, setContaEnviando] = useState(false);
+  // Favoritos: ids salvos no aparelho (nordz-favoritos); logado,
+  // sincroniza com a conta (merge no login, PUT a cada mudança).
+  const [favoritos, setFavoritos] = useState(lerFavoritosLocais);
+  const [favoritosAberto, setFavoritosAberto] = useState(false);
+  const favoritosRef = useRef(favoritos);
+  favoritosRef.current = favoritos;
+  const favoritosSyncRef = useRef(0); // ignora resposta de sync antigo
   const elementoAnteriorContaRef = useRef(null); // foco volta pra quem abriu
 
   const fecharConta = useCallback(() => {
@@ -277,6 +292,7 @@ export default function App() {
     const aoTeclar = (evento) => {
       if (evento.key !== "Escape") return;
       setProdutoAberto(null);
+      setFavoritosAberto(false);
       if (!checkoutEnviando) setCheckoutAberto(false);
       setCarrinhoAberto(false);
       setRastreioInicial(null);
@@ -288,12 +304,12 @@ export default function App() {
 
   // Com modal/sacola/checkout/rastreio aberto, a página atrás não rola
   useEffect(() => {
-    const aberto = carrinhoAberto || produtoAberto || checkoutAberto || rastreioInicial || contaInicial;
+    const aberto = carrinhoAberto || produtoAberto || checkoutAberto || rastreioInicial || contaInicial || favoritosAberto;
     if (!aberto) return undefined;
     const anterior = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = anterior; };
-  }, [carrinhoAberto, produtoAberto, checkoutAberto, rastreioInicial, contaInicial]);
+  }, [carrinhoAberto, produtoAberto, checkoutAberto, rastreioInicial, contaInicial, favoritosAberto]);
 
   // Entrada suave ao rolar: revela seções/cards quando entram na tela
   // (inclusive os desenhados depois). Movimento reduzido = mostra tudo.
@@ -323,6 +339,8 @@ export default function App() {
         observador.observe(alvo);
       }
     };
+    // Performance: pausa animações com a aba oculta e as do hero
+    // quando ele sai da tela (nada animando à toa no celular).
     const aoMudarVisibilidade = () =>
       document.body.classList.toggle("aba-oculta", document.hidden);
     document.addEventListener("visibilitychange", aoMudarVisibilidade);
@@ -386,9 +404,31 @@ export default function App() {
       : [];
 
   const carregandoCatalogo = fonteCatalogo === "carregando";
-  const lojaVazia = fonteCatalogo === "api" && obterProdutos().length === 0;
+  const lojaVazia = fonteCatalogo !== "carregando" && obterProdutos().length === 0;
+  // Hero não mostra número do catálogo de exemplo enquanto a API
+  // não responde (era "20 modelos / a partir de R$ 69,90" piscando)
+  const heroSemCatalogo = carregandoCatalogo || obterProdutos().length === 0;
+  const produtosHero = obterProdutos();
+  const categoriasComProduto = new Set(produtosHero.map((p) => p.categoria)).size;
+  const menorPrecoHero = produtosHero.length
+    ? Math.min(...produtosHero.map((p) => p.preco))
+    : 0;
+  const totalAvaliacoesHero = produtosHero.reduce(
+    (soma, p) => soma + (p.avaliacoes ?? 0),
+    0
+  );
+  const maiorDescontoHero = produtosHero.reduce(
+    (maior, p) => Math.max(maior, descontoPct(p)),
+    0
+  );
+  const mediaAvaliacoesHero = totalAvaliacoesHero
+    ? produtosHero.reduce(
+        (soma, p) => soma + (p.avaliacao ?? 0) * (p.avaliacoes ?? 0),
+        0
+      ) / totalAvaliacoesHero
+    : 0;
 
-  const fundoAberto = carrinhoAberto || produtoAberto || checkoutAberto || rastreioInicial || contaInicial;
+  const fundoAberto = carrinhoAberto || produtoAberto || checkoutAberto || rastreioInicial || contaInicial || favoritosAberto;
 
   // Abre o rastreio (topo/rodapé: formulário vazio; confirmação do
   // checkout: preenchido e, se salvo no servidor, já consultando).
@@ -435,6 +475,84 @@ export default function App() {
     limparSessaoConta();
     setSessaoConta(null);
   }, []);
+
+  // ----- Favoritos -----
+  const aplicarFavoritos = useCallback((ids) => {
+    setFavoritos(ids);
+    salvarFavoritosLocais(ids);
+  }, []);
+
+  // Sobe a lista pra conta (logado). Falha de rede não apaga nada:
+  // a lista do aparelho continua valendo e o próximo login junta.
+  const sincronizarFavoritos = useCallback(async (ids, token) => {
+    if (!token) return;
+    const minhaSync = ++favoritosSyncRef.current;
+    const resultado = await enviarFavoritosApi(token, ids);
+    if (minhaSync !== favoritosSyncRef.current) return;
+    if (resultado?.sessaoExpirada) {
+      sessaoContaExpirou();
+      mostrarToast("⚠️ Sua sessão expirou — seus favoritos ficaram salvos neste aparelho.");
+      return;
+    }
+    // Servidor confirmou (pode ter tirado id que não existe mais)
+    if (resultado?.ids) aplicarFavoritos(resultado.ids);
+  }, [aplicarFavoritos, sessaoContaExpirou, mostrarToast]);
+
+  const alternarFavorito = useCallback((produto) => {
+    const atual = favoritosRef.current;
+    const existe = atual.some((id) => String(id) === String(produto.id));
+    const novos = existe
+      ? atual.filter((id) => String(id) !== String(produto.id))
+      : [...atual, produto.id];
+    aplicarFavoritos(novos);
+    mostrarToast(existe
+      ? `💔 ${produto.nome} saiu dos favoritos.`
+      : `❤️ ${produto.nome} entrou nos favoritos!`);
+    sincronizarFavoritos(novos, sessaoConta?.token);
+  }, [aplicarFavoritos, sincronizarFavoritos, sessaoConta?.token, mostrarToast]);
+
+  const removerFavorito = useCallback((produto) => {
+    const novos = favoritosRef.current.filter(
+      (id) => String(id) !== String(produto.id)
+    );
+    aplicarFavoritos(novos);
+    mostrarToast(`💔 ${produto.nome} saiu dos favoritos.`);
+    sincronizarFavoritos(novos, sessaoConta?.token);
+  }, [aplicarFavoritos, sincronizarFavoritos, sessaoConta?.token, mostrarToast]);
+
+  const ehFavorito = useCallback(
+    (id) => favoritos.some((fav) => String(fav) === String(id)),
+    [favoritos]
+  );
+
+  // Login (ou sessão restaurada): junta favoritos do aparelho com
+  // os da conta e sobe o resultado — ninguém perde coração. 🎯
+  const tokenFavoritosRef = useRef(null);
+  useEffect(() => {
+    const token = sessaoConta?.token;
+    if (!token) {
+      tokenFavoritosRef.current = null;
+      return undefined;
+    }
+    if (tokenFavoritosRef.current === token) return undefined;
+    tokenFavoritosRef.current = token;
+    let ativo = true;
+    (async () => {
+      const busca = await buscarFavoritosApi(token);
+      if (!ativo) return;
+      if (busca?.sessaoExpirada) {
+        sessaoContaExpirou();
+        return;
+      }
+      if (!busca) return; // servidor fora/acordando: fica a lista local
+      const unidos = unirFavoritos(favoritosRef.current, busca.ids);
+      aplicarFavoritos(unidos);
+      if (JSON.stringify(unidos) !== JSON.stringify(busca.ids)) {
+        sincronizarFavoritos(unidos, token);
+      }
+    })();
+    return () => { ativo = false; };
+  }, [sessaoConta?.token, aplicarFavoritos, sincronizarFavoritos, sessaoContaExpirou]);
 
   // "Acompanhar entrega" (topo/rodapé): logado vai direto pros
   // pedidos; deslogado entra primeiro, com a opção discreta de
@@ -483,7 +601,11 @@ export default function App() {
       {/* Faixa de promoção com contador */}
       <div className="promo-bar">
         <p>
-          Coleção Ártica: até <strong>40% OFF</strong> + cupom BEMVINDO10
+          {maiorDescontoHero > 0 ? (
+            <>Coleção Ártica: até <strong>{maiorDescontoHero}% OFF</strong> + cupom BEMVINDO10</>
+          ) : (
+            <>Coleção Ártica ❄️ + cupom BEMVINDO10 na primeira compra</>
+          )}
         </p>
         <span id="promo-contador" aria-label="Tempo restante da promoção">
           {contadorPromo}
@@ -505,6 +627,24 @@ export default function App() {
               aoAbrirProduto={abrirProduto}
               aoMudarAberto={setBuscando}
             />
+            {/* Favoritos: coração + contador (celular: só ícone e número) */}
+            <button
+              type="button"
+              id="botao-favoritos"
+              aria-label={`Meus favoritos (${favoritos.length} ${favoritos.length === 1 ? "peça" : "peças"})`}
+              title="Meus favoritos"
+              onClick={() => setFavoritosAberto(true)}
+            >
+              <span aria-hidden="true">{favoritos.length > 0 ? "❤️" : "🤍"}</span>
+              <span className="botao-favoritos-texto">Favoritos</span>
+              <span
+                key={favoritos.length}
+                className="contador-favoritos"
+                aria-hidden="true"
+              >
+                {favoritos.length}
+              </span>
+            </button>
             {/* Conta: deslogado "👤 Entrar"; logado, o primeiro nome.
                 No celular fica só o 👤 (aria-label conta a história). */}
             <button
@@ -579,12 +719,11 @@ export default function App() {
             ÁRTICA 01<sup>™</sup>
           </h2>
           <p>
-            Puffers prateadas, hoodies pesados e cargos técnicas. Feita pro frio,
-            feita pra rua — parcele em até 10x sem juros e ganhe frete grátis a
-            partir de R$ 299.
+            Streetwear de inverno, feita pro frio e feita pra rua — parcele em
+            até 10x sem juros e ganhe frete grátis a partir de R$ 299.
           </p>
           <div className="hero-ficha">
-            <span>TAMANHOS&nbsp;&nbsp;P&nbsp;&nbsp;M&nbsp;&nbsp;G&nbsp;&nbsp;GG</span>
+            <span>STREETWEAR&nbsp;&nbsp;DE&nbsp;&nbsp;INVERNO</span>
             <span>CORES&nbsp;&nbsp;PRATA&nbsp;&nbsp;PRETO&nbsp;&nbsp;AZUL-GELO</span>
           </div>
           <div className="hero-acoes">
@@ -592,8 +731,8 @@ export default function App() {
               ↗
             </a>
             <div className="hero-preco">
-              <span>PUFFER AURORA A PARTIR DE</span>
-              <strong>R$ 549,90</strong>
+              <span>{heroSemCatalogo ? "NOVA COLEÇÃO" : "PEÇAS A PARTIR DE"}</span>
+              <strong>{heroSemCatalogo ? "em breve ❄️" : formatarPreco(menorPrecoHero)}</strong>
             </div>
             <a className="botao-explorar" href="#vitrine">Explorar catálogo</a>
           </div>
@@ -607,17 +746,29 @@ export default function App() {
               <figcaption>02</figcaption>
             </figure>
             <span className="hero-numeracao">
-              01 ——— 20
+              {heroSemCatalogo ? "01 ———" : `01 ——— ${obterProdutos().length}`}
             </span>
           </div>
           <div className="hero-numeros">
             <div>
-              <strong>20 modelos</strong>
-              <span>em 5 categorias</span>
+              <strong>
+                {heroSemCatalogo
+                  ? "Nova coleção"
+                  : `${obterProdutos().length} ${obterProdutos().length === 1 ? "modelo" : "modelos"}`}
+              </strong>
+              <span>
+                {heroSemCatalogo
+                  ? "em breve"
+                  : `em ${categoriasComProduto} ${categoriasComProduto === 1 ? "categoria" : "categorias"}`}
+              </span>
             </div>
             <div>
-              <strong>4.8 ★</strong>
-              <span>avaliação média</span>
+              <strong>
+                {!carregandoCatalogo && totalAvaliacoesHero
+                  ? `${mediaAvaliacoesHero.toFixed(1).replace(".", ",")} ★`
+                  : "Novo ❄️"}
+              </strong>
+              <span>{!carregandoCatalogo && totalAvaliacoesHero ? "avaliação média" : "coleção nova"}</span>
             </div>
             <div>
               <strong>10x</strong>
@@ -631,9 +782,11 @@ export default function App() {
           <p className="microtexto">❄️ [ OFERTAS DA COLEÇÃO ÁRTICA ]</p>
           <div className="ofertas-fileira">
             <a className="oferta-card" href="#vitrine">
-              <span className="oferta-badge">Até 40% OFF</span>
-              <h3>Puffer Aurora em oferta</h3>
-              <p>A peça principal da coleção com desconto e até 10x sem juros.</p>
+              <span className="oferta-badge">
+                {maiorDescontoHero > 0 ? `Até ${maiorDescontoHero}% OFF` : "Coleção Ártica"}
+              </span>
+              <h3>Ofertas da coleção</h3>
+              <p>Peças selecionadas com desconto e até 10x sem juros.</p>
             </a>
             <a className="oferta-card" href="#newsletter">
               <span className="oferta-badge">Cupom VIP</span>
@@ -700,7 +853,13 @@ export default function App() {
             <p>Os queridinhos da Coleção Ártica 01 · {maisVendidos.length} modelos</p>
             <div className="produtos">
               {maisVendidos.map((produto) => (
-                <ProductCard key={produto.id} produto={produto} aoAbrir={abrirProduto} />
+                <ProductCard
+                  key={produto.id}
+                  produto={produto}
+                  aoAbrir={abrirProduto}
+                  favorito={ehFavorito(produto.id)}
+                  aoAlternarFavorito={alternarFavorito}
+                />
               ))}
             </div>
           </section>
@@ -735,7 +894,13 @@ export default function App() {
               {itens.length > 0 ? (
                 <div className={categoria.id === "tenis" ? "produtos fileira-tenis" : "produtos"}>
                   {itens.map((produto) => (
-                    <ProductCard key={produto.id} produto={produto} aoAbrir={abrirProduto} />
+                    <ProductCard
+                  key={produto.id}
+                  produto={produto}
+                  aoAbrir={abrirProduto}
+                  favorito={ehFavorito(produto.id)}
+                  aoAlternarFavorito={alternarFavorito}
+                />
                   ))}
                 </div>
               ) : (
@@ -924,6 +1089,7 @@ export default function App() {
         className={`fundo-escuro ${fundoAberto ? "aberto" : ""}`}
         onClick={() => {
           setCarrinhoAberto(false);
+          setFavoritosAberto(false);
           setProdutoAberto(null);
           if (!checkoutEnviando) setCheckoutAberto(false);
           setRastreioInicial(null);
@@ -936,6 +1102,10 @@ export default function App() {
         produto={produtoAberto}
         aoFechar={() => setProdutoAberto(null)}
         aoAbrirOutro={abrirProduto}
+        favorito={produtoAberto ? ehFavorito(produtoAberto.id) : false}
+        aoAlternarFavorito={alternarFavorito}
+        sessaoConta={sessaoConta}
+        mostrarToast={mostrarToast}
       />
 
       {/* Checkout em etapas + confirmação */}
@@ -977,6 +1147,19 @@ export default function App() {
         aberto={Boolean(rastreioInicial)}
         inicial={rastreioInicial}
         aoFechar={() => setRastreioInicial(null)}
+      />
+
+      {/* Favoritos (coração no topo) */}
+      <FavoritosModal
+        aberto={favoritosAberto}
+        favoritos={favoritos}
+        carregandoCatalogo={carregandoCatalogo}
+        aoFechar={() => setFavoritosAberto(false)}
+        aoAbrirProduto={(produto) => {
+          setFavoritosAberto(false);
+          abrirProduto(produto);
+        }}
+        aoRemover={removerFavorito}
       />
 
       {/* Sacola lateral (Shopping Bag) */}
