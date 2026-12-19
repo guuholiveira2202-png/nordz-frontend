@@ -29,12 +29,12 @@ import {
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
       }[c]));
       const formatarPreco = (valor) =>
-        valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+        (Number(valor) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
       const nomeCategoria = (id) => CATEGORIAS.find((c) => c.id === id)?.nome ?? id;
       const descontoPct = ({ preco, precoAntigo }) =>
-        precoAntigo ? Math.round((1 - preco / precoAntigo) * 100) : 0;
+        precoAntigo > preco ? Math.round((1 - preco / precoAntigo) * 100) : 0;
       const estrelas = (avaliacao) => {
-        const cheias = Math.round(avaliacao);
+        const cheias = Math.min(5, Math.max(0, Math.round(Number(avaliacao) || 0)));
         return "★".repeat(cheias) + "☆".repeat(5 - cheias);
       };
       const tamanhoEsgotado = (p, t) => Boolean(p.estoque) && (p.estoque[t] ?? 0) <= 0;
@@ -64,7 +64,7 @@ import {
           const existente = sacola.find(
             (item) => item.id === produtoAtual.id && item.tamanho === tamanhoEscolhido
           );
-          if (existente) existente.quantidade += quantidade;
+          if (existente) existente.quantidade = (Number(existente.quantidade) || 0) + quantidade;
           else sacola.push({ id: produtoAtual.id, tamanho: tamanhoEscolhido, quantidade });
           localStorage.setItem(CHAVE_SACOLA, JSON.stringify({
             sacola,
@@ -87,12 +87,16 @@ import {
             !window.opener.closed &&
             typeof window.opener.nordzAdicionarNaSacola === "function"
           ) {
-            window.opener.nordzAdicionarNaSacola(
+            const entrou = window.opener.nordzAdicionarNaSacola(
               produtoAtual.id,
               tamanhoEscolhido,
               quantidade,
               { silencioso: comprarAgora }
             );
+            if (entrou === false) {
+              mostrarStatus("⚠️ Não entrou na BAG: tamanho esgotado ou estoque máximo já na sacola.", true);
+              return;
+            }
             viaLoja = true;
             if (comprarAgora && typeof window.opener.nordzAbrirSacola === "function") {
               window.opener.nordzAbrirSacola();
@@ -142,7 +146,7 @@ import {
               <p class="categoria">${escaparHtml(nomeCategoria(p.categoria))}${p.novo ? " · lançamento" : ""}</p>
               <h1>${escaparHtml(p.nome)}</h1>
               <p class="avaliacao">${estrelas(p.avaliacao)}
-                <span>${p.avaliacao.toFixed(1)} (${p.avaliacoes} avaliações)</span></p>
+                <span>${(Number(p.avaliacao) || 0).toFixed(1)} (${p.avaliacoes ?? 0} avaliações)</span></p>
               ${p.precoAntigo ? `<p class="preco-antigo">${formatarPreco(p.precoAntigo)}${pct ? ` (-${pct}%)` : ""}</p>` : ""}
               <p class="preco">${formatarPreco(p.preco)}</p>
               <p class="parcelas">em até 10x de ${formatarPreco(p.preco / 10)} sem juros</p>
@@ -192,7 +196,8 @@ import {
         }
         const botaoQtd = evento.target.closest("[data-qtd]");
         if (botaoQtd) {
-          quantidade = Math.max(1, Math.min(10, quantidade + Number(botaoQtd.dataset.qtd)));
+          const teto = Math.min(10, produtoAtual.estoque?.[tamanhoEscolhido] ?? 10);
+          quantidade = Math.max(1, Math.min(Math.max(1, teto), quantidade + Number(botaoQtd.dataset.qtd)));
           $("#quantidade-atual").textContent = quantidade;
           return;
         }
@@ -353,7 +358,7 @@ import {
   <main id="conteudo"></main>
   <script>
     Object.assign(globalThis, ${dados});
-    globalThis.PRODUTO_INICIAL_ID = ${produto.id};
+    globalThis.PRODUTO_INICIAL_ID = ${JSON.stringify(produto.id)};
     globalThis.FRETE_GRATIS_A_PARTIR_DE = ${FRETE_GRATIS_A_PARTIR_DE};
     globalThis.CHAVE_SACOLA = ${JSON.stringify(CHAVE_SACOLA)};
     (${scriptPaginaProduto.toString()})();

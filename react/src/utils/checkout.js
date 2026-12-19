@@ -39,7 +39,7 @@ export const mascaraValidade = (v) => soDigitos(v).slice(0, 4).replace(/(\d{2})(
 export const mascaraCvv = (v) => soDigitos(v).slice(0, 4);
 
 // ---------- Validações amigáveis ----------
-export const emailValido = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+export const emailValido = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v ?? "").trim());
 
 export const cpfValido = (v) => {
   const d = soDigitos(v);
@@ -88,7 +88,7 @@ export const validadeValida = (v) => {
 export const validarEtapaCheckout = (etapa, { dados, entrega, pagamento }) => {
   const erros = {};
   if (etapa === 0) {
-    if (dados.nome.trim().split(/\s+/).length < 2) erros.nome = "Digite seu nome completo.";
+    if (dados.nome.trim().split(/\s+/).filter(Boolean).length < 2) erros.nome = "Digite seu nome completo.";
     if (!emailValido(dados.email)) erros.email = "Digite um e-mail válido, tipo voce@email.com.";
     if (soDigitos(dados.telefone).length < 10) erros.telefone = "Digite um telefone com DDD, tipo (11) 99999-9999.";
     if (dados.cpf && !cpfValido(dados.cpf)) erros.cpf = "Esse CPF não parece válido — confira os números.";
@@ -137,7 +137,8 @@ export const opcoesParcelas = (total) => {
 
 // Totais do checkout a partir do subtotal/desconto do cupom da sacola.
 export const calcularCheckout = ({ subtotal, desconto, freteId, tipoPagamento }) => {
-  const base = subtotal - desconto;
+  desconto = Math.min(Math.max(0, desconto || 0), Math.max(0, subtotal || 0));
+  const base = Math.max(0, (subtotal || 0) - desconto);
   const opcaoFrete = OPCOES_FRETE.find((o) => o.id === freteId) ?? OPCOES_FRETE[0];
   const frete = opcaoFrete.id === "padrao" && base >= FRETE_GRATIS_A_PARTIR_DE ? 0 : opcaoFrete.valor;
   const descontoPix = tipoPagamento === "pix" ? base * DESCONTO_PIX : 0;
@@ -157,16 +158,17 @@ export const codigoBoletoSimulado = (numero) => {
 // Tenta salvar o pedido no backend local. Se estiver desligado,
 // devolve null e a loja usa a confirmação simulada local.
 export const enviarPedidoBackend = async (pedido) => {
+  const controle = new AbortController();
+  // 60s: o Render gratuito dorme e leva ~1 min pra acordar. Com 2,5s
+  // o pedido "confirmava" só no navegador e nunca chegava no ADM.
+  const timer = setTimeout(() => controle.abort(), 60_000);
   try {
-    const controle = new AbortController();
-    const timer = setTimeout(() => controle.abort(), 2500);
     const resposta = await fetch(`${URL_BACKEND}/api/pedidos`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       signal: controle.signal,
       body: JSON.stringify(pedido),
     });
-    clearTimeout(timer);
     if (!resposta.ok) {
       // Backend ligado mas recusou (ex.: tamanho esgotado, cupom
       // vencido): devolve o motivo pra loja mostrar, sem confirmar local.
@@ -176,5 +178,7 @@ export const enviarPedidoBackend = async (pedido) => {
     return await resposta.json();
   } catch {
     return null; // backend desligado: modo demonstração local
+  } finally {
+    clearTimeout(timer);
   }
 };
