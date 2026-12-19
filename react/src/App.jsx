@@ -22,6 +22,7 @@ import ProductCard from "./components/ProductCard.jsx";
 import ProductModal from "./components/ProductModal.jsx";
 import CartDrawer from "./components/CartDrawer.jsx";
 import CheckoutModal from "./components/CheckoutModal.jsx";
+import RastreioModal from "./components/RastreioModal.jsx";
 import { abrirProdutoNovaAba } from "./utils/abrirProduto.js";
 
 const ORDENACOES = {
@@ -126,6 +127,9 @@ export default function App() {
   const [produtoAberto, setProdutoAberto] = useState(null);
   const [checkoutAberto, setCheckoutAberto] = useState(false);
   const [checkoutEnviando, setCheckoutEnviando] = useState(false);
+  // Rastreio: null = fechado; objeto = dados iniciais do modal
+  // (número/contato preenchidos, consultar sozinho, modo demonstração).
+  const [rastreioInicial, setRastreioInicial] = useState(null);
   const [enviandoNewsletter, setEnviandoNewsletter] = useState(false);
   const [emailNewsletter, setEmailNewsletter] = useState("");
   const [mensagemNewsletter, setMensagemNewsletter] = useState("");
@@ -199,19 +203,20 @@ export default function App() {
       setProdutoAberto(null);
       if (!checkoutEnviando) setCheckoutAberto(false);
       setCarrinhoAberto(false);
+      setRastreioInicial(null);
     };
     document.addEventListener("keydown", aoTeclar);
     return () => document.removeEventListener("keydown", aoTeclar);
   }, [setCarrinhoAberto, checkoutEnviando]);
 
-  // Com modal/sacola/checkout aberto, a página atrás não rola
+  // Com modal/sacola/checkout/rastreio aberto, a página atrás não rola
   useEffect(() => {
-    const aberto = carrinhoAberto || produtoAberto || checkoutAberto;
+    const aberto = carrinhoAberto || produtoAberto || checkoutAberto || rastreioInicial;
     if (!aberto) return undefined;
     const anterior = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = anterior; };
-  }, [carrinhoAberto, produtoAberto, checkoutAberto]);
+  }, [carrinhoAberto, produtoAberto, checkoutAberto, rastreioInicial]);
 
   // useMemo: a lista filtrada só é recalculada quando filtro/busca muda.
   // (A ordenação é aplicada por seção, na hora de desenhar.)
@@ -242,7 +247,16 @@ export default function App() {
   const carregandoCatalogo = fonteCatalogo === "carregando";
   const lojaVazia = fonteCatalogo === "api" && obterProdutos().length === 0;
 
-  const fundoAberto = carrinhoAberto || produtoAberto || checkoutAberto;
+  const fundoAberto = carrinhoAberto || produtoAberto || checkoutAberto || rastreioInicial;
+
+  // Abre o rastreio (topo/rodapé: formulário vazio; confirmação do
+  // checkout: preenchido e, se salvo no servidor, já consultando).
+  // A chave remonta o modal a cada abertura, sem estado velho.
+  const abrirRastreio = (inicial = {}) =>
+    setRastreioInicial({
+      numero: "", contato: "", consultar: false, demonstracao: false,
+      ...inicial, chave: Date.now() + Math.random(),
+    });
 
   const clicarMenu = ({ id, destino }) => {
     if (id === "mais-vendidos") {
@@ -306,14 +320,15 @@ export default function App() {
             >
               BAG <span id="contador-sacola">{totalItens}</span>
             </button>
+            {/* Rastreio no topo: texto no desktop, só o 🚚 no celular */}
             <button
               type="button"
-              id="botao-entrar"
-              onClick={() =>
-                mostrarToast("👤 Área do cliente em breve — por enquanto, finalize pela BAG 😉")
-              }
+              id="botao-rastreio"
+              aria-label="Acompanhar entrega"
+              onClick={() => abrirRastreio()}
             >
-              Entrar / Pedidos
+              <span aria-hidden="true">🚚</span>
+              <span className="botao-rastreio-texto">Acompanhar entrega</span>
             </button>
           </div>
         </header>
@@ -379,7 +394,9 @@ export default function App() {
               <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=400&q=80" alt="" />
               <figcaption>02</figcaption>
             </figure>
-            <span className="hero-numeracao">01 ——— 20</span>
+            <span className="hero-numeracao">
+              01 ——— 20
+            </span>
           </div>
           <div className="hero-numeros">
             <div>
@@ -662,7 +679,17 @@ export default function App() {
               <li><a href="#feedback">Ajuda / FAQ</a></li>
               <li><a href="#feedback">Trocas e devoluções</a></li>
               <li><a href="#vitrine">Guia de medidas</a></li>
-              <li><a href="#vitrine">Rastrear pedido</a></li>
+              <li>
+                <a
+                  href="#rastreio"
+                  onClick={(evento) => {
+                    evento.preventDefault();
+                    abrirRastreio();
+                  }}
+                >
+                  🚚 Rastrear pedido
+                </a>
+              </li>
             </ul>
           </div>
           <div>
@@ -687,6 +714,7 @@ export default function App() {
           setCarrinhoAberto(false);
           setProdutoAberto(null);
           if (!checkoutEnviando) setCheckoutAberto(false);
+          setRastreioInicial(null);
         }}
       />
 
@@ -702,6 +730,18 @@ export default function App() {
         aberto={checkoutAberto}
         aoFechar={() => setCheckoutAberto(false)}
         aoMudarEnviando={setCheckoutEnviando}
+        aoAcompanharEntrega={(inicial) => {
+          setCheckoutAberto(false);
+          abrirRastreio(inicial);
+        }}
+      />
+
+      {/* Rastreio de entrega (topo, rodapé e confirmação do checkout) */}
+      <RastreioModal
+        key={rastreioInicial?.chave ?? "rastreio-fechado"}
+        aberto={Boolean(rastreioInicial)}
+        inicial={rastreioInicial}
+        aoFechar={() => setRastreioInicial(null)}
       />
 
       {/* Sacola lateral (Shopping Bag) */}

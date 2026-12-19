@@ -1181,3 +1181,168 @@ button:focus-visible, a:focus-visible, .produto:focus-visible,
   outline: 3px solid rgba(168, 200, 232, .9); outline-offset: 2px;
 }
 ::selection { background: rgba(127, 166, 201, .45); color: #fff; }
+
+/* ============================================================
+   RASTREIO DE ENTREGA — botão no topo, modal e linha do tempo.
+   Mesma família visual do checkout (azul-gelo sobre branco),
+   reaproveitando .checkout, .campo, .revisao-bloco etc.
+   ============================================================ */
+/* Botão do topo (substitui o antigo "Entrar / Pedidos") */
+#botao-rastreio {
+  background: #a8c8e8; color: #101c28; border: 1.5px solid #a8c8e8;
+  border-radius: 999px; padding: .65rem 1.25rem; font-weight: 800;
+  letter-spacing: .1em; font-size: .85rem; text-transform: uppercase;
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 2.75rem; align-self: center; flex: 0 0 auto; white-space: nowrap;
+  transition: background var(--transicao), transform var(--transicao);
+  -webkit-tap-highlight-color: transparent;
+}
+#botao-rastreio:hover { background: #e8f0f7; transform: translateY(-1px); }
+@media (max-width: 700px) {
+  /* Celular: só o 🚚 (com aria-label), alvo de toque confortável;
+     busca e respiros encolhem pra caber logo + busca + BAG + 🚚. */
+  #botao-rastreio {
+    width: 2.75rem; height: 2.75rem; padding: 0; font-size: 1.15rem;
+  }
+  .botao-rastreio-texto { display: none; }
+  header { gap: .55rem; }
+  .acoes-topo { gap: .55rem; }
+  .busca-topo { flex: 0 1 auto; min-width: 0; }
+  #busca { width: min(86px, 22vw); }
+  #busca:focus { width: min(118px, 28vw); }
+}
+
+/* Modal do rastreio */
+.rastreio-caixa { width: min(680px, 100%); }
+.rastreio { padding-bottom: 1.7rem; }
+.rastreio button, .rastreio a { -webkit-tap-highlight-color: transparent; }
+.rastreio-intro { color: #33506e; margin: .2rem 0 1.2rem; }
+.rastreio-erro-geral {
+  background: #fdecec; border: 1px solid #f3b8b8; color: #8f1616;
+  border-radius: 12px; padding: .7rem .95rem; font-weight: 700;
+  font-size: .92rem; margin: 1rem 0 0;
+}
+.rastreio-carregando {
+  display: flex; align-items: center; gap: .65rem;
+  color: #2c4a66; font-weight: 700; font-size: .92rem; margin: 1rem 0 0;
+}
+.rastreio-spinner {
+  flex: none; width: 1.15rem; height: 1.15rem; border-radius: 50%;
+  border: 3px solid #b9d2e8; border-top-color: #2c4a66;
+  animation: rastreio-girar .8s linear infinite;
+}
+@keyframes rastreio-girar { to { transform: rotate(360deg); } }
+
+/* Resultado */
+.rastreio-resumo-topo {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;
+}
+.rastreio-numero-pedido { margin: 0; font-size: 1.05rem; }
+.rastreio-numero-pedido strong { color: #2c4a66; letter-spacing: .04em; }
+.rastreio-data-pedido { margin: .15rem 0 0; color: #4a6b8a; font-size: .86rem; }
+.rastreio-selo-status {
+  display: inline-flex; align-items: center; gap: .35rem;
+  background: #16222e; color: #e8f0f7; font-weight: 900;
+  font-size: .8rem; letter-spacing: .1em; text-transform: uppercase;
+  padding: .45rem .95rem; border-radius: 999px; white-space: nowrap;
+}
+.rastreio-selo-status.entregue { background: var(--verde); color: #fff; }
+.rastreio-selo-status.cancelado { background: #c81e1e; color: #fff; }
+.rastreio-cancelado-aviso {
+  background: #fdecec; border: 1px solid #f3b8b8; color: #8f1616;
+  border-radius: 12px; padding: .7rem .95rem; font-weight: 700; margin: 0 0 1rem;
+}
+.rastreio-previsao {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: .8rem; margin-bottom: 1.1rem;
+}
+.rastreio-previsao p {
+  margin: 0; background: linear-gradient(135deg, #dbe7f2, #eef4fa);
+  border: 1px solid #a9c6de; border-radius: 16px; padding: .9rem 1.05rem;
+}
+.rastreio-previsao span {
+  display: block; color: #4a6b8a; font-size: .72rem; font-weight: 800;
+  letter-spacing: .16em; text-transform: uppercase; margin-bottom: .25rem;
+}
+.rastreio-previsao strong { color: #101c28; font-size: 1.02rem; line-height: 1.35; }
+.rastreio-codigo-linha {
+  display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin-top: .55rem;
+}
+.rastreio-codigo code {
+  flex: 1; min-width: 0; word-break: break-all;
+  background: #101c28; color: #dbe7f2; border: 1px dashed #4a6b8a;
+  border-radius: 10px; padding: .7rem .9rem; font-size: .95rem; font-weight: 700;
+}
+.rastreio-codigo p { font-size: .88rem; }
+
+/* Linha do tempo vertical */
+.rastreio-linha-tempo { list-style: none; margin: 1.2rem 0 1.3rem; padding: 0; }
+.rastreio-etapa {
+  position: relative; display: flex; gap: .95rem;
+  padding: 0 0 1.35rem 0;
+}
+.rastreio-etapa:last-child { padding-bottom: .2rem; }
+/* trilho ligando um marcador ao próximo */
+.rastreio-etapa::before {
+  content: ""; position: absolute; left: calc(.95rem - 1px); top: 2.1rem; bottom: 0;
+  width: 2px; background: #b9d2e8;
+}
+.rastreio-etapa:last-child::before { display: none; }
+.rastreio-etapa.concluida::before { background: #4a6b8a; }
+.rastreio-marcador {
+  flex: none; width: 1.9rem; height: 1.9rem; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #fff; border: 2px solid #b9d2e8; color: #8fb0cc;
+  font-size: .85rem; font-weight: 900; position: relative; z-index: 1;
+}
+.rastreio-etapa.concluida .rastreio-marcador {
+  background: #2c4a66; border-color: #2c4a66; color: #fff;
+}
+.rastreio-etapa.atual .rastreio-marcador {
+  background: #a8c8e8; border-color: #16222e; color: #16222e;
+  box-shadow: 0 0 0 5px rgba(168,200,232,.35), 0 0 18px rgba(127,166,201,.65);
+  animation: rastreio-pulsar 1.8s ease-in-out infinite;
+}
+.rastreio-resultado.cancelado .rastreio-etapa.atual .rastreio-marcador {
+  background: #c81e1e; border-color: #8f1616; color: #fff;
+  box-shadow: 0 0 0 5px rgba(200,30,30,.18); animation: none;
+}
+@keyframes rastreio-pulsar {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(168,200,232,.35), 0 0 14px rgba(127,166,201,.5); }
+  50% { box-shadow: 0 0 0 8px rgba(168,200,232,.18), 0 0 24px rgba(127,166,201,.8); }
+}
+.rastreio-etapa-texto { flex: 1; min-width: 0; padding-top: .18rem; }
+.rastreio-etapa-texto strong { display: block; color: #16222e; line-height: 1.3; }
+.rastreio-etapa.atual .rastreio-etapa-texto strong { font-size: 1.06rem; }
+.rastreio-etapa-agora {
+  display: inline-block; background: #a8c8e8; color: #101c28;
+  font-size: .66rem; font-weight: 900; letter-spacing: .14em;
+  text-transform: uppercase; padding: .18rem .55rem;
+  border-radius: 999px; margin-left: .5rem; vertical-align: middle;
+}
+.rastreio-etapa-texto p { margin: .2rem 0 0; color: #33506e; font-size: .92rem; }
+.rastreio-etapa-texto .rastreio-etapa-data { color: #4a6b8a; font-size: .84rem; font-weight: 700; }
+.rastreio-etapa.pendente .rastreio-etapa-texto { opacity: .55; }
+
+/* Itens do pedido rastreado */
+.rastreio-itens { display: grid; gap: .75rem; margin: .7rem 0 1rem; }
+.rastreio-item { display: flex; gap: .75rem; align-items: center; }
+.rastreio-item img {
+  flex: none; width: 50px; height: 58px; object-fit: cover;
+  border-radius: 10px; background: #c9dcee;
+}
+.rastreio-item .info { flex: 1; min-width: 0; }
+.rastreio-item strong { display: block; font-size: .94rem; line-height: 1.25; }
+.rastreio-item span { color: #4a6b8a; font-size: .86rem; }
+
+/* Botões da confirmação do checkout (rastreio + continuar) */
+.confirmacao-acoes { max-width: 580px; margin: 1.4rem auto 0; justify-content: center; }
+.confirmacao-acoes .botao-secundario { flex: 1; min-width: 200px; }
+
+/* Movimento reduzido: sem spinner girando nem marcador pulsando
+   (a regra global já corta animações; aqui fica explícito). */
+@media (prefers-reduced-motion: reduce) {
+  .rastreio-spinner, .rastreio-etapa.atual .rastreio-marcador { animation: none !important; }
+  #botao-rastreio { transition: none !important; }
+}
