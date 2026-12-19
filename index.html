@@ -1182,6 +1182,21 @@
       outline: 3px solid rgba(168, 200, 232, .9); outline-offset: 2px;
     }
     ::selection { background: rgba(127, 166, 201, .45); color: #fff; }
+
+    /* Auditoria: texto longo vindo da API (nome de produto, endereco)
+       quebra em vez de estourar o card/modal em telas estreitas. */
+    .produto-conteudo h3, .item-info h3, .checkout-resumo-item strong,
+    .revisao-bloco p, .modal-info h2, .depoimento blockquote,
+    .secao-categoria > h2, .secao-topo h2 { overflow-wrap: anywhere; }
+    .hero-ficha span { max-width: 100%; }
+    @media (max-width: 380px) {
+      header { gap: .5rem; padding: .7rem .6rem; }
+      header h1 { font-size: 1.25rem; }
+      .acoes-topo { gap: .55rem; }
+      .busca-topo { padding-inline: .5rem; }
+      #botao-sacola { padding: .5rem .45rem .5rem .65rem; letter-spacing: .08em; }
+      .checkout-etapas li { flex-basis: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -1383,7 +1398,7 @@
   <div class="fundo-escuro" id="fundo-escuro"></div>
 
   <!-- Modal de detalhe do produto -->
-  <div class="modal" id="modal-produto" role="dialog" aria-modal="true" aria-labelledby="modal-nome">
+  <div class="modal" id="modal-produto" role="dialog" aria-modal="true" aria-labelledby="modal-nome" inert aria-hidden="true">
     <div class="modal-caixa">
       <button class="modal-fechar" id="modal-fechar" type="button" aria-label="Fechar detalhe">✕</button>
       <div id="modal-conteudo"></div>
@@ -1391,7 +1406,7 @@
   </div>
 
   <!-- Carrinho lateral -->
-  <aside class="carrinho" id="painel-carrinho" aria-label="Sacola de compras">
+  <aside class="carrinho" id="painel-carrinho" aria-label="Sacola de compras" inert aria-hidden="true">
     <div class="carrinho-topo">
       <h2>Shopping Bag</h2>
       <button class="carrinho-fechar" id="carrinho-fechar" type="button" aria-label="Fechar sacola">✕</button>
@@ -1419,7 +1434,7 @@
   </aside>
 
   <!-- Checkout: finalizar compra em etapas (simulação, sem pagamento real) -->
-  <div class="modal" id="modal-checkout" role="dialog" aria-modal="true" aria-labelledby="checkout-titulo">
+  <div class="modal" id="modal-checkout" role="dialog" aria-modal="true" aria-labelledby="checkout-titulo" inert aria-hidden="true">
     <div class="modal-caixa checkout-caixa">
       <button class="modal-fechar" id="checkout-fechar" type="button" aria-label="Fechar checkout">✕</button>
       <div id="checkout-conteudo"></div>
@@ -1516,6 +1531,7 @@
       quantidadeModal: 1,
       tamanhosCard: {},    // tamanho escolhido nos chips de cada card
       tamanhosFiltro: {},  // filtro de tamanho de cada seção/categoria
+      menuAtivo: "todas",  // item destacado no menu (pode ser seção, não só filtro)
       catalogoCarregando: true, // esperando a API responder (vitrine mostra "carregando")
       catalogoDaApi: false,     // true quando a API respondeu (mesmo vazia: loja vazia de verdade)
     };
@@ -1535,13 +1551,61 @@
     const tamanhoEsgotado = (p, tamanho) =>
       Boolean(p.estoque) && (p.estoque[tamanho] ?? 0) <= 0;
     const produtoEsgotado = (p) => p.tamanhos.every((t) => tamanhoEsgotado(p, t));
+    // Quantas unidades ainda da pra por na sacola (sem estoque = demo, sem limite)
+    const estoqueDisponivel = (p, tamanho) => {
+      if (!p?.estoque) return Infinity;
+      const qtd = Math.trunc(Number(p.estoque[tamanho] ?? 0));
+      return Number.isFinite(qtd) ? Math.max(0, qtd) : 0;
+    };
+
+    // A API/ADM pode devolver campo faltando ou com tipo errado; sem
+    // normalizar, um produto malformado derrubava a vitrine inteira
+    // (ex.: avaliacao 6 estourava as estrelas, preco string quebrava o R$).
+    // Produto sem id numerico, nome, categoria ou preco valido e descartado.
+    const normalizarProdutoApi = (bruto) => {
+      if (!bruto || typeof bruto !== "object") return null;
+      const id = Number(bruto.id);
+      const nome = String(bruto.nome ?? "").trim();
+      const categoria = String(bruto.categoria ?? "").trim();
+      const preco = Number(bruto.preco);
+      if (!Number.isFinite(id) || !nome || !categoria || !(preco > 0)) return null;
+      const precoAntigo = Number(bruto.precoAntigo);
+      const tamanhos = [...new Set(
+        (Array.isArray(bruto.tamanhos) ? bruto.tamanhos : [])
+          .map((t) => String(t).trim()).filter(Boolean)
+      )];
+      const tamanhosFinais = tamanhos.length ? tamanhos : ["Único"];
+      let estoque;
+      if (bruto.estoque && typeof bruto.estoque === "object" && !Array.isArray(bruto.estoque)) {
+        estoque = Object.fromEntries(tamanhosFinais.map((t) => {
+          const qtd = Math.trunc(Number(bruto.estoque[t] ?? 0));
+          return [t, Number.isFinite(qtd) ? Math.max(0, qtd) : 0];
+        }));
+      }
+      const imagem = String(bruto.imagem ?? "").trim();
+      const avaliacao = Number(bruto.avaliacao);
+      const avaliacoes = Math.trunc(Number(bruto.avaliacoes));
+      return {
+        id, nome, categoria,
+        preco: Math.round(preco * 100) / 100,
+        precoAntigo: precoAntigo > preco ? Math.round(precoAntigo * 100) / 100 : null,
+        descricao: String(bruto.descricao ?? ""),
+        tamanhos: tamanhosFinais,
+        ...(estoque ? { estoque } : {}),
+        // So URL http(s) ou upload do ADM; outro esquema nao vira src
+        imagem: /^(https?:\/\/|\/)/.test(imagem) ? imagem : "",
+        avaliacao: Number.isFinite(avaliacao) ? Math.min(5, Math.max(0, avaliacao)) : 5,
+        avaliacoes: Number.isFinite(avaliacoes) ? Math.max(0, avaliacoes) : 0,
+        novo: Boolean(bruto.novo),
+      };
+    };
     // Foto enviada pelo ADM vem como /uploads/... — completa com o backend
     const urlFoto = (imagem) =>
       imagem?.startsWith("/") ? `${URL_BACKEND}${imagem}` : (imagem || "");
 
     const tamanhoDoCard = (p) => {
       const escolhido = estado.tamanhosCard[p.id];
-      if (escolhido && !tamanhoEsgotado(p, escolhido)) return escolhido;
+      if (escolhido && p.tamanhos.includes(escolhido) && !tamanhoEsgotado(p, escolhido)) return escolhido;
       const preferido = p.tamanhos.includes("41") ? "41" : p.tamanhos.includes("M") ? "M" : p.tamanhos[0];
       return tamanhoEsgotado(p, preferido)
         ? (p.tamanhos.find((t) => !tamanhoEsgotado(p, t)) ?? preferido)
@@ -1551,15 +1615,72 @@
     // ---------- Atalhos e formatação ----------
     const $ = (seletor) => document.querySelector(seletor);
     const formatarPreco = (valor) =>
-      valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      (Number(valor) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     const produtoPorId = (id) => PRODUTOS.find((p) => p.id === id);
-    const nomeCategoria = (id) => CATEGORIAS.find((c) => c.id === id)?.nome ?? id;
+    const nomeCategoria = (id) => CATEGORIAS.find((c) => c.id === id)?.nome ?? String(id ?? "");
     const descontoPct = ({ preco, precoAntigo }) =>
-      precoAntigo ? Math.round((1 - preco / precoAntigo) * 100) : 0;
+      precoAntigo > preco ? Math.round((1 - preco / precoAntigo) * 100) : 0;
 
     const estrelas = (avaliacao) => {
-      const cheias = Math.round(avaliacao);
+      const cheias = Math.min(5, Math.max(0, Math.round(Number(avaliacao) || 0)));
       return "★".repeat(cheias) + "☆".repeat(5 - cheias);
+    };
+
+    // Escapa texto antes de jogar no innerHTML. Nome/descricao/foto vem
+    // da API (ADM) e dados do pedido vem do servidor: sem isso, um nome
+    // tipo <img onerror=...> executava script na loja (XSS).
+    const escaparHtml = (texto) => String(texto ?? "").replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[c]));
+
+    // fetch com prazo, sem depender de AbortSignal.timeout (Safari antigo
+    // nao tem; ali ele lancava erro e a loja caia no modo demo na hora).
+    // O erro de prazo vem marcado com .prazoEsgotado pra quem chama
+    // distinguir "servidor demorou" de "backend desligado".
+    const fetchComPrazo = async (url, opcoes = {}, prazoMs = 8000) => {
+      const controle = new AbortController();
+      const timer = setTimeout(() => controle.abort(), prazoMs);
+      try {
+        return await fetch(url, { ...opcoes, signal: controle.signal });
+      } catch (erro) {
+        if (erro?.name === "AbortError") erro.prazoEsgotado = true;
+        throw erro;
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    // ---------- Camadas (modal, checkout, sacola) ----------
+    // Fechada, a camada sai da ordem de Tab (inert) — antes dava pra
+    // tabular pros botoes invisiveis do modal/sacola fechados.
+    // Aberta, o fundo trava a rolagem e o foco volta pra quem abriu.
+    const focoAnteriorCamada = new WeakMap();
+    const sincronizarFundo = () => {
+      const algumaAberta = ["#modal-produto", "#modal-checkout", "#painel-carrinho"]
+        .some((seletor) => $(seletor).classList.contains("aberto"));
+      $("#fundo-escuro").classList.toggle("aberto", algumaAberta);
+      document.body.style.overflow = algumaAberta ? "hidden" : "";
+    };
+    const abrirCamada = (seletor, seletorFoco) => {
+      const camada = $(seletor);
+      if (!camada.classList.contains("aberto")) {
+        focoAnteriorCamada.set(camada, document.activeElement);
+      }
+      camada.classList.add("aberto");
+      camada.removeAttribute("inert");
+      camada.removeAttribute("aria-hidden");
+      sincronizarFundo();
+      if (seletorFoco) camada.querySelector(seletorFoco)?.focus();
+    };
+    const fecharCamada = (seletor) => {
+      const camada = $(seletor);
+      if (!camada.classList.contains("aberto")) return;
+      camada.classList.remove("aberto");
+      camada.setAttribute("inert", "");
+      camada.setAttribute("aria-hidden", "true");
+      sincronizarFundo();
+      const anterior = focoAnteriorCamada.get(camada);
+      if (anterior?.isConnected && typeof anterior.focus === "function") anterior.focus();
     };
 
     // Aviso rápido na parte de baixo da tela: some sozinho em 3s,
@@ -1611,22 +1732,35 @@
     const montarMenu = () => {
       $("#menu-categorias").innerHTML = itensMenu()
         .map(({ id, nome, destino }) => `
-          <button type="button" data-menu="${id}" data-destino="${destino}"
-                  class="${estado.categoriaAtiva === id ? "ativo" : ""}"
-                  aria-pressed="${estado.categoriaAtiva === id}">${nome}</button>`)
+          <button type="button" data-menu="${escaparHtml(id)}" data-destino="${escaparHtml(destino)}"
+                  class="${estado.menuAtivo === id ? "ativo" : ""}"
+                  aria-pressed="${estado.menuAtivo === id}">${escaparHtml(nome)}</button>`)
         .join("");
     };
     $("#menu-categorias").addEventListener("click", (evento) => {
       const botao = evento.target.closest("[data-menu]");
       if (!botao) return;
       const { menu, destino } = botao.dataset;
-      // Só as categorias (e o Início) mexem no filtro da vitrine
-      if (menu === "todas" || CATEGORIAS.some((c) => c.id === menu)) {
+      estado.menuAtivo = menu;
+      // Só as categorias (e o Início) mexem no filtro da vitrine.
+      // Mais Vendidos so existe na visao geral sem busca: limpa os
+      // filtros pra secao aparecer em vez de o clique nao fazer nada.
+      if (menu === "mais-vendidos") {
+        estado.categoriaAtiva = "todas";
+        estado.busca = "";
+        campoBusca.value = "";
+        fecharSugestoes();
+        mostrarProdutos();
+      } else if (menu === "todas" || CATEGORIAS.some((c) => c.id === menu)) {
         estado.categoriaAtiva = menu;
         mostrarProdutos();
       }
       montarMenu();
-      document.querySelector(destino)?.scrollIntoView({ behavior: "smooth" });
+      // getElementById (nao querySelector): categoria do ADM pode ter
+      // espaco/ponto no id e quebraria o seletor. Se a secao nao esta
+      // na tela (busca filtrou tudo), rola pra vitrine.
+      const alvo = document.getElementById(destino.slice(1)) ?? $("#vitrine");
+      alvo?.scrollIntoView({ behavior: "smooth" });
     });
     $("#botao-entrar").addEventListener("click", () =>
       mostrarToast("👤 Área do cliente em breve — por enquanto, finalize pela BAG 😉"));
@@ -1642,7 +1776,7 @@
 
     // Busca sem diferenciar maiúsculas nem acentos ("tenis" acha "Tênis")
     const normalizarTexto = (texto = "") =>
-      texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      String(texto ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
     const produtosFiltrados = () => {
       const termo = normalizarTexto(estado.busca.trim());
@@ -1657,27 +1791,27 @@
       const pct = descontoPct(p);
       const tamanhoAtual = tamanhoDoCard(p);
       return `
-        <article class="produto" tabindex="0" role="button" data-abrir="${p.id}"
-                 aria-label="Abrir ${p.nome} em nova aba">
+        <article class="produto" tabindex="0" data-abrir="${p.id}"
+                 aria-label="Abrir ${escaparHtml(p.nome)} em nova aba">
           <div class="produto-foto">
-            <img src="${urlFoto(p.imagem)}" alt="${p.nome}" loading="lazy">
+            <img src="${escaparHtml(urlFoto(p.imagem))}" alt="${escaparHtml(p.nome)}" loading="lazy">
             ${pct ? `<span class="selo-desconto">-${pct}%</span>` : ""}
             ${p.novo ? `<span class="selo-novo">NOVO</span>` : ""}
             ${IDS_MAIS_VENDIDOS.includes(p.id) ? `<span class="selo-mais-vendido">🔥 Mais vendido</span>` : ""}
           </div>
           <div class="produto-conteudo">
-            <p class="produto-categoria">${nomeCategoria(p.categoria)}</p>
-            <h3>${p.nome}</h3>
+            <p class="produto-categoria">${escaparHtml(nomeCategoria(p.categoria))}</p>
+            <h3>${escaparHtml(p.nome)}</h3>
             <p class="avaliacao" aria-label="Avaliação ${p.avaliacao} de 5">${estrelas(p.avaliacao)}
-              <span>${p.avaliacao.toFixed(1)} (${p.avaliacoes})</span></p>
+              <span>${Number(p.avaliacao).toFixed(1)} (${p.avaliacoes})</span></p>
             ${p.precoAntigo ? `<p class="preco-antigo">${formatarPreco(p.precoAntigo)}</p>` : ""}
             <div class="preco-e-tamanhos">
               <p class="preco">${formatarPreco(p.preco)}</p>
-              <div class="chips-tamanho" role="group" aria-label="Tamanho de ${p.nome}">
+              <div class="chips-tamanho" role="group" aria-label="Tamanho de ${escaparHtml(p.nome)}">
                 ${p.tamanhos.map((t) => `
                   <button type="button" class="chip-tamanho ${t === tamanhoAtual ? "selecionado" : ""} ${tamanhoEsgotado(p, t) ? "esgotado" : ""}"
-                          data-chip="${p.id}|${t}" aria-pressed="${t === tamanhoAtual}"
-                          ${tamanhoEsgotado(p, t) ? `disabled title="Tamanho ${t} esgotado"` : ""}>${t}</button>`).join("")}
+                          data-chip-id="${p.id}" data-chip-tamanho="${escaparHtml(t)}" aria-pressed="${t === tamanhoAtual}"
+                          ${tamanhoEsgotado(p, t) ? `disabled title="Tamanho ${escaparHtml(t)} esgotado"` : ""}>${escaparHtml(t)}</button>`).join("")}
               </div>
             </div>
             <p class="parcelas">em até 10x de ${formatarPreco(p.preco / 10)} sem juros</p>
@@ -1695,16 +1829,16 @@
       const filtroAtual = estado.tamanhosFiltro[categoria.id] ?? "todos";
       return `
         <div class="secao-seletores">
-          <select data-ordenar="${categoria.id}" aria-label="Ordenar ${categoria.nome}">
+          <select data-ordenar="${escaparHtml(categoria.id)}" aria-label="Ordenar ${escaparHtml(categoria.nome)}">
             <option value="relevancia" ${estado.ordenacao === "relevancia" ? "selected" : ""}>Relevância</option>
             <option value="menor-preco" ${estado.ordenacao === "menor-preco" ? "selected" : ""}>Menor preço</option>
             <option value="maior-preco" ${estado.ordenacao === "maior-preco" ? "selected" : ""}>Maior preço</option>
             <option value="avaliacao" ${estado.ordenacao === "avaliacao" ? "selected" : ""}>Melhor avaliação</option>
             <option value="desconto" ${estado.ordenacao === "desconto" ? "selected" : ""}>Maior desconto</option>
           </select>
-          <select data-filtro-tamanho="${categoria.id}" aria-label="Filtrar ${categoria.nome} por tamanho">
+          <select data-filtro-tamanho="${escaparHtml(categoria.id)}" aria-label="Filtrar ${escaparHtml(categoria.nome)} por tamanho">
             <option value="todos" ${filtroAtual === "todos" ? "selected" : ""}>Todos os tamanhos</option>
-            ${tamanhos.map((t) => `<option value="${t}" ${filtroAtual === t ? "selected" : ""}>Tam. ${t}</option>`).join("")}
+            ${tamanhos.map((t) => `<option value="${escaparHtml(t)}" ${filtroAtual === t ? "selected" : ""}>Tam. ${escaparHtml(t)}</option>`).join("")}
           </select>
         </div>`;
     };
@@ -1768,15 +1902,15 @@
             .filter((p) => filtroTamanho === "todos" || p.tamanhos.includes(filtroTamanho))
             .sort(ORDENACOES[estado.ordenacao]);
           return `
-            <section class="secao-categoria" id="cat-${categoria.id}">
+            <section class="secao-categoria" id="cat-${escaparHtml(categoria.id)}">
               <div class="secao-topo">
-                <h2>${categoria.nome}</h2>
+                <h2>${escaparHtml(categoria.nome)}</h2>
                 ${seletoresSecao(categoria)}
               </div>
-              <p>${categoria.descricao} · ${itens.length} ${itens.length === 1 ? "modelo" : "modelos"}</p>
+              <p>${escaparHtml(categoria.descricao)} · ${itens.length} ${itens.length === 1 ? "modelo" : "modelos"}</p>
               ${itens.length
                 ? `<div class="produtos${categoria.id === "tenis" ? " fileira-tenis" : ""}">${itens.map(cardProduto).join("")}</div>`
-                : `<p class="sem-resultado">Nenhuma peça no tamanho ${filtroTamanho} 😕</p>`}
+                : `<p class="sem-resultado">Nenhuma peça no tamanho ${escaparHtml(filtroTamanho)} 😕</p>`}
             </section>`;
         })
         .join("");
@@ -1789,11 +1923,14 @@
     // Cliques na vitrine: abrir detalhe ou adicionar direto (tamanho padrão = M ou o primeiro)
     $("#secoes-produtos").addEventListener("click", (evento) => {
       // Chip de tamanho: escolhe sem abrir a nova aba
-      const chip = evento.target.closest("[data-chip]");
+      const chip = evento.target.closest("[data-chip-id]");
       if (chip) {
-        const [id, tamanho] = chip.dataset.chip.split("|");
-        estado.tamanhosCard[Number(id)] = tamanho;
+        estado.tamanhosCard[Number(chip.dataset.chipId)] = chip.dataset.chipTamanho;
         mostrarProdutos();
+        // O redesenho troca o botao: devolve o foco pro chip equivalente
+        [...document.querySelectorAll("[data-chip-id]")]
+          .find((el) => el.dataset.chipId === chip.dataset.chipId &&
+                        el.dataset.chipTamanho === chip.dataset.chipTamanho)?.focus();
         return;
       }
       // Compra rápida: adiciona no tamanho escolhido no card
@@ -1808,14 +1945,16 @@
     });
     // Seletores de ordenação/tamanho de cada seção
     $("#secoes-produtos").addEventListener("change", (evento) => {
-      if (evento.target.matches("[data-ordenar]")) {
-        estado.ordenacao = evento.target.value;
-        mostrarProdutos();
-      }
-      if (evento.target.matches("[data-filtro-tamanho]")) {
-        estado.tamanhosFiltro[evento.target.dataset.filtroTamanho] = evento.target.value;
-        mostrarProdutos();
-      }
+      const seletor = evento.target.closest("[data-ordenar], [data-filtro-tamanho]");
+      if (!seletor) return;
+      if (seletor.matches("[data-ordenar]")) estado.ordenacao = seletor.value;
+      else estado.tamanhosFiltro[seletor.dataset.filtroTamanho] = seletor.value;
+      mostrarProdutos();
+      // Foco de volta no seletor equivalente (o redesenho o recriou)
+      const atributo = seletor.matches("[data-ordenar]") ? "data-ordenar" : "data-filtro-tamanho";
+      const valor = seletor.getAttribute(atributo);
+      [...document.querySelectorAll(`[${atributo}]`)]
+        .find((el) => el.getAttribute(atributo) === valor)?.focus();
     });
     $("#secoes-produtos").addEventListener("keydown", (evento) => {
       if (evento.target.closest("button, select")) return; // chips/botões têm o próprio clique
@@ -1835,17 +1974,24 @@
     let sugestoesAtuais = [];   // itens do painel: { tipo: "produto", produto } ou { tipo: "termo", termo }
     let indiceDestacado = -1;   // sugestão selecionada pelas setas do teclado
 
-    // Escapa o texto antes de jogar no HTML (segurança básica)
-    const escaparHtml = (texto) => texto.replace(/[&<>"']/g, (c) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-    }[c]));
-
-    // Destaca no nome o trecho que casou com o termo buscado
+    // Destaca no nome o trecho que casou com o termo buscado.
+    // Mapeia posicao do texto normalizado (sem acento) pra posicao no
+    // nome original: acento digitado decomposto mudava o comprimento
+    // e o destaque pegava letra a mais/menos.
     const destacarTrecho = (nome, termoBruto) => {
-      const posicao = normalizarTexto(nome).indexOf(normalizarTexto(termoBruto.trim()));
-      if (posicao < 0 || !termoBruto.trim()) return escaparHtml(nome);
-      const fim = posicao + termoBruto.trim().length;
-      return `${escaparHtml(nome.slice(0, posicao))}<mark>${escaparHtml(nome.slice(posicao, fim))}</mark>${escaparHtml(nome.slice(fim))}`;
+      const termo = normalizarTexto(termoBruto.trim());
+      if (!termo) return escaparHtml(nome);
+      let normalizado = "";
+      const mapa = []; // indice no normalizado -> indice no original
+      for (let i = 0; i < nome.length; i++) {
+        const pedaco = normalizarTexto(nome[i]);
+        for (const caractere of pedaco) { normalizado += caractere; mapa.push(i); }
+      }
+      const posicao = normalizado.indexOf(termo);
+      if (posicao < 0) return escaparHtml(nome);
+      const inicio = mapa[posicao];
+      const fim = mapa[posicao + termo.length - 1] + 1;
+      return `${escaparHtml(nome.slice(0, inicio))}<mark>${escaparHtml(nome.slice(inicio, fim))}</mark>${escaparHtml(nome.slice(fim))}`;
     };
 
     // Produtos relacionados: nome começando com o termo vem primeiro,
@@ -1899,8 +2045,11 @@
     const desenharSugestoes = () => {
       const termo = campoBusca.value.trim();
 
-      // Loja vazia: nada pra sugerir
-      if (estado.catalogoDaApi && PRODUTOS.length === 0) {
+      if (estado.catalogoCarregando) {
+        sugestoesAtuais = [];
+        painelSugestoes.innerHTML = `<p class="sugestao-vazia">Carregando a coleção… ❄️</p>`;
+      } else if (estado.catalogoDaApi && PRODUTOS.length === 0) {
+        // Loja vazia: nada pra sugerir
         sugestoesAtuais = [];
         painelSugestoes.innerHTML = `<p class="sugestao-vazia">Nenhum produto ainda — volte em breve ❄️</p>`;
       } else if (!termo) {
@@ -1922,7 +2071,7 @@
           ? `<p class="sugestao-titulo">Sugestões</p>` + produtos.map((p, i) => `
               <button type="button" class="sugestao-item" id="sugestao-${i}" role="option"
                       aria-selected="false" data-sugestao-indice="${i}" data-sugestao-id="${p.id}">
-                <img src="${urlFoto(p.imagem)}" alt="" loading="lazy">
+                <img src="${escaparHtml(urlFoto(p.imagem))}" alt="" loading="lazy">
                 <span class="sugestao-info">
                   <span class="sugestao-nome">${destacarTrecho(p.nome, termo)}</span>
                   <span class="sugestao-categoria">${escaparHtml(nomeCategoria(p.categoria))}</span>
@@ -1932,6 +2081,7 @@
           : `<p class="sugestao-vazia">Nenhum produto para '${escaparHtml(termo)}' 😕</p>`;
       }
 
+      if (indiceDestacado >= sugestoesAtuais.length) indiceDestacado = -1;
       painelSugestoes.hidden = false;
       // Enquanto busca, o menu de categorias some pra não ficar em cima
       document.querySelector(".topo-fixo")?.classList.add("buscando");
@@ -1998,6 +2148,10 @@
     document.addEventListener("click", (evento) => {
       if (!$("#form-busca").contains(evento.target)) fecharSugestoes();
     });
+    // Tab/teclado pra fora da busca tambem fecha (e o menu volta)
+    $("#form-busca").addEventListener("focusout", (evento) => {
+      if (!evento.currentTarget.contains(evento.relatedTarget)) fecharSugestoes();
+    });
 
     $("#form-busca").addEventListener("submit", (evento) => {
       evento.preventDefault();
@@ -2025,12 +2179,12 @@
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
       }[c]));
       const formatarPreco = (valor) =>
-        valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+        (Number(valor) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
       const nomeCategoria = (id) => CATEGORIAS.find((c) => c.id === id)?.nome ?? id;
       const descontoPct = ({ preco, precoAntigo }) =>
         precoAntigo ? Math.round((1 - preco / precoAntigo) * 100) : 0;
       const estrelas = (avaliacao) => {
-        const cheias = Math.round(avaliacao);
+        const cheias = Math.min(5, Math.max(0, Math.round(Number(avaliacao) || 0)));
         return "★".repeat(cheias) + "☆".repeat(5 - cheias);
       };
       const tamanhoEsgotado = (p, t) => Boolean(p.estoque) && (p.estoque[t] ?? 0) <= 0;
@@ -2053,23 +2207,38 @@
       };
 
       // Reserva: grava direto no localStorage da loja (mesma chave nordz-sacola).
+      // Devolve quantas unidades entraram (0 = esgotado/sem acesso).
       const salvarNaSacolaLocal = () => {
         try {
-          const salvo = JSON.parse(localStorage.getItem(CHAVE_SACOLA) ?? "null") ?? {};
-          const sacola = Array.isArray(salvo.sacola) ? salvo.sacola : [];
+          let salvo = {};
+          try { salvo = JSON.parse(localStorage.getItem(CHAVE_SACOLA) ?? "null") ?? {}; }
+          catch { salvo = {}; } // dado corrompido: comeca uma sacola nova
+          if (!salvo || typeof salvo !== "object" || Array.isArray(salvo)) salvo = {};
+          const sacola = (Array.isArray(salvo.sacola) ? salvo.sacola : [])
+            .filter((item) => item && Number.isFinite(Number(item.id)) &&
+              typeof item.tamanho === "string" && item.tamanho &&
+              Number.isInteger(item.quantidade) && item.quantidade >= 1)
+            .map((item) => ({ id: Number(item.id), tamanho: item.tamanho, quantidade: Math.min(50, item.quantidade) }));
           const existente = sacola.find(
             (item) => item.id === produtoAtual.id && item.tamanho === tamanhoEscolhido
           );
-          if (existente) existente.quantidade += quantidade;
-          else sacola.push({ id: produtoAtual.id, tamanho: tamanhoEscolhido, quantidade });
+          const jaNaSacola = existente?.quantidade ?? 0;
+          const disponivel = produtoAtual.estoque
+            ? Math.max(0, Math.trunc(Number(produtoAtual.estoque[tamanhoEscolhido] ?? 0)) || 0)
+            : Infinity;
+          const entram = Math.max(0, Math.min(quantidade, disponivel - jaNaSacola));
+          if (!entram) return 0;
+          if (existente) existente.quantidade += entram;
+          else sacola.push({ id: produtoAtual.id, tamanho: tamanhoEscolhido, quantidade: entram });
+          const pct = Number(salvo.cupomDescontoPct);
           localStorage.setItem(CHAVE_SACOLA, JSON.stringify({
             sacola,
-            cupomAplicado: salvo.cupomAplicado ?? null,
-            cupomDescontoPct: salvo.cupomDescontoPct ?? 0,
+            cupomAplicado: typeof salvo.cupomAplicado === "string" ? salvo.cupomAplicado : null,
+            cupomDescontoPct: Number.isFinite(pct) ? Math.min(90, Math.max(0, pct)) : 0,
           }));
-          return true;
+          return entram;
         } catch {
-          return false;
+          return -1; // sem acesso ao localStorage (diferente de esgotado)
         }
       };
 
@@ -2083,13 +2252,17 @@
             !window.opener.closed &&
             typeof window.opener.nordzAdicionarNaSacola === "function"
           ) {
-            window.opener.nordzAdicionarNaSacola(
+            const entraram = window.opener.nordzAdicionarNaSacola(
               produtoAtual.id,
               tamanhoEscolhido,
               quantidade,
               { silencioso: comprarAgora }
             );
-            viaLoja = true;
+            viaLoja = entraram !== 0;
+            if (!viaLoja) {
+              mostrarStatus(`⚠️ ${produtoAtual.nome} (tam. ${tamanhoEscolhido}) está esgotado ou já está no limite do estoque na sua BAG.`, true);
+              return;
+            }
             if (comprarAgora && typeof window.opener.nordzAbrirSacola === "function") {
               window.opener.nordzAbrirSacola();
               window.opener.focus();
@@ -2106,9 +2279,15 @@
           return;
         }
         // Sem opener (aba aberta solta): salva no localStorage e avisa pra voltar.
-        if (salvarNaSacolaLocal()) {
+        const salvas = salvarNaSacolaLocal();
+        if (salvas > 0) {
           mostrarStatus(
             `✅ ${produtoAtual.nome} (tam. ${tamanhoEscolhido}) foi salvo na BAG. Volte à aba da loja para ver e finalizar.`
+          );
+        } else if (salvas === 0) {
+          mostrarStatus(
+            `⚠️ ${produtoAtual.nome} (tam. ${tamanhoEscolhido}) está esgotado ou já está no limite do estoque na sua BAG.`,
+            true
           );
         } else {
           mostrarStatus(
@@ -2138,7 +2317,7 @@
               <p class="categoria">${escaparHtml(nomeCategoria(p.categoria))}${p.novo ? " · lançamento" : ""}</p>
               <h1>${escaparHtml(p.nome)}</h1>
               <p class="avaliacao">${estrelas(p.avaliacao)}
-                <span>${p.avaliacao.toFixed(1)} (${p.avaliacoes} avaliações)</span></p>
+                <span>${Number(p.avaliacao).toFixed(1)} (${p.avaliacoes} avaliações)</span></p>
               ${p.precoAntigo ? `<p class="preco-antigo">${formatarPreco(p.precoAntigo)}${pct ? ` (-${pct}%)` : ""}</p>` : ""}
               <p class="preco">${formatarPreco(p.preco)}</p>
               <p class="parcelas">em até 10x de ${formatarPreco(p.preco / 10)} sem juros</p>
@@ -2188,7 +2367,10 @@
         }
         const botaoQtd = evento.target.closest("[data-qtd]");
         if (botaoQtd) {
-          quantidade = Math.max(1, Math.min(10, quantidade + Number(botaoQtd.dataset.qtd)));
+          const disponivel = produtoAtual.estoque
+            ? Math.max(1, Math.trunc(Number(produtoAtual.estoque[tamanhoEscolhido] ?? 0)) || 1)
+            : 10;
+          quantidade = Math.max(1, Math.min(10, disponivel, quantidade + Number(botaoQtd.dataset.qtd)));
           $("#quantidade-atual").textContent = quantidade;
           return;
         }
@@ -2234,7 +2416,7 @@
       const dados = JSON.stringify({
         PRODUTOS: PRODUTOS.map((item) => ({ ...item, imagem: urlFoto(item.imagem) })),
         CATEGORIAS,
-      }).replace(/</g, "\\u003c");
+      }).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
       return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -2353,7 +2535,7 @@
   <main id="conteudo"></main>
   <script>
     Object.assign(globalThis, ${dados});
-    globalThis.PRODUTO_INICIAL_ID = ${produto.id};
+    globalThis.PRODUTO_INICIAL_ID = ${JSON.stringify(produto.id)};
     globalThis.FRETE_GRATIS_A_PARTIR_DE = ${FRETE_GRATIS_A_PARTIR_DE};
     globalThis.CHAVE_SACOLA = ${JSON.stringify(CHAVE_SACOLA)};
     (${scriptPaginaProduto.toString()})();
@@ -2391,17 +2573,11 @@
       estado.tamanhoEscolhido = tamanhoDoCard(p); // já pula tamanho esgotado
       estado.quantidadeModal = 1;
       desenharModal();
-      $("#modal-produto").classList.add("aberto");
-      $("#fundo-escuro").classList.add("aberto");
-      $("#modal-fechar").focus();
+      abrirCamada("#modal-produto", "#modal-fechar");
     };
 
     const fecharDetalhe = () => {
-      $("#modal-produto").classList.remove("aberto");
-      if (!$("#painel-carrinho").classList.contains("aberto") &&
-          !$("#modal-checkout").classList.contains("aberto")) {
-        $("#fundo-escuro").classList.remove("aberto");
-      }
+      fecharCamada("#modal-produto");
       estado.produtoAberto = null;
     };
 
@@ -2414,22 +2590,22 @@
 
       $("#modal-conteudo").innerHTML = `
         <div class="modal-grade">
-          <div class="modal-foto"><img src="${urlFoto(p.imagem)}" alt="${p.nome}"></div>
+          <div class="modal-foto"><img src="${escaparHtml(urlFoto(p.imagem))}" alt="${escaparHtml(p.nome)}"></div>
           <div class="modal-info">
-            <p class="produto-categoria">${nomeCategoria(p.categoria)}${p.novo ? " · lançamento" : ""}</p>
-            <h2 id="modal-nome">${p.nome}</h2>
-            <p class="avaliacao">${estrelas(p.avaliacao)} <span>${p.avaliacao.toFixed(1)} (${p.avaliacoes} avaliações)</span></p>
+            <p class="produto-categoria">${escaparHtml(nomeCategoria(p.categoria))}${p.novo ? " · lançamento" : ""}</p>
+            <h2 id="modal-nome">${escaparHtml(p.nome)}</h2>
+            <p class="avaliacao">${estrelas(p.avaliacao)} <span>${Number(p.avaliacao).toFixed(1)} (${p.avaliacoes} avaliações)</span></p>
             ${p.precoAntigo ? `<p class="preco-antigo">${formatarPreco(p.precoAntigo)} ${pct ? `(-${pct}%)` : ""}</p>` : ""}
             <p class="preco">${formatarPreco(p.preco)}</p>
             <p class="parcelas">em até 10x de ${formatarPreco(p.preco / 10)} sem juros</p>
-            <p class="modal-descricao">${p.descricao}</p>
+            <p class="modal-descricao">${escaparHtml(p.descricao)}</p>
 
-            <p class="rotulo">Tamanho: <span id="tamanho-atual">${estado.tamanhoEscolhido}</span></p>
+            <p class="rotulo">Tamanho: <span id="tamanho-atual">${escaparHtml(estado.tamanhoEscolhido)}</span></p>
             <div class="tamanhos" role="group" aria-label="Escolher tamanho">
               ${p.tamanhos.map((t) => `
                 <button type="button" class="tamanho ${t === estado.tamanhoEscolhido ? "selecionado" : ""} ${tamanhoEsgotado(p, t) ? "esgotado" : ""}"
-                        data-tamanho="${t}" aria-pressed="${t === estado.tamanhoEscolhido}"
-                        ${tamanhoEsgotado(p, t) ? 'disabled title="Esgotado"' : ""}>${t}${tamanhoEsgotado(p, t) ? " · esgotado" : ""}</button>`).join("")}
+                        data-tamanho="${escaparHtml(t)}" aria-pressed="${t === estado.tamanhoEscolhido}"
+                        ${tamanhoEsgotado(p, t) ? 'disabled title="Esgotado"' : ""}>${escaparHtml(t)}${tamanhoEsgotado(p, t) ? " · esgotado" : ""}</button>`).join("")}
             </div>
 
             <p class="rotulo">Quantidade</p>
@@ -2452,8 +2628,8 @@
             <div class="parecidos-grade">
               ${parecidos.map((outro) => `
                 <button type="button" class="parecido" data-parecido="${outro.id}">
-                  <img src="${urlFoto(outro.imagem)}" alt="${outro.nome}" loading="lazy">
-                  <div><strong>${outro.nome}</strong><span>${formatarPreco(outro.preco)}</span></div>
+                  <img src="${escaparHtml(urlFoto(outro.imagem))}" alt="${escaparHtml(outro.nome)}" loading="lazy">
+                  <div><strong>${escaparHtml(outro.nome)}</strong><span>${formatarPreco(outro.preco)}</span></div>
                 </button>`).join("")}
             </div>
           </div>` : ""}`;
@@ -2467,24 +2643,35 @@
       const botaoTamanho = evento.target.closest("[data-tamanho]");
       if (botaoTamanho) {
         estado.tamanhoEscolhido = botaoTamanho.dataset.tamanho;
+        estado.quantidadeModal = Math.min(
+          estado.quantidadeModal,
+          Math.max(1, Math.min(10, estoqueDisponivel(p, estado.tamanhoEscolhido)))
+        );
         desenharModal();
+        [...document.querySelectorAll("#modal-conteudo [data-tamanho]")]
+          .find((el) => el.dataset.tamanho === estado.tamanhoEscolhido)?.focus();
         return;
       }
       const botaoQtd = evento.target.closest("[data-qtd]");
       if (botaoQtd) {
-        estado.quantidadeModal = Math.max(1, Math.min(10, estado.quantidadeModal + Number(botaoQtd.dataset.qtd)));
+        const limite = Math.max(1, Math.min(10, estoqueDisponivel(p, estado.tamanhoEscolhido)));
+        estado.quantidadeModal = Math.max(1, Math.min(limite, estado.quantidadeModal + Number(botaoQtd.dataset.qtd)));
         $("#quantidade-atual").textContent = estado.quantidadeModal;
         return;
       }
       if (evento.target.closest("#modal-adicionar")) {
-        adicionarNaSacola(p.id, estado.tamanhoEscolhido, estado.quantidadeModal);
-        fecharDetalhe();
+        if (adicionarNaSacola(p.id, estado.tamanhoEscolhido, estado.quantidadeModal) > 0) {
+          fecharDetalhe();
+        }
         return;
       }
       if (evento.target.closest("#modal-comprar-agora")) {
-        adicionarNaSacola(p.id, estado.tamanhoEscolhido, estado.quantidadeModal, { silencioso: true });
-        fecharDetalhe();
-        abrirCarrinho();
+        const jaTinha = estado.sacola.some((item) => item.id === p.id && item.tamanho === estado.tamanhoEscolhido);
+        const entraram = adicionarNaSacola(p.id, estado.tamanhoEscolhido, estado.quantidadeModal, { silencioso: true });
+        if (entraram > 0 || jaTinha) {
+          fecharDetalhe();
+          abrirCarrinho();
+        }
         return;
       }
       const parecido = evento.target.closest("[data-parecido]");
@@ -2516,31 +2703,94 @@
     const carregarSacola = () => {
       try {
         const salvo = JSON.parse(localStorage.getItem(CHAVE_SACOLA) ?? "null");
-        if (!salvo) return;
-        estado.sacola = (salvo.sacola ?? []).filter((item) => produtoPorId(item.id));
-        estado.cupomAplicado = salvo.cupomAplicado || null;
-        estado.cupomDescontoPct = Number(salvo.cupomDescontoPct)
-          || CUPONS_LOCAIS[estado.cupomAplicado] || 0;
+        if (!salvo || typeof salvo !== "object") return;
+        // NAO filtra por produto aqui: a API ainda nao respondeu e o
+        // catalogo local e o de exemplo — item de produto real (id fora
+        // da demo) era apagado no reload. Quem confere e o
+        // reconciliarSacola(), depois que o catalogo definitivo chega.
+        // Aqui so entra item bem-formado: quantidade inteira 1..50,
+        // duplicados somados. Quantidade negativa/quebrada e cupom de
+        // 999% (storage corrompido) geravam total negativo.
+        const porChave = new Map();
+        for (const item of Array.isArray(salvo.sacola) ? salvo.sacola : []) {
+          const id = Number(item?.id);
+          const tamanho = typeof item?.tamanho === "string" ? item.tamanho : "";
+          const quantidade = item?.quantidade;
+          if (!Number.isFinite(id) || !tamanho ||
+              !Number.isInteger(quantidade) || quantidade < 1) continue;
+          const chave = `${id}\u0000${tamanho}`;
+          const anterior = porChave.get(chave);
+          if (anterior) anterior.quantidade = Math.min(50, anterior.quantidade + quantidade);
+          else porChave.set(chave, { id, tamanho, quantidade: Math.min(50, quantidade) });
+        }
+        estado.sacola = [...porChave.values()];
+        estado.cupomAplicado = typeof salvo.cupomAplicado === "string" && salvo.cupomAplicado
+          ? salvo.cupomAplicado : null;
+        const pct = Number(salvo.cupomDescontoPct);
+        estado.cupomDescontoPct = Number.isFinite(pct) && pct > 0
+          ? Math.min(90, pct)
+          : (CUPONS_LOCAIS[estado.cupomAplicado] || 0);
         if (!estado.cupomDescontoPct) estado.cupomAplicado = null;
+        if (estado.cupomAplicado) $("#campo-cupom").value = estado.cupomAplicado;
       } catch { /* dados antigos/inválidos: começa com a sacola vazia */ }
     };
 
+    // Depois que o catalogo definitivo chega (API ou demo): tira item
+    // de produto/tamanho que nao existe mais e corta a quantidade no
+    // estoque atual. Devolve true se mexeu em alguma coisa.
+    const reconciliarSacola = () => {
+      const antes = JSON.stringify(estado.sacola);
+      estado.sacola = estado.sacola.flatMap((item) => {
+        const produto = produtoPorId(item.id);
+        if (!produto || !produto.tamanhos.includes(item.tamanho)) return [];
+        const quantidade = Math.min(item.quantidade, 50, estoqueDisponivel(produto, item.tamanho));
+        return quantidade >= 1 ? [{ ...item, quantidade }] : [];
+      });
+      const mexeu = JSON.stringify(estado.sacola) !== antes;
+      if (mexeu) salvarSacola();
+      return mexeu;
+    };
+
+    // Devolve quantas unidades entraram de verdade (respeita o estoque
+    // do tamanho e o teto de 50/item que o backend aceita). Antes dava
+    // pra por 4 unidades de um tamanho com estoque 1 e so o servidor
+    // recusava no fim do checkout.
     const adicionarNaSacola = (id, tamanho, quantidade = 1, { silencioso = false } = {}) => {
+      const produto = produtoPorId(id);
+      const pedidas = Math.trunc(Number(quantidade));
+      if (!produto || !produto.tamanhos.includes(tamanho) || !(pedidas >= 1)) return 0;
       const existente = estado.sacola.find((item) => item.id === id && item.tamanho === tamanho);
-      if (existente) existente.quantidade += quantidade;
-      else estado.sacola.push({ id, tamanho, quantidade });
+      const limite = Math.min(50, estoqueDisponivel(produto, tamanho));
+      const entram = Math.max(0, Math.min(pedidas, limite - (existente?.quantidade ?? 0)));
+      if (!entram) {
+        mostrarToast(limite === 0
+          ? `⚠️ ${produto.nome} (tam. ${tamanho}) está esgotado.`
+          : `⚠️ Só restam ${limite} un. de ${produto.nome} (tam. ${tamanho}) — sua BAG já está no limite.`);
+        return 0;
+      }
+      if (existente) existente.quantidade += entram;
+      else estado.sacola.push({ id, tamanho, quantidade: entram });
       salvarSacola();
       atualizarCarrinho();
       if (!silencioso) {
-        const { nome } = produtoPorId(id);
-        mostrarToast(`✅ ${nome} (tam. ${tamanho}) entrou na BAG`);
+        mostrarToast(entram < pedidas
+          ? `✅ Entraram ${entram} un. de ${produto.nome} (tam. ${tamanho}) — era o que restava no estoque.`
+          : `✅ ${produto.nome} (tam. ${tamanho}) entrou na BAG`);
       }
+      return entram;
     };
 
     const mudarQuantidade = (id, tamanho, delta) => {
       const item = estado.sacola.find((i) => i.id === id && i.tamanho === tamanho);
       if (!item) return;
-      item.quantidade += delta;
+      const produto = produtoPorId(id);
+      const limite = produto ? Math.min(50, estoqueDisponivel(produto, tamanho)) : 50;
+      const nova = item.quantidade + delta;
+      if (nova > limite) {
+        mostrarToast(`⚠️ Só restam ${limite} un. de ${produto.nome} (tam. ${tamanho}).`);
+        return;
+      }
+      item.quantidade = nova;
       if (item.quantidade <= 0) {
         estado.sacola = estado.sacola.filter((i) => i !== item);
       }
@@ -2555,10 +2805,13 @@
     };
 
     const calcularTotais = () => {
-      const subtotal = estado.sacola.reduce(
+      // Item ainda nao reconciliado (API carregando) nao entra na conta
+      // nem derruba a tela com produto undefined.
+      const conhecidos = estado.sacola.filter((item) => produtoPorId(item.id));
+      const subtotal = conhecidos.reduce(
         (soma, item) => soma + produtoPorId(item.id).preco * item.quantidade, 0);
       const desconto = estado.cupomAplicado ? subtotal * (estado.cupomDescontoPct / 100) : 0;
-      const frete = estado.sacola.length === 0
+      const frete = conhecidos.length === 0
         ? 0
         : (subtotal - desconto >= FRETE_GRATIS_A_PARTIR_DE ? 0 : FRETE_PADRAO);
       return { subtotal, desconto, frete, total: subtotal - desconto + frete };
@@ -2566,33 +2819,34 @@
 
     const atualizarCarrinho = () => {
       const { subtotal, desconto, frete, total } = calcularTotais();
-      const totalItens = estado.sacola.reduce((soma, item) => soma + item.quantidade, 0);
+      const conhecidos = estado.sacola.filter((item) => produtoPorId(item.id));
+      const totalItens = conhecidos.reduce((soma, item) => soma + item.quantidade, 0);
       $("#contador-sacola").textContent = totalItens;
 
       // Itens
-      $("#itens-carrinho").innerHTML = estado.sacola.length === 0
+      $("#itens-carrinho").innerHTML = conhecidos.length === 0
         ? `<div class="carrinho-vazio">
              <div class="icone">🛍️</div>
              <h3>Sua BAG está vazia</h3>
              <p>Escolha uma peça da coleção.<br>Frete grátis a partir de ${formatarPreco(FRETE_GRATIS_A_PARTIR_DE)}.</p>
            </div>`
-        : estado.sacola.map((item) => {
+        : conhecidos.map((item) => {
             const p = produtoPorId(item.id);
             return `
               <div class="item-carrinho">
-                <img src="${urlFoto(p.imagem)}" alt="${p.nome}">
+                <img src="${escaparHtml(urlFoto(p.imagem))}" alt="${escaparHtml(p.nome)}">
                 <div class="item-info">
-                  <h3>${p.nome}</h3>
-                  <p class="item-detalhe">${nomeCategoria(p.categoria)} · Tamanho ${item.tamanho} · ${formatarPreco(p.preco)} cada</p>
+                  <h3>${escaparHtml(p.nome)}</h3>
+                  <p class="item-detalhe">${escaparHtml(nomeCategoria(p.categoria))} · Tamanho ${escaparHtml(item.tamanho)} · ${formatarPreco(p.preco)} cada</p>
                   <div class="item-linha">
                     <span class="item-qtd">
-                      <button type="button" data-mudar="${item.id}|${item.tamanho}|-1" aria-label="Diminuir">−</button>
+                      <button type="button" data-mudar-id="${item.id}" data-mudar-tamanho="${escaparHtml(item.tamanho)}" data-mudar-delta="-1" aria-label="Diminuir">−</button>
                       <strong>${item.quantidade}</strong>
-                      <button type="button" data-mudar="${item.id}|${item.tamanho}|1" aria-label="Aumentar">+</button>
+                      <button type="button" data-mudar-id="${item.id}" data-mudar-tamanho="${escaparHtml(item.tamanho)}" data-mudar-delta="1" aria-label="Aumentar">+</button>
                     </span>
                     <strong>${formatarPreco(p.preco * item.quantidade)}</strong>
                   </div>
-                  <button type="button" class="item-remover" data-remover="${item.id}|${item.tamanho}">Remover</button>
+                  <button type="button" class="item-remover" data-remover-id="${item.id}" data-remover-tamanho="${escaparHtml(item.tamanho)}">Remover</button>
                 </div>
               </div>`;
           }).join("");
@@ -2600,7 +2854,7 @@
       // Barra do frete grátis
       const baseFrete = subtotal - desconto;
       const progresso = $("#frete-progresso");
-      if (estado.sacola.length === 0) {
+      if (conhecidos.length === 0) {
         progresso.innerHTML = `🚚 Frete grátis em compras a partir de <strong>${formatarPreco(FRETE_GRATIS_A_PARTIR_DE)}</strong>.`;
       } else if (frete === 0) {
         progresso.innerHTML = `🎉 Você ganhou <strong>frete grátis</strong>!<div class="frete-barra"><span style="width:100%"></span></div>`;
@@ -2614,87 +2868,118 @@
       $("#subtotal-carrinho").textContent = formatarPreco(subtotal);
       $("#linha-desconto").classList.toggle("escondido", desconto === 0);
       $("#desconto-carrinho").textContent = `− ${formatarPreco(desconto)}`;
-      $("#linha-frete").classList.toggle("frete-gratis", estado.sacola.length > 0 && frete === 0);
+      $("#linha-frete").classList.toggle("frete-gratis", conhecidos.length > 0 && frete === 0);
       $("#frete-carrinho").textContent =
-        estado.sacola.length === 0 ? "—" : frete === 0 ? "GRÁTIS" : formatarPreco(frete);
+        conhecidos.length === 0 ? "—" : frete === 0 ? "GRÁTIS" : formatarPreco(frete);
       $("#total-carrinho").textContent = formatarPreco(total);
       $("#parcelas-carrinho").textContent = total > 0
         ? `ou em até 10x de ${formatarPreco(total / 10)} sem juros`
         : "";
-      $("#botao-finalizar").disabled = estado.sacola.length === 0;
+      $("#botao-finalizar").disabled = conhecidos.length === 0 || estado.catalogoCarregando;
     };
 
     // Cliques nos itens da sacola
     $("#itens-carrinho").addEventListener("click", (evento) => {
-      const mudar = evento.target.closest("[data-mudar]");
+      const mudar = evento.target.closest("[data-mudar-id]");
       if (mudar) {
-        const [id, tamanho, delta] = mudar.dataset.mudar.split("|");
-        mudarQuantidade(Number(id), tamanho, Number(delta));
+        mudarQuantidade(Number(mudar.dataset.mudarId), mudar.dataset.mudarTamanho, Number(mudar.dataset.mudarDelta));
+        [...document.querySelectorAll("[data-mudar-id]")]
+          .find((el) => el.dataset.mudarId === mudar.dataset.mudarId &&
+                        el.dataset.mudarTamanho === mudar.dataset.mudarTamanho &&
+                        el.dataset.mudarDelta === mudar.dataset.mudarDelta)?.focus();
         return;
       }
-      const remover = evento.target.closest("[data-remover]");
+      const remover = evento.target.closest("[data-remover-id]");
       if (remover) {
-        const [id, tamanho] = remover.dataset.remover.split("|");
-        removerDaSacola(Number(id), tamanho);
+        removerDaSacola(Number(remover.dataset.removerId), remover.dataset.removerTamanho);
+        $("#carrinho-fechar").focus();
       }
     });
 
     // Abrir/fechar o drawer
-    const abrirCarrinho = () => {
-      $("#painel-carrinho").classList.add("aberto");
-      $("#fundo-escuro").classList.add("aberto");
-      $("#carrinho-fechar").focus();
-    };
-    const fecharCarrinho = () => {
-      $("#painel-carrinho").classList.remove("aberto");
-      if (!$("#modal-produto").classList.contains("aberto") &&
-          !$("#modal-checkout").classList.contains("aberto")) {
-        $("#fundo-escuro").classList.remove("aberto");
-      }
-    };
+    const abrirCarrinho = () => abrirCamada("#painel-carrinho", "#carrinho-fechar");
+    const fecharCarrinho = () => fecharCamada("#painel-carrinho");
     $("#botao-sacola").addEventListener("click", abrirCarrinho);
     $("#carrinho-fechar").addEventListener("click", fecharCarrinho);
     $("#botao-continuar").addEventListener("click", fecharCarrinho);
-    $("#fundo-escuro").addEventListener("click", () => {
-      fecharCarrinho(); fecharDetalhe(); fecharCheckout();
-    });
+
+    // Camada de cima pra baixo: checkout > modal do produto > sacola.
+    // Esc/clique no fundo fecham SO ela (antes fechavam tudo de uma vez)
+    // e o Tab fica preso dentro dela enquanto estiver aberta.
+    const camadaSuperior = () => {
+      if ($("#modal-checkout").classList.contains("aberto")) return ["#modal-checkout", fecharCheckout];
+      if ($("#modal-produto").classList.contains("aberto")) return ["#modal-produto", fecharDetalhe];
+      if ($("#painel-carrinho").classList.contains("aberto")) return ["#painel-carrinho", fecharCarrinho];
+      return null;
+    };
+    $("#fundo-escuro").addEventListener("click", () => camadaSuperior()?.[1]());
     document.addEventListener("keydown", (evento) => {
-      if (evento.key === "Escape") { fecharCarrinho(); fecharDetalhe(); fecharCheckout(); }
+      const superior = camadaSuperior();
+      if (!superior) return;
+      if (evento.key === "Escape") { superior[1](); return; }
+      if (evento.key !== "Tab") return;
+      const focaveis = [...$(superior[0]).querySelectorAll(
+        'button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])'
+      )].filter((el) => el.getClientRects().length > 0 || el === document.activeElement);
+      if (!focaveis.length) return;
+      const primeiro = focaveis[0];
+      const ultimo = focaveis[focaveis.length - 1];
+      if (evento.shiftKey && document.activeElement === primeiro) {
+        evento.preventDefault(); ultimo.focus();
+      } else if (!evento.shiftKey && document.activeElement === ultimo) {
+        evento.preventDefault(); primeiro.focus();
+      } else if (!$(superior[0]).contains(document.activeElement)) {
+        evento.preventDefault(); primeiro.focus();
+      }
     });
 
     // Cupom: com o backend ligado, quem valida é a API (cupons criados
     // no ADM valem aqui). Desligado, cai pro cupom local BEMVINDO10.
+    let cupomTentativa = 0;
     $("#form-cupom").addEventListener("submit", async (evento) => {
       evento.preventDefault();
       const codigo = $("#campo-cupom").value.trim().toUpperCase();
       const mensagem = $("#mensagem-cupom");
-      if (!codigo) return;
-      const aplicar = (pct) => {
+      const botao = evento.target.querySelector('button[type="submit"]');
+      if (!codigo || botao.disabled) return;
+      const tentativa = ++cupomTentativa;
+      botao.disabled = true;
+      const aplicar = (pctBruto) => {
+        const pct = Number(pctBruto);
+        // Percentual fora de 1..90 (resposta quebrada) nao vira desconto
+        if (!(pct > 0 && pct <= 90)) { recusar("Não consegui validar esse cupom agora. Tente de novo."); return; }
         estado.cupomAplicado = codigo;
         estado.cupomDescontoPct = pct;
         mensagem.textContent = `🎉 Cupom ${codigo} aplicado: ${pct}% OFF no subtotal.`;
         mensagem.className = "sucesso";
       };
       const recusar = (texto) => {
-        estado.cupomAplicado = null;
-        estado.cupomDescontoPct = 0;
+        // Cupom errado nao apaga um cupom bom ja aplicado; so limpa se
+        // o recusado for o proprio cupom que estava valendo.
+        if (estado.cupomAplicado === codigo) {
+          estado.cupomAplicado = null;
+          estado.cupomDescontoPct = 0;
+        }
         mensagem.textContent = texto;
         mensagem.className = "erro";
       };
       try {
-        const resposta = await fetch(`${URL_BACKEND}/api/cupons/validar`, {
+        const resposta = await fetchComPrazo(`${URL_BACKEND}/api/cupons/validar`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ codigo, subtotal: calcularTotais().subtotal }),
-          signal: AbortSignal.timeout(2500),
-        });
+        }, 8000);
         const corpo = await resposta.json().catch(() => ({}));
+        if (tentativa !== cupomTentativa) return; // resposta velha, ignora
         if (resposta.ok) aplicar(corpo.descontoPct);
         else recusar(corpo.erro || "Cupom inválido. Dica: tente BEMVINDO10 😉");
       } catch {
+        if (tentativa !== cupomTentativa) return;
         // Backend desligado: modo demonstração com o cupom local
         if (codigo in CUPONS_LOCAIS) aplicar(CUPONS_LOCAIS[codigo]);
         else recusar("Cupom inválido. Dica: tente BEMVINDO10 😉");
+      } finally {
+        if (tentativa === cupomTentativa) botao.disabled = false;
       }
       salvarSacola();
       atualizarCarrinho();
@@ -2753,7 +3038,18 @@
     };
 
     // Validações (amigáveis, em português)
-    const emailValido = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+    const emailValido = (v) => {
+      const email = String(v ?? "").trim();
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) &&
+        !email.includes("..") && !email.startsWith(".") && !email.includes("@.");
+    };
+    // Telefone BR: DDD valido + fixo (10) ou celular com 9 na frente (11)
+    const telefoneValido = (v) => {
+      const d = soDigitos(v);
+      if (d.length !== 10 && d.length !== 11) return false;
+      if (Number(d.slice(0, 2)) < 11) return false;
+      return d.length === 10 || d[2] === "9";
+    };
     const cpfValido = (v) => {
       const d = soDigitos(v);
       if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
@@ -2769,6 +3065,7 @@
     const cartaoValido = (v) => {
       const d = soDigitos(v);
       if (d.length < 13 || d.length > 19) return false;
+      if (/^(\d)\1+$/.test(d)) return false; // 000...0 passava no Luhn (soma 0)
       let soma = 0;
       [...d].reverse().forEach((n, i) => {
         let numero = Number(n);
@@ -2779,11 +3076,11 @@
     };
     const bandeiraCartao = (v) => {
       const d = soDigitos(v);
-      if (/^4/.test(d)) return "Visa";
-      if (/^(5[1-5]|2[2-7])/.test(d)) return "Mastercard";
-      if (/^3[47]/.test(d)) return "Amex";
       if (/^(4011|4312|4389|4514|4576|5041|5066|5067|5090|6277|6362|6363|650|6516|6550)/.test(d)) return "Elo";
       if (/^(606282|3841)/.test(d)) return "Hipercard";
+      if (/^4/.test(d)) return "Visa";
+      if (/^(5[1-5]|222[1-9]|22[3-9]\d|2[3-6]\d\d|27[01]\d|2720)/.test(d)) return "Mastercard";
+      if (/^3[47]/.test(d)) return "Amex";
       return d.length >= 4 ? "Cartão" : "";
     };
     const validadeValida = (v) => {
@@ -2791,6 +3088,7 @@
       if (!mes || mes < 1 || mes > 12 || !ano) return false;
       const agora = new Date();
       const anoAtual = agora.getFullYear() % 100;
+      if (ano > anoAtual + 20) return false; // 12/99 nao e validade de verdade
       return ano > anoAtual || (ano === anoAtual && mes >= agora.getMonth() + 1);
     };
 
@@ -2818,6 +3116,18 @@
       return opcoes;
     };
 
+    // Se o total caiu (cupom, item removido), 10x pode deixar de caber
+    // na parcela minima: corta pra maior opcao valida em vez de mostrar
+    // um parcelamento que o servidor recusaria no fim.
+    const ajustarParcelas = () => {
+      const { total, descontoPix } = calcularCheckout();
+      const totalCartao = total + descontoPix; // cartao nao tem desconto Pix
+      const validas = opcoesParcelas(totalCartao).map((o) => o.quantidade);
+      if (!validas.includes(checkout.pagamento.parcelas)) {
+        checkout.pagamento.parcelas = validas.at(-1);
+      }
+    };
+
     // Totais do checkout: subtotal, cupom, Pix, frete escolhido e total
     const calcularCheckout = () => {
       const { subtotal, desconto } = calcularTotais();
@@ -2829,14 +3139,16 @@
       return { subtotal, desconto, descontoPix, frete, total, opcaoFrete: opcao };
     };
 
-    const itensResumoHtml = () => estado.sacola.map((item) => {
+    const itensResumoHtml = () => estado.sacola
+      .filter((item) => produtoPorId(item.id))
+      .map((item) => {
       const p = produtoPorId(item.id);
       return `
         <div class="checkout-resumo-item">
-          <img src="${urlFoto(p.imagem)}" alt="">
+          <img src="${escaparHtml(urlFoto(p.imagem))}" alt="">
           <div class="info">
-            <strong>${p.nome}</strong>
-            <span>Tam. ${item.tamanho} · ${item.quantidade}x ${formatarPreco(p.preco)}</span>
+            <strong>${escaparHtml(p.nome)}</strong>
+            <span>Tam. ${escaparHtml(item.tamanho)} · ${item.quantidade}x ${formatarPreco(p.preco)}</span>
           </div>
           <strong>${formatarPreco(p.preco * item.quantidade)}</strong>
         </div>`;
@@ -2850,7 +3162,7 @@
         <div class="checkout-resumo-itens">${itensResumoHtml()}</div>
         <div class="resumo">
           <div class="resumo-linha"><span>Subtotal</span><strong>${formatarPreco(subtotal)}</strong></div>
-          ${desconto ? `<div class="resumo-linha desconto"><span>Desconto (${estado.cupomAplicado})</span><strong>− ${formatarPreco(desconto)}</strong></div>` : ""}
+          ${desconto ? `<div class="resumo-linha desconto"><span>Desconto (${escaparHtml(estado.cupomAplicado)})</span><strong>− ${formatarPreco(desconto)}</strong></div>` : ""}
           ${descontoPix ? `<div class="resumo-linha desconto"><span>Desconto Pix (5%)</span><strong>− ${formatarPreco(descontoPix)}</strong></div>` : ""}
           <div class="resumo-linha ${frete === 0 ? "frete-gratis" : ""}">
             <span>Frete (${opcaoFrete.nome.toLowerCase()})</span>
@@ -2938,7 +3250,12 @@
     const etapaPagamentoHtml = () => {
       const { total, descontoPix } = calcularCheckout();
       const { tipo, parcelas } = checkout.pagamento;
-      const opcoes = opcoesParcelas(total);
+      // Total de cada forma: Pix tem 5% OFF, cartao/boleto nao.
+      // Antes, com Pix selecionado o cartao mostrava parcela do total
+      // com desconto, e com cartao selecionado o Pix mostrava preco cheio.
+      const totalSemPix = total + descontoPix;
+      const totalPix = tipo === "pix" ? total : totalSemPix - (calcularTotais().subtotal - calcularTotais().desconto) * DESCONTO_PIX;
+      const opcoes = opcoesParcelas(totalSemPix);
       const bandeira = bandeiraCartao(checkout.pagamento.numero);
       return `
       <h3>Pagamento</h3>
@@ -2948,9 +3265,9 @@
           <span class="radio-visual" aria-hidden="true"></span>
           <span class="opcao-texto">
             <strong>Pix <span class="selo-pagamento">5% OFF</span></strong>
-            <span>Aprovação na hora. Você economiza ${formatarPreco(descontoPix || (calcularTotais().subtotal - calcularTotais().desconto) * DESCONTO_PIX)}.</span>
+            <span>Aprovação na hora. Você economiza ${formatarPreco((calcularTotais().subtotal - calcularTotais().desconto) * DESCONTO_PIX)}.</span>
           </span>
-          <span class="opcao-preco">${formatarPreco(tipo === "pix" ? total : total + descontoPix)}</span>
+          <span class="opcao-preco">${formatarPreco(totalPix)}</span>
         </button>
         <button type="button" class="opcao-escolha ${tipo === "cartao" ? "selecionada" : ""}"
                 data-pagamento="cartao" role="radio" aria-checked="${tipo === "cartao"}">
@@ -2968,7 +3285,7 @@
             <strong>Boleto bancário</strong>
             <span>Vencimento em 2 dias úteis. O pedido é separado após a confirmação.</span>
           </span>
-          <span class="opcao-preco">${formatarPreco(tipo === "boleto" ? total : total + descontoPix)}</span>
+          <span class="opcao-preco">${formatarPreco(totalSemPix)}</span>
         </button>
       </div>
 
@@ -3044,15 +3361,16 @@
       <p class="checkout-aviso">🧪 Isto é uma <strong>simulação</strong>: nenhum pagamento real será feito e nenhum dado sai do seu navegador${" "}— se o backend local estiver ligado, o pedido fica salvo nele e aparece no site ADM.</p>`;
     };
 
-    const desenharCheckout = () => {
+    const desenharCheckout = ({ focar = false } = {}) => {
       const { etapa, pedido } = checkout;
       if (pedido) { desenharConfirmacao(); return; }
+      ajustarParcelas();
       const conteudos = [etapaDadosHtml, etapaEntregaHtml, etapaPagamentoHtml, etapaRevisaoHtml];
       $("#checkout-conteudo").innerHTML = `
         <div class="checkout">
           <div class="checkout-topo">
             <p class="microtexto">[ CHECKOUT ] [ COLEÇÃO ÁRTICA 01 ]</p>
-            <h2 id="checkout-titulo">Finalizar compra</h2>
+            <h2 id="checkout-titulo" tabindex="-1">Finalizar compra</h2>
           </div>
           <ol class="checkout-etapas">
             ${ETAPAS_CHECKOUT.map((nome, i) => {
@@ -3086,8 +3404,12 @@
             </aside>
           </div>
         </div>`;
-      // Foco no primeiro campo da etapa (acessibilidade)
-      $("#checkout-conteudo").querySelector(".checkout-painel input, .checkout-painel select, .checkout-painel button")?.focus();
+      // Foco no primeiro campo so ao abrir/trocar de etapa. Redesenho por
+      // clique em frete/pagamento nao rouba o foco (quem chamou devolve
+      // o foco pra opcao clicada).
+      if (focar) {
+        $("#checkout-conteudo").querySelector(".checkout-painel input, .checkout-painel select, .checkout-painel button")?.focus();
+      }
     };
 
     // Validação de cada etapa: devolve true se pode avançar
@@ -3097,7 +3419,7 @@
       if (etapa === 0) {
         if (dados.nome.trim().split(/\s+/).length < 2) erros.nome = "Digite seu nome completo.";
         if (!emailValido(dados.email)) erros.email = "Digite um e-mail válido, tipo voce@email.com.";
-        if (soDigitos(dados.telefone).length < 10) erros.telefone = "Digite um telefone com DDD, tipo (11) 99999-9999.";
+        if (!telefoneValido(dados.telefone)) erros.telefone = "Digite um telefone com DDD, tipo (11) 99999-9999.";
         if (dados.cpf && !cpfValido(dados.cpf)) erros.cpf = "Esse CPF não parece válido — confira os números.";
       }
       if (etapa === 1 && entrega.freteId !== "retirada") {
@@ -3119,27 +3441,44 @@
     };
 
     const abrirCheckout = () => {
-      if (estado.sacola.length === 0) return;
+      if (estado.catalogoCarregando) {
+        mostrarToast("❄️ Aguarde a coleção carregar pra finalizar.");
+        return;
+      }
+      if (!estado.sacola.some((item) => produtoPorId(item.id))) return;
+      reconciliarSacola();
+      atualizarCarrinho();
+      if (estado.sacola.length === 0) {
+        mostrarToast("⚠️ Os itens da sua BAG não estão mais disponíveis.");
+        return;
+      }
       checkout.pedido = null;
       checkout.etapa = 0;
       checkout.erros = {};
+      // Etapas validadas de uma compra anterior nao valem pra esta
+      // (sacola/total podem ter mudado): valida de novo no caminho.
+      checkout.etapasValidadas.clear();
       fecharCarrinho();
-      desenharCheckout();
-      $("#modal-checkout").classList.add("aberto");
-      $("#fundo-escuro").classList.add("aberto");
+      desenharCheckout({ focar: true });
+      abrirCamada("#modal-checkout");
+      $("#checkout-conteudo").querySelector(".checkout-painel input, .checkout-painel select, .checkout-painel button")?.focus();
     };
     const fecharCheckout = () => {
-      $("#modal-checkout").classList.remove("aberto");
-      if (!$("#modal-produto").classList.contains("aberto") &&
-          !$("#painel-carrinho").classList.contains("aberto")) {
-        $("#fundo-escuro").classList.remove("aberto");
+      // Confirmando: nao fecha no meio (a confirmacao apareceria numa
+      // tela escondida e a sacola ja teria sido limpa).
+      if (checkout.enviando) {
+        mostrarToast("⏳ Confirmando seu pedido, aguarde um instante…");
+        return;
       }
+      checkout.pagamento.cvv = ""; // CVV nao fica guardado ao fechar
+      fecharCamada("#modal-checkout");
     };
     $("#checkout-fechar").addEventListener("click", fecharCheckout);
     $("#botao-finalizar").addEventListener("click", abrirCheckout);
 
-    // Digitação: guarda no estado, aplica máscara e limpa o erro do campo
-    $("#checkout-conteudo").addEventListener("input", (evento) => {
+    // Digitação: guarda no estado, aplica máscara e limpa o erro do campo.
+    // "change" junto porque select (UF, parcelas) nem sempre dispara "input".
+    const aoEditarCheckout = (evento) => {
       const campo = evento.target;
       if (!campo.name) return;
       if (campo.dataset.mascara) campo.value = MASCARAS[campo.dataset.mascara](campo.value);
@@ -3165,7 +3504,9 @@
         campo.removeAttribute("aria-invalid");
         campo.closest(".campo")?.classList.remove("com-erro");
       }
-    });
+    };
+    $("#checkout-conteudo").addEventListener("input", aoEditarCheckout);
+    $("#checkout-conteudo").addEventListener("change", aoEditarCheckout);
 
     // Cliques do checkout: etapas, frete, pagamento, voltar, editar, copiar
     $("#checkout-conteudo").addEventListener("click", (evento) => {
@@ -3173,13 +3514,14 @@
       if (irEtapa && !irEtapa.disabled) {
         checkout.etapa = Number(irEtapa.dataset.irEtapa);
         checkout.erros = {};
-        desenharCheckout();
+        desenharCheckout({ focar: true });
         return;
       }
       const frete = evento.target.closest("[data-frete]");
       if (frete) {
         checkout.entrega.freteId = frete.dataset.frete;
         desenharCheckout();
+        document.querySelector(`[data-frete="${frete.dataset.frete}"]`)?.focus();
         return;
       }
       const pagamento = evento.target.closest("[data-pagamento]");
@@ -3193,12 +3535,13 @@
           checkout.pagamento.parcelas = validas.at(-1);
         }
         desenharCheckout();
+        document.querySelector(`[data-pagamento="${pagamento.dataset.pagamento}"]`)?.focus();
         return;
       }
       if (evento.target.closest("#checkout-voltar")) {
         checkout.etapa = Math.max(0, checkout.etapa - 1);
         checkout.erros = {};
-        desenharCheckout();
+        desenharCheckout({ focar: true });
         return;
       }
       if (evento.target.closest("#checkout-voltar-sacola")) {
@@ -3236,7 +3579,7 @@
         checkout.etapasValidadas.add(checkout.etapa);
         checkout.etapa++;
         checkout.erros = {};
-        desenharCheckout();
+        desenharCheckout({ focar: true });
         return;
       }
       confirmarPedido();
@@ -3292,12 +3635,9 @@
     // Tenta salvar no backend local; se estiver desligado, segue local.
     const enviarPedidoBackend = async (pedido) => {
       try {
-        const controle = new AbortController();
-        const timer = setTimeout(() => controle.abort(), 2500);
-        const resposta = await fetch(`${URL_BACKEND}/api/pedidos`, {
+        const resposta = await fetchComPrazo(`${URL_BACKEND}/api/pedidos`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          signal: controle.signal,
           body: JSON.stringify({
             itens: pedido.itens.map(({ id, tamanho, quantidade }) => ({ id, tamanho, quantidade })),
             cupom: pedido.cupomAplicado,
@@ -3310,33 +3650,53 @@
               finalCartao: pedido.pagamento.finalCartao,
             },
           }),
-        });
-        clearTimeout(timer);
+        }, 20000);
         if (!resposta.ok) {
           // Backend ligado mas recusou (ex.: tamanho esgotado, cupom
           // vencido): mostra o motivo e NÃO confirma localmente.
           const corpo = await resposta.json().catch(() => ({}));
           return { erroServidor: corpo.erro || "O servidor recusou o pedido." };
         }
-        return await resposta.json();
-      } catch {
+        const corpo = await resposta.json().catch(() => null);
+        if (!corpo || typeof corpo !== "object") {
+          // Servidor respondeu OK mas sem o pedido: ele pode ter salvo.
+          // Nao confirma como demo nem limpa a sacola no escuro.
+          return { erroServidor: "O servidor respondeu de um jeito inesperado. Confira no ADM se o pedido entrou antes de tentar de novo." };
+        }
+        return corpo;
+      } catch (erro) {
+        if (erro?.prazoEsgotado) {
+          // Demorou demais: o pedido PODE ter sido salvo no servidor.
+          // Confirmar como demo aqui duplicava pedido/estoque no ADM.
+          return { erroServidor: "O servidor demorou pra responder e o pedido pode ter sido salvo. Confira no ADM antes de tentar de novo." };
+        }
         return null; // backend desligado: modo demonstração local
       }
     };
 
     const confirmarPedido = async () => {
       if (checkout.enviando || estado.sacola.length === 0) return;
+      // Estoque/catalogo podem ter mudado com o checkout aberto
+      if (reconciliarSacola()) atualizarCarrinho();
+      if (estado.sacola.length === 0) {
+        mostrarToast("⚠️ Os itens da sua BAG não estão mais disponíveis.");
+        desenharCheckout();
+        return;
+      }
+      ajustarParcelas();
       // Revalida tudo antes de fechar (a pessoa pode ter editado algo)
       for (const etapa of [0, 1, 2]) {
         if (!validarEtapa(etapa)) {
           checkout.etapa = etapa;
           desenharCheckout();
+          $("#checkout-conteudo").querySelector('[aria-invalid="true"]')?.focus();
           mostrarToast("⚠️ Confira os campos destacados.");
           return;
         }
       }
       checkout.enviando = true;
       desenharCheckout();
+      $("#checkout-titulo")?.focus();
       const pedido = montarPedidoLocal();
       const salvo = await enviarPedidoBackend(pedido);
       if (salvo?.erroServidor) {
@@ -3347,14 +3707,35 @@
         return;
       }
       if (salvo?.numero) {
-        // O servidor recalcula tudo: usamos os valores dele na confirmação
+        // O servidor recalcula tudo: usamos os valores dele na confirmação,
+        // mas sem deixar resposta malformada quebrar a tela (campo que
+        // falta continua com o valor local).
+        const itensServidor = Array.isArray(salvo.itens) && salvo.itens.length
+          ? salvo.itens : pedido.itens;
         Object.assign(pedido, salvo, { salvoNoServidor: true });
-        pedido.itens = pedido.itens.map((item) => ({
-          ...item, produto: produtoPorId(item.id) ?? item.produto,
+        if (!pedido.dados?.nome) pedido.dados = { ...checkout.dados };
+        if (!pedido.entrega || typeof pedido.entrega !== "object") pedido.entrega = { ...checkout.entrega };
+        if (!pedido.pagamento?.tipo) {
+          pedido.pagamento = {
+            tipo: checkout.pagamento.tipo,
+            parcelas: checkout.pagamento.tipo === "cartao" ? checkout.pagamento.parcelas : 1,
+            bandeira: checkout.pagamento.tipo === "cartao" ? bandeiraCartao(checkout.pagamento.numero) : null,
+            finalCartao: checkout.pagamento.tipo === "cartao" ? soDigitos(checkout.pagamento.numero).slice(-4) : null,
+          };
+        }
+        pedido.itens = itensServidor.map((item) => ({
+          ...item,
+          produto: produtoPorId(item.id) ?? item.produto ??
+            { nome: item.nome ?? "Produto", preco: Number(item.precoUnitario) || 0 },
         }));
       }
       checkout.pedido = pedido;
       checkout.enviando = false;
+      // Cartao nao fica guardado pra proxima compra
+      checkout.pagamento.numero = "";
+      checkout.pagamento.cvv = "";
+      checkout.pagamento.nomeCartao = "";
+      checkout.etapasValidadas.clear();
       estado.sacola = [];
       estado.cupomAplicado = null;
       estado.cupomDescontoPct = 0;
@@ -3374,13 +3755,13 @@
       const textoPag = pagamento.tipo === "pix"
         ? `Pix à vista — ${formatarPreco(pedido.total)} (com 5% OFF)`
         : pagamento.tipo === "boleto"
-          ? `Boleto — ${formatarPreco(pedido.total)} (vencimento em ${pedido.vencimentoBoleto})`
-          : `${pagamento.bandeira || "Cartão"} •••• ${pagamento.finalCartao} — ${pagamento.parcelas}x de ${formatarPreco(pedido.total / pagamento.parcelas)} sem juros`;
+          ? `Boleto — ${formatarPreco(pedido.total)} (vencimento em ${escaparHtml(pedido.vencimentoBoleto ?? "")})`
+          : `${escaparHtml(pagamento.bandeira || "Cartão")} •••• ${escaparHtml(pagamento.finalCartao ?? "")} — ${pagamento.parcelas}x de ${formatarPreco(pedido.total / pagamento.parcelas)} sem juros`;
       $("#checkout-conteudo").innerHTML = `
         <div class="checkout checkout-confirmacao">
           <div class="icone">🎉</div>
-          <h2 id="checkout-titulo">Pedido confirmado!</h2>
-          <p>Número do pedido: <span class="numero">${pedido.numero}</span><br>
+          <h2 id="checkout-titulo" tabindex="-1">Pedido confirmado!</h2>
+          <p>Número do pedido: <span class="numero">${escaparHtml(pedido.numero)}</span><br>
           ${pedido.salvoNoServidor
             ? "💾 Pedido salvo no servidor local — já aparece no site ADM."
             : "🧪 Modo demonstração: backend desligado, pedido gerado só neste navegador."}</p>
@@ -3388,15 +3769,15 @@
           ${pedido.codigoPix ? `
             <div class="codigo-pagamento">
               <h4>⚡ Pague com Pix (simulado)</h4>
-              ${qrSimuladoHtml(pedido.codigoPix)}
-              <code>${pedido.codigoPix}</code>
-              <button type="button" class="botao-copiar-codigo" data-copiar="${pedido.codigoPix}">Copiar código Pix</button>
+              ${qrSimuladoHtml(String(pedido.codigoPix))}
+              <code>${escaparHtml(pedido.codigoPix)}</code>
+              <button type="button" class="botao-copiar-codigo" data-copiar="${escaparHtml(pedido.codigoPix)}">Copiar código Pix</button>
             </div>` : ""}
           ${pedido.codigoBoleto ? `
             <div class="codigo-pagamento">
-              <h4>🧾 Boleto (simulado) — vencimento em ${pedido.vencimentoBoleto}</h4>
-              <code>${pedido.codigoBoleto}</code>
-              <button type="button" class="botao-copiar-codigo" data-copiar="${pedido.codigoBoleto}">Copiar linha digitável</button>
+              <h4>🧾 Boleto (simulado) — vencimento em ${escaparHtml(pedido.vencimentoBoleto ?? "")}</h4>
+              <code>${escaparHtml(pedido.codigoBoleto)}</code>
+              <button type="button" class="botao-copiar-codigo" data-copiar="${escaparHtml(pedido.codigoBoleto)}">Copiar linha digitável</button>
             </div>` : ""}
 
           <div class="confirmacao-grade">
@@ -3404,11 +3785,11 @@
               <h4>📦 Itens</h4>
               ${pedido.itens.map((item) => `
                 <div class="resumo-linha">
-                  <span>${item.quantidade}x ${item.produto.nome} (tam. ${item.tamanho})</span>
-                  <strong>${formatarPreco(item.produto.preco * item.quantidade)}</strong>
+                  <span>${item.quantidade}x ${escaparHtml(item.produto?.nome ?? item.nome ?? "Produto")} (tam. ${escaparHtml(item.tamanho)})</span>
+                  <strong>${formatarPreco((item.produto?.preco ?? item.precoUnitario ?? 0) * item.quantidade)}</strong>
                 </div>`).join("")}
               <div class="resumo-linha"><span>Subtotal</span><strong>${formatarPreco(pedido.subtotal)}</strong></div>
-              ${pedido.desconto ? `<div class="resumo-linha desconto"><span>Desconto (${pedido.cupomAplicado})</span><strong>− ${formatarPreco(pedido.desconto)}</strong></div>` : ""}
+              ${pedido.desconto ? `<div class="resumo-linha desconto"><span>Desconto (${escaparHtml(pedido.cupomAplicado ?? "")})</span><strong>− ${formatarPreco(pedido.desconto)}</strong></div>` : ""}
               ${pedido.descontoPix ? `<div class="resumo-linha desconto"><span>Desconto Pix (5%)</span><strong>− ${formatarPreco(pedido.descontoPix)}</strong></div>` : ""}
               <div class="resumo-linha"><span>Frete</span><strong>${pedido.frete === 0 ? "GRÁTIS" : formatarPreco(pedido.frete)}</strong></div>
               <div class="resumo-linha resumo-total"><span>Total</span><strong>${formatarPreco(pedido.total)}</strong></div>
@@ -3421,7 +3802,7 @@
               <div class="revisao-bloco">
                 <h4>🚚 Entrega</h4>
                 <p>${escaparHtml(dados.nome)}<br>${escaparHtml(endereco)}<br>
-                <strong>Prazo estimado:</strong> ${pedido.prazoEntrega}</p>
+                <strong>Prazo estimado:</strong> ${escaparHtml(pedido.prazoEntrega ?? "")}</p>
               </div>
             </div>
           </div>
@@ -3435,15 +3816,28 @@
     $("#form-newsletter").addEventListener("submit", async (evento) => {
       evento.preventDefault();
       const email = $("#email-newsletter").value.trim();
+      const botao = evento.target.querySelector('button[type="submit"]');
+      if (botao.disabled) return;
+      if (!emailValido(email)) {
+        $("#mensagem-newsletter").textContent = "Digite um e-mail válido pra receber o cupom.";
+        return;
+      }
+      botao.disabled = true;
       // Com o backend ligado, o e-mail fica salvo nele; desligado, só o cupom.
       try {
-        await fetch(`${URL_BACKEND}/api/newsletter`, {
+        const resposta = await fetchComPrazo(`${URL_BACKEND}/api/newsletter`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email }),
-          signal: AbortSignal.timeout(2500),
-        });
+        }, 8000);
+        if (!resposta.ok) {
+          const corpo = await resposta.json().catch(() => ({}));
+          $("#mensagem-newsletter").textContent =
+            corpo.erro || "Não consegui salvar seu e-mail agora. Tente de novo.";
+          return;
+        }
       } catch { /* modo demonstração: segue sem salvar */ }
+      finally { botao.disabled = false; }
       $("#mensagem-newsletter").textContent =
         "Obrigado! Seu cupom de 10% OFF é BEMVINDO10 — use na sacola. 🎉";
       evento.target.reset();
@@ -3454,6 +3848,17 @@
     // pra adicionar na BAG da loja e, no "Comprar agora", abrir a sacola.
     window.nordzAdicionarNaSacola = adicionarNaSacola;
     window.nordzAbrirSacola = abrirCarrinho;
+    // Outra aba mexeu na sacola (ex.: produto aberto sem opener salvou
+    // direto no localStorage): recarrega em vez de sobrescrever depois.
+    window.addEventListener("storage", (evento) => {
+      if (evento.key !== CHAVE_SACOLA) return;
+      carregarSacola();
+      if (!estado.catalogoCarregando) reconciliarSacola();
+      atualizarCarrinho();
+      if ($("#modal-checkout").classList.contains("aberto") && !checkout.pedido) {
+        desenharCheckout();
+      }
+    });
     carregarSacola();
     montarMenu();
     mostrarProdutos();
@@ -3467,15 +3872,23 @@
     // fora do ar é que entra o modo demonstração local.
     // O prazo é longo porque o backend publicado (Render gratuito)
     // dorme sem uso e pode levar ~1 minuto pra acordar.
+    let cargaCatalogo = 0;
     const carregarProdutosDaApi = async () => {
+      const carga = ++cargaCatalogo;
       try {
-        const resposta = await fetch(`${URL_BACKEND}/api/produtos`, {
-          signal: AbortSignal.timeout(60000),
-        });
+        const resposta = await fetchComPrazo(`${URL_BACKEND}/api/produtos`, {}, 60000);
         if (!resposta.ok) throw new Error(`API respondeu ${resposta.status}`);
         const produtosApi = await resposta.json();
         if (!Array.isArray(produtosApi)) throw new Error("API não devolveu uma lista");
-        PRODUTOS = produtosApi;
+        if (carga !== cargaCatalogo) return; // carga mais nova ja assumiu
+        // Normaliza e descarta produto malformado/duplicado: um item
+        // quebrado da API nao pode derrubar a vitrine inteira.
+        const idsVistos = new Set();
+        PRODUTOS = produtosApi.map(normalizarProdutoApi).filter((produto) => {
+          if (!produto || idsVistos.has(produto.id)) return false;
+          idsVistos.add(produto.id);
+          return true;
+        });
         estado.catalogoDaApi = true;
         // Categorias: mantém as conhecidas e adiciona as novas do ADM
         const idsConhecidos = new Set(CATEGORIAS.map((c) => c.id));
@@ -3490,14 +3903,28 @@
           }
         }
         recalcularMaisVendidos();
-        // Sacola: tira itens de produtos que não existem mais
-        estado.sacola = estado.sacola.filter((item) => produtoPorId(item.id));
-        salvarSacola();
-      } catch { /* backend fora do ar: modo demonstração com o catálogo local */ }
+      } catch {
+        if (carga !== cargaCatalogo) return;
+        /* backend fora do ar: modo demonstração com o catálogo local */
+      }
       estado.catalogoCarregando = false;
+      // Sacola confere contra o catalogo definitivo (API ou demo):
+      // produto apagado sai, quantidade corta no estoque atual.
+      const sacolaMudou = reconciliarSacola();
       montarMenu();
       mostrarProdutos();
       atualizarCarrinho();
+      // Checkout aberto durante a recarga (ex.: servidor recusou por
+      // estoque): resumo nao pode ficar com item/preco velho.
+      if ($("#modal-checkout").classList.contains("aberto") && !checkout.pedido) {
+        if (estado.sacola.length === 0) {
+          fecharCheckout();
+          mostrarToast("⚠️ Os itens da sua BAG não estão mais disponíveis.");
+        } else if (sacolaMudou) {
+          desenharCheckout();
+          mostrarToast("⚠️ Sua BAG foi atualizada com o estoque atual.");
+        }
+      }
     };
     carregarProdutosDaApi();
   </script>
