@@ -46,6 +46,16 @@
     .container { max-width: 1080px; margin: 0 auto; }
     :focus-visible { outline: 3px solid var(--azul-claro); outline-offset: 2px; border-radius: 6px; }
 
+    /* Sem azul ao clicar/tocar (flash padrão do navegador) */
+    html, body, a, button, input, select, textarea, label, .aba, [tabindex] {
+      -webkit-tap-highlight-color: transparent;
+    }
+    a, button, .aba { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    button:focus:not(:focus-visible), a:focus:not(:focus-visible),
+    .aba:focus:not(:focus-visible) { outline: none; }
+    ::selection { background: rgba(127, 166, 201, .45); color: #fff; }
+
+
     /* ----- Cabeçalho fixo, sólido (nada vaza por trás ao rolar) ----- */
     .topo {
       position: sticky; top: 0; z-index: 40;
