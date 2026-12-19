@@ -127,12 +127,12 @@ export default function BuscaTopo({ busca, aoMudarBusca, aoAbrirProduto, aoMudar
         document.querySelector("#vitrine")?.scrollIntoView({ behavior: "smooth" });
       }}
     >
-      <span className="busca-icone" aria-hidden="true">🔍</span>
+      <span className="busca-icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20.5 20.5-4.6-4.6" /></svg></span>
       <input
         id="busca"
         ref={campoRef}
         type="search"
-        placeholder="Buscar..."
+        placeholder="Buscar produtos..."
         aria-label="Buscar produtos"
         autoComplete="off"
         role="combobox"
@@ -149,6 +149,23 @@ export default function BuscaTopo({ busca, aoMudarBusca, aoAbrirProduto, aoMudar
         onFocus={() => setAberto(true)}
         onKeyDown={aoTeclar}
       />
+
+      {busca && (
+        <button
+          className="busca-limpar"
+          type="button"
+          aria-label="Limpar busca"
+          title="Limpar busca"
+          onClick={() => {
+            aoMudarBusca("");
+            setIndice(-1);
+            setAberto(true);
+            campoRef.current?.focus();
+          }}
+        >
+          ✕
+        </button>
+      )}
 
       {/* Sugestões relacionadas ao que a pessoa está escrevendo */}
       {aberto && (
@@ -176,7 +193,7 @@ export default function BuscaTopo({ busca, aoMudarBusca, aoAbrirProduto, aoMudar
                     onMouseEnter={() => setIndice(i)}
                     onClick={() => escolher(item)}
                   >
-                    🔍 {item.termo}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20.5 20.5-4.6-4.6" /></svg> {item.termo}
                   </button>
                 ))}
               </div>
