@@ -2,7 +2,7 @@
 // Layout misturado: estrutura tipo catálogo em página única (menu em pílula,
 // hero com círculo, ofertas, FEEDBACK) com a identidade ártica azul.
 // Hooks usados: useState (estado), useEffect (efeitos), useMemo (cálculos).
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   DEPOIMENTOS,
   URL_BACKEND,
@@ -23,6 +23,12 @@ import ProductModal from "./components/ProductModal.jsx";
 import CartDrawer from "./components/CartDrawer.jsx";
 import CheckoutModal from "./components/CheckoutModal.jsx";
 import RastreioModal from "./components/RastreioModal.jsx";
+import ContaModal, {
+  lerSessaoConta,
+  limparSessaoConta,
+  primeiroNome,
+  salvarSessaoConta,
+} from "./components/ContaModal.jsx";
 import { abrirProdutoNovaAba } from "./utils/abrirProduto.js";
 
 const ORDENACOES = {
@@ -130,6 +136,25 @@ export default function App() {
   // Rastreio: null = fechado; objeto = dados iniciais do modal
   // (número/contato preenchidos, consultar sozinho, modo demonstração).
   const [rastreioInicial, setRastreioInicial] = useState(null);
+  // Conta do cliente: sessão salva no navegador (localStorage
+  // "nordz-conta") e abertura do modal (null = fechado; objeto =
+  // aba inicial + contexto, remontando a cada abertura).
+  const [sessaoConta, setSessaoConta] = useState(lerSessaoConta);
+  const [contaInicial, setContaInicial] = useState(null);
+  const [contaEnviando, setContaEnviando] = useState(false);
+  const elementoAnteriorContaRef = useRef(null); // foco volta pra quem abriu
+
+  const fecharConta = useCallback(() => {
+    if (!contaInicial) return; // Esc/fundo de outro modal não mexe no foco
+    setContaInicial(null);
+    // Devolve o foco pra quem abriu (botão do topo, em geral);
+    // se ele já saiu da tela (ex.: confirmação do checkout), vai pro topo.
+    requestAnimationFrame(() => {
+      const anterior = elementoAnteriorContaRef.current;
+      if (anterior?.isConnected) anterior.focus?.();
+      else document.getElementById("botao-entrar")?.focus();
+    });
+  }, [contaInicial]);
   const [enviandoNewsletter, setEnviandoNewsletter] = useState(false);
   const [emailNewsletter, setEmailNewsletter] = useState("");
   const [mensagemNewsletter, setMensagemNewsletter] = useState("");
@@ -150,6 +175,18 @@ export default function App() {
   // dorme sem uso e pode levar ~1 minuto pra acordar.
   useEffect(() => {
     let ativo = true;
+    // Cache no aparelho: vitrine abre na hora, API atualiza atrás
+    try {
+      const cache = JSON.parse(localStorage.getItem("nordz-cache-produtos") || "null");
+      if (Array.isArray(cache?.produtos)) {
+        definirCatalogo(cache.produtos);
+        setFonteCatalogo("api");
+        setVersaoCatalogo((v) => v + 1);
+      }
+    } catch { /* cache quebrado: segue pro carregando */ }
+    if (navigator.connection?.saveData || (navigator.hardwareConcurrency || 8) <= 4) {
+      document.body.classList.add("aparelho-fraco");
+    }
     (async () => {
       try {
         const resposta = await fetch(`${URL_BACKEND}/api/produtos`, {
@@ -160,6 +197,10 @@ export default function App() {
         if (!Array.isArray(produtosApi)) throw new Error("API não devolveu uma lista");
         if (!ativo) return;
         definirCatalogo(produtosApi);
+        try {
+          localStorage.setItem("nordz-cache-produtos",
+            JSON.stringify({ quando: Date.now(), produtos: produtosApi }));
+        } catch { /* sem espaço: só não cacheia */ }
         validarSacolaComCatalogo();
         // Categoria clicada enquanto carregava pode não existir na API
         setCategoriaAtiva((atual) =>
@@ -172,6 +213,41 @@ export default function App() {
     })();
     return () => { ativo = false; };
   }, [validarSacolaComCatalogo]);
+
+  // Sessão salva de uma visita anterior: confere no servidor
+  // (GET /api/conta/me) e atualiza nome/e-mail do topo. Só o 401
+  // derruba a sessão — backend fora do ar (ou ainda sem a rota)
+  // não desloga ninguém à toa.
+  const tokenSalvoRef = useRef(sessaoConta?.token);
+  useEffect(() => {
+    const token = tokenSalvoRef.current;
+    if (!token) return undefined;
+    let ativo = true;
+    (async () => {
+      try {
+        const resposta = await fetch(`${URL_BACKEND}/api/conta/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: AbortSignal.timeout(60_000),
+        });
+        if (!ativo) return;
+        if (resposta.status === 401) {
+          limparSessaoConta();
+          setSessaoConta((atual) => (atual?.token === token ? null : atual));
+          return;
+        }
+        if (!resposta.ok) return;
+        const corpo = await resposta.json().catch(() => ({}));
+        if (!ativo || !corpo?.usuario?.nome || !corpo?.usuario?.email) return;
+        setSessaoConta((atual) => {
+          if (atual?.token !== token) return atual;
+          const atualizada = { token, usuario: corpo.usuario };
+          salvarSessaoConta(atualizada);
+          return atualizada;
+        });
+      } catch { /* servidor acordando/fora do ar: mantém a sessão */ }
+    })();
+    return () => { ativo = false; };
+  }, []);
 
   // A nova aba do produto chama estas funções via window.opener
   // pra adicionar na BAG da loja e, no "Comprar agora", abrir a sacola.
@@ -204,19 +280,71 @@ export default function App() {
       if (!checkoutEnviando) setCheckoutAberto(false);
       setCarrinhoAberto(false);
       setRastreioInicial(null);
+      if (!contaEnviando) fecharConta();
     };
     document.addEventListener("keydown", aoTeclar);
     return () => document.removeEventListener("keydown", aoTeclar);
-  }, [setCarrinhoAberto, checkoutEnviando]);
+  }, [setCarrinhoAberto, checkoutEnviando, contaEnviando, fecharConta]);
 
   // Com modal/sacola/checkout/rastreio aberto, a página atrás não rola
   useEffect(() => {
-    const aberto = carrinhoAberto || produtoAberto || checkoutAberto || rastreioInicial;
+    const aberto = carrinhoAberto || produtoAberto || checkoutAberto || rastreioInicial || contaInicial;
     if (!aberto) return undefined;
     const anterior = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = anterior; };
-  }, [carrinhoAberto, produtoAberto, checkoutAberto, rastreioInicial]);
+  }, [carrinhoAberto, produtoAberto, checkoutAberto, rastreioInicial, contaInicial]);
+
+  // Entrada suave ao rolar: revela seções/cards quando entram na tela
+  // (inclusive os desenhados depois). Movimento reduzido = mostra tudo.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    if (!("IntersectionObserver" in window)) return undefined;
+    const seletor =
+      ".ofertas, .secao-categoria, .feedback, .slogan-montanha, " +
+      ".vantagens, .newsletter, .produto, .oferta-card, .depoimento, .vantagem";
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        for (const entrada of entradas) {
+          if (!entrada.isIntersecting) continue;
+          entrada.target.classList.add("visivel");
+          observador.unobserve(entrada.target);
+        }
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
+    );
+    const preparar = (raiz) => {
+      const alvos = [];
+      if (raiz.nodeType === 1 && raiz.matches(seletor)) alvos.push(raiz);
+      if (raiz.querySelectorAll) alvos.push(...raiz.querySelectorAll(seletor));
+      for (const alvo of alvos) {
+        if (alvo.classList.contains("revelar")) continue;
+        alvo.classList.add("revelar");
+        observador.observe(alvo);
+      }
+    };
+    preparar(document);
+    const mutacoes = new MutationObserver((lista) => {
+      for (const m of lista) for (const no of m.addedNodes) preparar(no);
+    });
+    mutacoes.observe(document.body, { childList: true, subtree: true });
+    return () => { observador.disconnect(); mutacoes.disconnect(); };
+  }, []);
+
+  // Contador da BAG pulsa quando entra item novo
+  const itensAntesRef = useRef(totalItens);
+  useEffect(() => {
+    if (totalItens > itensAntesRef.current) {
+      for (const id of ["contador-sacola", "botao-sacola"]) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        el.classList.remove("pulso");
+        void el.offsetWidth; // reinicia a animação
+        el.classList.add("pulso");
+      }
+    }
+    itensAntesRef.current = totalItens;
+  }, [totalItens]);
 
   // useMemo: a lista filtrada só é recalculada quando filtro/busca muda.
   // (A ordenação é aplicada por seção, na hora de desenhar.)
@@ -247,7 +375,7 @@ export default function App() {
   const carregandoCatalogo = fonteCatalogo === "carregando";
   const lojaVazia = fonteCatalogo === "api" && obterProdutos().length === 0;
 
-  const fundoAberto = carrinhoAberto || produtoAberto || checkoutAberto || rastreioInicial;
+  const fundoAberto = carrinhoAberto || produtoAberto || checkoutAberto || rastreioInicial || contaInicial;
 
   // Abre o rastreio (topo/rodapé: formulário vazio; confirmação do
   // checkout: preenchido e, se salvo no servidor, já consultando).
@@ -257,6 +385,58 @@ export default function App() {
       numero: "", contato: "", consultar: false, demonstracao: false,
       ...inicial, chave: Date.now() + Math.random(),
     });
+
+  // ----- Conta do cliente -----
+  const abrirConta = (inicial = {}) => {
+    elementoAnteriorContaRef.current = document.activeElement;
+    setContaInicial({
+      modo: sessaoConta ? "pedidos" : "entrar",
+      semLogin: false,
+      aviso: "",
+      ...inicial,
+      chave: Date.now() + Math.random(),
+    });
+  };
+
+
+  const entrarConta = (sessao, { criada } = {}) => {
+    salvarSessaoConta(sessao);
+    setSessaoConta(sessao);
+    mostrarToast(
+      criada
+        ? `🎉 Conta criada! Bem-vindo(a) à NORDZ, ${primeiroNome(sessao.usuario)}!`
+        : `👋 Bem-vindo(a) de volta, ${primeiroNome(sessao.usuario)}!`
+    );
+  };
+
+  const sairConta = () => {
+    limparSessaoConta();
+    setSessaoConta(null);
+    fecharConta();
+    mostrarToast("👋 Você saiu da sua conta. Até logo!");
+  };
+
+  // 401 em qualquer chamada da conta: limpa a sessão sem fechar o
+  // modal (ele mesmo mostra "sessão expirou" e volta pro login).
+  const sessaoContaExpirou = useCallback(() => {
+    limparSessaoConta();
+    setSessaoConta(null);
+  }, []);
+
+  // "Acompanhar entrega" (topo/rodapé): logado vai direto pros
+  // pedidos; deslogado entra primeiro, com a opção discreta de
+  // consultar sem login (rastreio por código, como antes).
+  const acompanharEntrega = () => {
+    if (sessaoConta) {
+      abrirConta({ modo: "pedidos" });
+      return;
+    }
+    abrirConta({
+      modo: "entrar",
+      semLogin: true,
+      aviso: "🚚 Entre na sua conta pra ver seus pedidos e acompanhar a entrega — ou consulte um pedido sem login, logo abaixo.",
+    });
+  };
 
   const clicarMenu = ({ id, destino }) => {
     if (id === "mais-vendidos") {
@@ -312,6 +492,25 @@ export default function App() {
               aoAbrirProduto={abrirProduto}
               aoMudarAberto={setBuscando}
             />
+            {/* Conta: deslogado "👤 Entrar"; logado, o primeiro nome.
+                No celular fica só o 👤 (aria-label conta a história). */}
+            <button
+              type="button"
+              id="botao-entrar"
+              className={sessaoConta ? "logado" : ""}
+              aria-label={
+                sessaoConta
+                  ? `Conta de ${primeiroNome(sessaoConta.usuario)} — meus pedidos`
+                  : "Entrar ou criar conta"
+              }
+              title={sessaoConta ? "Meus pedidos" : "Entrar ou criar conta"}
+              onClick={() => abrirConta()}
+            >
+              <span aria-hidden="true">👤</span>
+              <span className="botao-entrar-texto">
+                {sessaoConta ? primeiroNome(sessaoConta.usuario) : "Entrar"}
+              </span>
+            </button>
             <button
               type="button"
               id="botao-sacola"
@@ -325,7 +524,7 @@ export default function App() {
               type="button"
               id="botao-rastreio"
               aria-label="Acompanhar entrega"
-              onClick={() => abrirRastreio()}
+              onClick={acompanharEntrega}
             >
               <span aria-hidden="true">🚚</span>
               <span className="botao-rastreio-texto">Acompanhar entrega</span>
@@ -684,7 +883,7 @@ export default function App() {
                   href="#rastreio"
                   onClick={(evento) => {
                     evento.preventDefault();
-                    abrirRastreio();
+                    acompanharEntrega();
                   }}
                 >
                   🚚 Rastrear pedido
@@ -715,6 +914,7 @@ export default function App() {
           setProdutoAberto(null);
           if (!checkoutEnviando) setCheckoutAberto(false);
           setRastreioInicial(null);
+          if (!contaEnviando) fecharConta();
         }}
       />
 
@@ -730,9 +930,31 @@ export default function App() {
         aberto={checkoutAberto}
         aoFechar={() => setCheckoutAberto(false)}
         aoMudarEnviando={setCheckoutEnviando}
+        contaSessao={sessaoConta}
+        aoSessaoExpirada={sessaoContaExpirou}
         aoAcompanharEntrega={(inicial) => {
           setCheckoutAberto(false);
-          abrirRastreio(inicial);
+          // Logado e pedido salvo: Meus pedidos (já com a linha do
+          // tempo). Deslogado ou demonstração: rastreio por código.
+          if (sessaoConta && !inicial.demonstracao) abrirConta({ modo: "pedidos" });
+          else abrirRastreio(inicial);
+        }}
+      />
+
+      {/* Conta do cliente: entrar/criar conta e meus pedidos */}
+      <ContaModal
+        key={contaInicial?.chave ?? "conta-fechada"}
+        aberto={Boolean(contaInicial)}
+        inicial={contaInicial}
+        sessao={sessaoConta}
+        aoFechar={fecharConta}
+        aoEntrar={entrarConta}
+        aoSair={sairConta}
+        aoSessaoExpirada={sessaoContaExpirou}
+        aoMudarEnviando={setContaEnviando}
+        aoConsultarSemLogin={() => {
+          setContaInicial(null);
+          abrirRastreio();
         }}
       />
 
