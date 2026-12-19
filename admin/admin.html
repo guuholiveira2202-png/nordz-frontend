@@ -9,7 +9,9 @@
        NORDZ ADM — painel de administração da loja (arquivo único)
        - Adicionar/editar/excluir roupas, com estoque por tamanho
        - Foto por upload do computador OU colando URL
-       - Pedidos recebidos da loja, com status editável
+       - Pedidos recebidos da loja, com status editável e rastreio de
+         entrega (status + código da transportadora que o cliente
+         acompanha em "Acompanhar entrega" na loja)
        - Monitoramento de pedidos: atualização automática a cada 10s,
          selo NOVO, contador, aviso sonoro e notificação opcional
        - Cupons de desconto gerenciáveis
@@ -27,6 +29,7 @@
       --painel: #101c2c; --painel2: #16263c; --painel3: #1b2f49;
       --gelo: #e6f0fa; --gelo-fraco: #9db9d4; --azul: #5b93c4; --azul-claro: #a9cdf0;
       --verde: #3ecf8e; --vermelho: #ff6b6b; --amarelo: #ffd166;
+      --roxo: #c4b5fd; --ciano: #5eead4;
       --borda: rgba(143, 176, 204, .22);
       --sombra: 0 10px 30px rgba(0, 0, 0, .35);
       --raio: 18px;
@@ -187,7 +190,7 @@
       width: 118px; height: 118px; object-fit: cover; border-radius: 14px;
       border: 1px solid var(--borda); background: var(--painel2);
     }
-    select.status { width: auto; min-height: 44px; padding: 9px 12px; font-size: .95rem; font-weight: 700; text-transform: capitalize; }
+    select.status { width: auto; min-height: 44px; padding: 9px 12px; font-size: .95rem; font-weight: 700; }
 
     /* ----- Listas em cards (legível no celular) ----- */
     .linha {
@@ -203,7 +206,9 @@
     .selo { display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: .72rem; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; vertical-align: 2px; }
     .selo.recebido { background: rgba(255, 209, 102, .18); color: var(--amarelo); }
     .selo.pago { background: rgba(62, 207, 142, .18); color: var(--verde); }
+    .selo.preparando { background: rgba(167, 139, 250, .2); color: var(--roxo); }
     .selo.enviado { background: rgba(91, 147, 196, .28); color: var(--azul-claro); }
+    .selo.saiu_para_entrega { background: rgba(45, 212, 191, .18); color: var(--ciano); }
     .selo.entregue { background: rgba(215, 230, 245, .18); color: var(--gelo); }
     .selo.cancelado { background: rgba(255, 107, 107, .18); color: #ffb3b3; }
     .selo.ativo { background: rgba(62, 207, 142, .18); color: var(--verde); }
@@ -219,6 +224,30 @@
       overflow-wrap: anywhere;
     }
     .detalhe-pedido img { width: 44px; height: 44px; border-radius: 9px; object-fit: cover; vertical-align: middle; margin-right: 9px; }
+
+    /* ----- Rastreio de entrega (dentro dos detalhes do pedido) ----- */
+    .rastreio-pedido { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--borda); }
+    .rastreio-pedido .previsao-entrega { color: var(--azul-claro); }
+    .rastreio-linha { display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; }
+    .rastreio-linha input { flex: 1 1 220px; width: auto; letter-spacing: .04em; }
+    .rastreio-linha .botao { min-height: 50px; flex: none; }
+    .rastreio-ajuda { color: var(--gelo-fraco); font-size: .85rem; margin-top: 7px; line-height: 1.5; }
+    .historico-status { margin-top: 14px; }
+    .historico-status strong { display: block; margin-bottom: 8px; }
+    .historico-status ul { list-style: none; }
+    .historico-status li {
+      position: relative; padding: 3px 0 3px 20px; line-height: 1.55;
+    }
+    .historico-status li::before {
+      content: ""; position: absolute; left: 4px; top: 12px;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--azul); box-shadow: 0 0 0 3px rgba(91,147,196,.2);
+    }
+    .historico-status li:not(:last-child)::after {
+      content: ""; position: absolute; left: 7px; top: 24px; bottom: -6px;
+      width: 2px; background: rgba(143, 176, 204, .3);
+    }
+    .historico-status time { color: var(--gelo-fraco); font-size: .88rem; margin-left: 6px; }
 
     /* ----- Estados vazios ----- */
     .vazio { text-align: center; padding: 34px 18px; color: var(--gelo-fraco); line-height: 1.6; }
@@ -443,7 +472,7 @@
             <h2 style="margin-bottom:6px">Pedidos recebidos da loja</h2>
             <button class="botao secundario pequeno escondido" id="botao-marcar-vistos" type="button">✓ Marcar todos como vistos</button>
           </div>
-          <p style="color:var(--gelo-fraco);margin-bottom:10px">Mude o status conforme o pedido anda. Cancelar devolve o estoque automaticamente. Pedido com selo <strong style="color:var(--verde)">NOVO</strong> ainda não foi visto — abrir os detalhes marca como visto.</p>
+          <p style="color:var(--gelo-fraco);margin-bottom:10px">Mude o status conforme o pedido anda (recebido → pagamento confirmado → preparando → enviado → saiu para entrega → entregue): o cliente acompanha tudo em <strong style="color:var(--gelo)">“Acompanhar entrega”</strong> na loja, e mudar o status aqui atualiza o rastreio dele na hora. Nos <strong style="color:var(--gelo)">Detalhes</strong> de cada pedido dá pra informar o código de rastreio da transportadora (opcional), que também aparece pra ele. Cancelar devolve o estoque automaticamente. Pedido com selo <strong style="color:var(--verde)">NOVO</strong> ainda não foi visto — abrir os detalhes marca como visto.</p>
           <div id="lista-pedidos"><p style="color:var(--gelo-fraco)">Carregando…</p></div>
         </div>
       </section>
@@ -544,7 +573,7 @@
       lerListaGuardada("nordz-admin-pedidos-novos") || []);
     let temporizadorPedidos = null;
     let checagemEmAndamento = false;
-    let renderPedidosAdiada = false; // não redesenha enquanto ele usa o select de status
+    let renderPedidosAdiada = false; // não redesenha enquanto ele usa o select de status ou digita o código de rastreio
 
     // Função pura (testável): quais pedidos da lista ainda não eram conhecidos?
     const detectarPedidosNovos = (listaPedidos, conhecidos) =>
@@ -919,7 +948,8 @@
         atualizarIndicadorConexao("conectado");
         renderizarResumo();
         if (!mudou) return; // nada novo: não redesenha (detalhe/foco intactos)
-        // Não redesenha a lista enquanto ele está mexendo num status;
+        // Não redesenha a lista enquanto ele está mexendo num status ou
+        // digitando o código de rastreio (ambos ficam dentro da lista);
         // redesenha assim que o foco sair da lista (ver focusout abaixo).
         const focoNaLista = $("#lista-pedidos").contains(document.activeElement)
           && document.activeElement !== document.body;
@@ -1206,7 +1236,86 @@
       if (tipo === "boleto") return "Boleto";
       return `Cartão ${bandeira || ""}${finalCartao ? ` •••• ${finalCartao}` : ""} em ${parcelas}x de ${moeda((Number(pedido.total) || 0) / parcelas)} sem juros`;
     };
-    const STATUS = ["recebido", "pago", "enviado", "entregue", "cancelado"];
+    // Status do rastreio de entrega (valores que vão pro backend).
+    // O cliente vê essa mesma sequência em "Acompanhar entrega" na loja.
+    const STATUS = ["recebido", "pago", "preparando", "enviado", "saiu_para_entrega", "entregue", "cancelado"];
+    const ROTULOS_STATUS = {
+      recebido: "Recebido",
+      pago: "Pagamento confirmado",
+      preparando: "Preparando",
+      enviado: "Enviado",
+      saiu_para_entrega: "Saiu para entrega",
+      entregue: "Entregue",
+      cancelado: "Cancelado",
+    };
+    // No selo (curto, em caixa alta pelo CSS) "pago" vira só "Pago"
+    const ROTULOS_SELO = { ...ROTULOS_STATUS, pago: "Pago" };
+    // Status desconhecido/antigo não quebra: mostra o valor como veio
+    const rotuloStatus = (status) => ROTULOS_STATUS[status] || String(status || "sem status");
+    const rotuloSelo = (status) => ROTULOS_SELO[status] || String(status || "sem status");
+    // Classe do selo só com nome seguro (status estranho não injeta classe)
+    const classeSelo = (status) => (/^[a-z_]+$/.test(status || "") ? ` ${status}` : "");
+
+    const dataValida = (valor) => {
+      const data = new Date(valor);
+      return valor && !Number.isNaN(data.getTime()) ? data : null;
+    };
+    // Data/hora pt-BR; valor que não é data volta como texto (escapado no uso)
+    const formatarDataHora = (valor) => {
+      const data = dataValida(valor);
+      return data
+        ? data.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
+        : String(valor ?? "");
+    };
+    // Previsão pode vir só com a data (AAAA-MM-DD) ou com data e hora
+    const formatarPrevisao = (valor) => {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(String(valor || ""))) {
+        const data = dataValida(`${valor}T12:00:00`); // meio-dia: sem virar o dia pelo fuso
+        if (data) return data.toLocaleDateString("pt-BR");
+      }
+      return formatarDataHora(valor);
+    };
+
+    // Mini histórico de status (etapa + data/hora), quando o backend manda
+    const historicoHtml = (pedido) => {
+      const historico = (Array.isArray(pedido.historicoStatus) ? pedido.historicoStatus : [])
+        .filter((etapa) => etapa && typeof etapa === "object" && etapa.status);
+      if (!historico.length) return "";
+      // Linha do tempo em ordem cronológica (se todas as datas forem válidas)
+      const ordenado = historico.every((etapa) => dataValida(etapa.em))
+        ? [...historico].sort((a, b) => new Date(a.em) - new Date(b.em))
+        : historico;
+      return `
+            <div class="historico-status">
+              <strong>Histórico da entrega</strong>
+              <ul>${ordenado.map((etapa) => `
+                <li><span class="selo${classeSelo(etapa.status)}">${escapar(rotuloStatus(etapa.status))}</span>${etapa.em ? `<time>${escapar(formatarDataHora(etapa.em))}</time>` : ""}</li>`).join("")}
+              </ul>
+            </div>`;
+    };
+
+    // Bloco de rastreio dos detalhes: previsão, código da transportadora
+    // (opcional, até 60 caracteres; vazio + salvar remove) e histórico.
+    const rastreioHtml = (pedido) => {
+      const codigoAtual = String(pedido.codigoRastreio || "");
+      return `
+          <div class="rastreio-pedido">
+            ${pedido.previsaoEntrega ? `<p class="previsao-entrega">📦 Previsão de entrega: <strong>${escapar(formatarPrevisao(pedido.previsaoEntrega))}</strong></p>` : ""}
+            <label for="rastreio-${escapar(pedido.numero)}" style="margin-top:10px">Código de rastreio da transportadora (opcional)</label>
+            <div class="rastreio-linha">
+              <input id="rastreio-${escapar(pedido.numero)}" data-codigo-rastreio="${escapar(pedido.numero)}"
+                     data-codigo-atual="${escapar(codigoAtual)}" value="${escapar(codigoAtual)}"
+                     maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                     placeholder="Ex.: AA123456789BR" aria-label="Código de rastreio do pedido ${escapar(pedido.numero)}" />
+              <button class="botao pequeno" type="button" data-salvar-rastreio="${escapar(pedido.numero)}">Salvar código</button>
+            </div>
+            <p class="rastreio-ajuda">${codigoAtual
+              ? `Código atual: <strong style="color:var(--gelo)">${escapar(codigoAtual)}</strong> — o cliente já vê esse código em “Acompanhar entrega” na loja. Pra remover, apague o campo e salve.`
+              : "Sem código por enquanto. Se a transportadora te passar um, cole aqui e salve: ele aparece pro cliente em “Acompanhar entrega” na loja."}</p>
+            ${pedido.atualizadoEm && dataValida(pedido.atualizadoEm) ? `<p class="rastreio-ajuda">Última atualização do pedido: ${escapar(formatarDataHora(pedido.atualizadoEm))}</p>` : ""}
+            ${historicoHtml(pedido)}
+          </div>`;
+    };
 
     const renderizarPedidos = () => {
       assinaturaPedidosRenderizada = JSON.stringify(pedidos);
@@ -1215,17 +1324,31 @@
       const detalhesAbertos = new Set(
         [...document.querySelectorAll(".detalhe-pedido:not(.escondido)")]
           .map((el) => el.id.replace("detalhe-", "")));
+      // Código de rastreio digitado e ainda não salvo não se perde se a
+      // lista redesenhar (o monitoramento já adia o redesenho enquanto
+      // há foco na lista — o campo de código fica dentro dela —, mas
+      // isto cobre também o "Atualizar agora" e o redesenho pós-erro).
+      const codigosDigitados = new Map(
+        [...document.querySelectorAll("[data-codigo-rastreio]")]
+          .filter((input) => input.value !== input.dataset.codigoAtual)
+          .map((input) => [input.dataset.codigoRastreio, input.value]));
+      const campoCodigoFocado = document.activeElement?.dataset?.codigoRastreio
+        ? { numero: document.activeElement.dataset.codigoRastreio,
+            inicio: document.activeElement.selectionStart,
+            fim: document.activeElement.selectionEnd }
+        : null;
       $("#lista-pedidos").innerHTML = pedidos.length
         ? pedidos.map((pedido) => `
           <div class="linha ${pedidosNovosNaoVistos.has(pedido.numero) ? "pedido-novo" : ""}" data-linha-pedido="${escapar(pedido.numero)}">
             <div class="info">
-              <strong>${escapar(pedido.numero)} ${pedidosNovosNaoVistos.has(pedido.numero) ? '<span class="selo novo">NOVO</span>' : ""} <span class="selo ${escapar(pedido.status)}">${escapar(pedido.status)}</span></strong>
+              <strong>${escapar(pedido.numero)} ${pedidosNovosNaoVistos.has(pedido.numero) ? '<span class="selo novo">NOVO</span>' : ""} <span class="selo${classeSelo(pedido.status)}">${escapar(rotuloSelo(pedido.status))}</span></strong>
               <span>${escapar(pedido.dados.nome)} · ${escapar(pedido.dados.email)} · ${new Date(pedido.criadoEm).toLocaleString("pt-BR")}</span><br />
               <span>${pedido.itens.reduce((s, i) => s + (Number(i.quantidade) || 0), 0)} item(ns) · ${escapar(rotuloPagamento(pedido))}</span>
             </div>
             <span class="preco">${moeda(pedido.total)}</span>
             <select class="status" data-status="${escapar(pedido.numero)}" aria-label="Status do pedido ${escapar(pedido.numero)}">
-              ${STATUS.map((s) => `<option value="${s}" ${s === pedido.status ? "selected" : ""}>${s}</option>`).join("")}
+              ${STATUS.includes(pedido.status) ? "" : `<option value="${escapar(pedido.status || "")}" selected>${escapar(rotuloStatus(pedido.status))}</option>`}
+              ${STATUS.map((s) => `<option value="${s}" ${s === pedido.status ? "selected" : ""}>${ROTULOS_STATUS[s]}</option>`).join("")}
             </select>
             ${pedidosNovosNaoVistos.has(pedido.numero) ? `<button class="botao secundario pequeno" data-visto="${escapar(pedido.numero)}">✓ Visto</button>` : ""}
             <button class="botao secundario pequeno" data-detalhe="${escapar(pedido.numero)}">Detalhes</button>
@@ -1245,8 +1368,24 @@
               ? "Retirada na loja."
               : `Endereço: ${escapar(pedido.entrega.endereco)}, ${escapar(pedido.entrega.numero)}${pedido.entrega.complemento ? ` — ${escapar(pedido.entrega.complemento)}` : ""}, ${escapar(pedido.entrega.bairro)}, ${escapar(pedido.entrega.cidade)}/${escapar(pedido.entrega.uf)} · CEP ${escapar(pedido.entrega.cep)}`}
             <br />Cliente: ${escapar(pedido.dados.nome)} · ${escapar(pedido.dados.telefone || "sem telefone")}${pedido.dados.cpf ? ` · CPF ${escapar(pedido.dados.cpf)}` : ""}
+            ${rastreioHtml(pedido)}
           </div>`).join("")
         : '<div class="vazio"><div class="vazio-icone" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div><strong>Nenhum pedido ainda</strong>Quando alguém finalizar a compra na loja, o pedido aparece aqui — e você recebe o aviso de pedido novo.</div>';
+
+      // Devolve o código digitado (e o foco/cursor, se ele estava digitando)
+      codigosDigitados.forEach((valor, numero) => {
+        const input = document.querySelector(
+          `[data-codigo-rastreio="${CSS.escape(numero)}"]`);
+        if (input) input.value = valor;
+      });
+      if (campoCodigoFocado) {
+        const input = document.querySelector(
+          `[data-codigo-rastreio="${CSS.escape(campoCodigoFocado.numero)}"]`);
+        if (input) {
+          input.focus({ preventScroll: true });
+          try { input.setSelectionRange(campoCodigoFocado.inicio, campoCodigoFocado.fim); } catch { /* sem seleção */ }
+        }
+      }
 
       document.querySelectorAll("[data-detalhe]").forEach((b) =>
         b.addEventListener("click", () => {
@@ -1267,7 +1406,7 @@
             await chamarApi(`/api/pedidos/${encodeURIComponent(numero)}/status`, {
               method: "PATCH", body: JSON.stringify({ status: novoStatus }),
             });
-            mostrarAviso(`✅ Pedido <strong>${escapar(numero)}</strong> agora está <strong>${escapar(novoStatus)}</strong>.`, "ok");
+            mostrarAviso(`✅ Pedido <strong>${escapar(numero)}</strong> agora está <strong>${escapar(rotuloStatus(novoStatus))}</strong> — o rastreio do cliente já atualizou.`, "ok");
             await atualizarTudo({
               mensagemErro: "✅ O status foi alterado, mas não consegui atualizar a lista agora. Clique em Atualizar pra conferir.",
             });
@@ -1281,6 +1420,75 @@
             select.disabled = false;
             if (renderPedidosAdiada) { renderPedidosAdiada = false; renderizarPedidos(); }
           }
+        }));
+
+      // Salvar o código de rastreio: mesma chamada do status, com o
+      // status atual do pedido (não duplica o histórico). Campo vazio
+      // limpa o código. Enquanto salva, o monitoramento não redesenha
+      // a lista por cima (statusEmAndamento), igual à troca de status.
+      const salvarCodigoRastreio = async (botao) => {
+        const numero = botao.dataset.salvarRastreio;
+        const pedido = pedidos.find((p) => p.numero === numero);
+        const detalhe = botao.closest(".detalhe-pedido");
+        const input = detalhe?.querySelector("[data-codigo-rastreio]");
+        const select = document.querySelector(`[data-status="${CSS.escape(numero)}"]`);
+        if (!pedido || !input || botao.disabled) return;
+        if (select?.disabled) {
+          mostrarAviso("⏳ A troca de status desse pedido ainda está salvando — espere um instante e salve o código de novo.");
+          return;
+        }
+        const codigo = input.value.trim();
+        if (codigo.length > 60) {
+          mostrarAviso("O código de rastreio pode ter no máximo 60 caracteres.");
+          input.focus();
+          return;
+        }
+        const textoBotao = botao.textContent;
+        botao.disabled = true;
+        botao.textContent = "Salvando…";
+        input.disabled = true;
+        if (select) select.disabled = true; // não troca o status no meio (reverteria um dos dois)
+        statusEmAndamento++;
+        sequenciaPedidos++; // checagem antiga não traz o código velho de volta
+        try {
+          await chamarApi(`/api/pedidos/${encodeURIComponent(numero)}/status`, {
+            method: "PATCH",
+            body: JSON.stringify({ status: pedido.status, codigoRastreio: codigo }),
+          });
+          // Campo passa a valer o que foi salvo (sem espaços nas pontas),
+          // pra não virar "rascunho" preservado no redesenho da lista.
+          input.value = codigo;
+          input.dataset.codigoAtual = codigo;
+          mostrarAviso(codigo
+            ? `✅ Código de rastreio <strong>${escapar(codigo)}</strong> salvo no pedido <strong>${escapar(numero)}</strong> — o cliente já vê em “Acompanhar entrega” na loja.`
+            : `✅ Código de rastreio do pedido <strong>${escapar(numero)}</strong> removido.`, "ok");
+          await atualizarTudo({
+            mensagemErro: "✅ O código de rastreio foi salvo, mas não consegui atualizar a lista agora. Clique em Atualizar pra conferir.",
+          });
+        } catch (erro) {
+          if (erro.status === 401) { sessaoExpirada(); return; }
+          if (erro.message === "BACKEND_DESLIGADO") avisoBackendDesligado();
+          else mostrarAviso(escapar(erro.message));
+          // O código digitado continua no campo (rascunho preservado no
+          // redesenho) pra ele corrigir e tentar de novo sem redigitar.
+          await atualizarTudo({ preservarAviso: true }); // erro continua visível
+        } finally {
+          statusEmAndamento--;
+          botao.disabled = false;
+          botao.textContent = textoBotao;
+          input.disabled = false;
+          if (select) select.disabled = false;
+          if (renderPedidosAdiada) { renderPedidosAdiada = false; renderizarPedidos(); }
+        }
+      };
+      document.querySelectorAll("[data-salvar-rastreio]").forEach((botao) =>
+        botao.addEventListener("click", () => salvarCodigoRastreio(botao)));
+      document.querySelectorAll("[data-codigo-rastreio]").forEach((input) =>
+        input.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter") return;
+          e.preventDefault();
+          input.closest(".detalhe-pedido")
+            ?.querySelector("[data-salvar-rastreio]")?.click();
         }));
     };
 
