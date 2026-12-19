@@ -376,7 +376,7 @@ import {
       margin: 0; font-family: "Inter", system-ui, sans-serif; color: #e8f0f7;
       background:
         linear-gradient(rgba(38,58,78,.90), rgba(38,58,78,.95)),
-        url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1800&q=80") center/cover fixed;
+        url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=65") center/cover;
     }
     header {
       display: flex; align-items: center; justify-content: space-between; gap: 1rem;
