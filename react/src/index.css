@@ -3,7 +3,6 @@
    NORDZ — loja de roupas streetwear (arquivo único)
    Preto, branco e roxo forte. Troque as cores só aqui em :root.
    ============================================================ */
-@import url("https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap");
 
 :root {
   --roxo: #7c3aed;
@@ -1934,3 +1933,102 @@ body.aparelho-fraco .galeria-bolinhas { background: rgba(16,28,40,.88); }
   .galeria-miniatura:hover { transform: none; }
   .galeria-seta:active { transform: translateY(-50%); }
 }
+
+    /* ============================================================
+       PERFORMANCE (19 dez. 2026, "tá travando muito o site") —
+       causas: neve animando background-position da tela inteira,
+       foto de fundo fixed 1800px, blur no topo fixo, sombra via
+       filter nos cards e animações contínuas de box-shadow/blur.
+       Correção: neve via transform (desktop) e parada (celular),
+       fundo sem fixed e menor, sem blur/drop-shadow no celular,
+       animações contínuas desligadas no celular e pausadas com
+       a aba oculta / hero fora da tela. Visual mantido.
+       ============================================================ */
+    /* Fundo: sem attachment fixed (repinta a cada rolagem no Android) */
+    body {
+      background:
+        linear-gradient(rgba(38,58,78,.9), rgba(38,58,78,.95)),
+        url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=65") center/cover;
+    }
+    /* Neve: só transform (GPU), sem repintar o fundo */
+    body::before {
+      inset: auto; top: -600px; left: 0; right: 0;
+      height: calc(100dvh + 600px);
+      background-size: 200px 200px, 300px 300px;
+      background-position: 0 0, 70px 0;
+      animation: neve-transform 34s linear infinite;
+    }
+    @keyframes neve-transform { to { transform: translate3d(0, 600px, 0); } }
+    /* Hero: nada de animar background-position (repinta a foto grande) */
+    .hero { animation: none; }
+    /* Pausa geral: aba oculta ou hero fora da tela (classes via JS) */
+    body.aba-oculta *, body.aba-oculta *::before, body.aba-oculta *::after,
+    body.hero-fora .hero-circulo, body.hero-fora .hero-circulo strong,
+    body.hero-fora .hero::before { animation-play-state: paused !important; }
+    /* Seções fora da tela não custam layout/pintura */
+    .secao-categoria, .feedback, .vantagens, .newsletter, .slogan-montanha {
+      content-visibility: auto; contain-intrinsic-size: auto 720px;
+    }
+    /* Hover de card: uma sombra só, sem filter na foto */
+    .produto:hover, .produto:focus-visible {
+      filter: drop-shadow(0 22px 36px rgba(4,10,18,.5));
+    }
+    .produto:hover .produto-foto img { filter: none; }
+    .produto:hover .produto-foto img, .carrinho { will-change: auto; }
+
+    @media (max-width: 900px) {
+      /* Celular: neve parada (visual igual, custo zero), sem blur,
+         sem drop-shadow, sem animação contínua, sombras curtas */
+      body::before {
+        top: 0; height: 100dvh; opacity: .32; animation: none;
+      }
+      body {
+        background:
+          linear-gradient(rgba(38,58,78,.92), rgba(38,58,78,.96)),
+          url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=60") center/cover;
+      }
+      .hero {
+        background:
+          linear-gradient(100deg, rgba(16,28,40,.88) 30%, rgba(44,74,102,.45) 65%, rgba(22,34,46,.25)),
+          url("https://images.unsplash.com/photo-1458668383970-8ddd3927deed?auto=format&fit=crop&w=800&q=65") center 30%/cover;
+        box-shadow: 0 14px 34px rgba(4,10,18,.45);
+      }
+      .slogan-montanha {
+        background:
+          linear-gradient(180deg, rgba(22,34,46,.25), rgba(16,28,40,.72) 78%),
+          url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=65") center 65%/cover;
+        box-shadow: 0 14px 34px rgba(4,10,18,.42);
+      }
+      header, .fundo-escuro, .busca-sugestoes { backdrop-filter: none; -webkit-backdrop-filter: none; }
+      header { background: #16222e; }
+      nav.categorias { background: #16222e; }
+      .topo-fixo { box-shadow: 0 8px 22px rgba(4,10,18,.4); }
+      .menu-pilula { box-shadow: 0 8px 20px rgba(4,10,18,.35); }
+      .hero::before, .slogan-montanha .grafite { animation: none; filter: none; }
+      .hero::before { color: rgba(255,255,255,.13); }
+      .slogan-montanha .grafite { color: rgba(255,255,255,.34); }
+      .hero-circulo, .hero-circulo strong { animation: none; }
+      .hero-circulo { box-shadow: 0 0 0 10px rgba(168,200,232,.07), 0 0 40px rgba(168,200,232,.4), inset 0 0 28px rgba(168,200,232,.28); }
+      .produto, .produto:hover, .produto:focus-visible { filter: none; }
+      .produto { transition: transform .25s var(--suave); }
+      .produto-foto img { transition: none; }
+      .oferta-card, .depoimento, .vantagem, .newsletter {
+        box-shadow: 0 10px 24px rgba(4,10,18,.32);
+      }
+      .modal-caixa, .carrinho, .checkout-caixa, .rastreio-caixa, .conta-caixa {
+        box-shadow: 0 18px 44px rgba(2,6,12,.55);
+      }
+      .revelar { transform: translateY(12px); }
+      .revelar.visivel { transition: opacity .45s var(--suave), transform .45s var(--suave); }
+      .produto.revelar.visivel { transition: transform .25s var(--suave), opacity .45s var(--suave); }
+      main > section { animation: none; }
+    }
+    /* Aparelho fraco / economia de dados: igual ao celular, em qualquer tela */
+    body.aparelho-fraco::before { display: block; animation: none; top: 0; height: 100dvh; opacity: .25; }
+    body.aparelho-fraco .hero::before, body.aparelho-fraco .slogan-montanha .grafite,
+    body.aparelho-fraco .hero-circulo, body.aparelho-fraco .hero-circulo strong { animation: none; filter: none; }
+    body.aparelho-fraco header { backdrop-filter: none; -webkit-backdrop-filter: none; }
+    @media (prefers-reduced-motion: reduce) {
+      body::before { animation: none !important; top: 0; height: 100dvh; }
+    }
+

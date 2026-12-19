@@ -323,12 +323,25 @@ export default function App() {
         observador.observe(alvo);
       }
     };
+    const aoMudarVisibilidade = () =>
+      document.body.classList.toggle("aba-oculta", document.hidden);
+    document.addEventListener("visibilitychange", aoMudarVisibilidade);
+    const heroEl = document.querySelector(".hero");
+    const observadorHero = heroEl
+      ? new IntersectionObserver(([e]) =>
+          document.body.classList.toggle("hero-fora", !e.isIntersecting))
+      : null;
+    if (heroEl && observadorHero) observadorHero.observe(heroEl);
     preparar(document);
     const mutacoes = new MutationObserver((lista) => {
       for (const m of lista) for (const no of m.addedNodes) preparar(no);
     });
     mutacoes.observe(document.body, { childList: true, subtree: true });
-    return () => { observador.disconnect(); mutacoes.disconnect(); };
+    return () => {
+      observador.disconnect(); mutacoes.disconnect();
+      document.removeEventListener("visibilitychange", aoMudarVisibilidade);
+      if (observadorHero) observadorHero.disconnect();
+    };
   }, []);
 
   // Contador da BAG pulsa quando entra item novo
