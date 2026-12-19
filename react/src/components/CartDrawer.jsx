@@ -19,6 +19,7 @@ export default function CartDrawer({ aoFinalizar }) {
     mudarQuantidade,
     removerDaSacola,
     aplicarCupom,
+    removerCupom,
     subtotal,
     desconto,
     frete,
@@ -27,6 +28,7 @@ export default function CartDrawer({ aoFinalizar }) {
 
   const [campoCupom, setCampoCupom] = useState("");
   const [mensagemCupom, setMensagemCupom] = useState(null); // { texto, tipo }
+  const [aplicandoCupom, setAplicandoCupom] = useState(false);
 
   const fechar = () => setCarrinhoAberto(false);
   const baseFrete = subtotal - desconto;
@@ -35,19 +37,29 @@ export default function CartDrawer({ aoFinalizar }) {
 
   const enviarCupom = async (evento) => {
     evento.preventDefault();
-    const resultado = await aplicarCupom(campoCupom);
-    setMensagemCupom(
-      resultado.ok
-        ? {
-            texto: `🎉 Cupom ${campoCupom.trim().toUpperCase()} aplicado: ${resultado.descontoPct}% OFF no subtotal.`,
-            tipo: "sucesso",
-          }
-        : { texto: resultado.erro, tipo: "erro" }
-    );
+    if (aplicandoCupom) return;
+    setAplicandoCupom(true);
+    try {
+      const resultado = await aplicarCupom(campoCupom);
+      setMensagemCupom(
+        resultado.ok
+          ? {
+              texto: `🎉 Cupom ${campoCupom.trim().toUpperCase()} aplicado: ${resultado.descontoPct}% OFF no subtotal.`,
+              tipo: "sucesso",
+            }
+          : { texto: resultado.erro, tipo: "erro" }
+      );
+    } finally {
+      setAplicandoCupom(false);
+    }
   };
 
   return (
-    <aside className={`carrinho ${carrinhoAberto ? "aberto" : ""}`} aria-label="Sacola de compras">
+    <aside
+      className={`carrinho ${carrinhoAberto ? "aberto" : ""}`}
+      aria-label="Sacola de compras"
+      aria-hidden={!carrinhoAberto}
+    >
       <div className="carrinho-topo">
         <h2>Shopping Bag</h2>
         <button type="button" className="carrinho-fechar" onClick={fechar} aria-label="Fechar sacola">
@@ -85,6 +97,9 @@ export default function CartDrawer({ aoFinalizar }) {
         ) : (
           sacola.map((item) => {
             const p = produtoPorId(item.id);
+            if (!p) return null; // produto saiu do catálogo: não derruba a sacola
+            const noTeto = p.estoque?.[item.tamanho] !== undefined &&
+              item.quantidade >= p.estoque[item.tamanho];
             return (
               <div className="item-carrinho" key={`${item.id}-${item.tamanho}`}>
                 <img src={urlFoto(p.imagem)} alt={p.nome} />
@@ -107,6 +122,8 @@ export default function CartDrawer({ aoFinalizar }) {
                       <button
                         type="button"
                         aria-label="Aumentar"
+                        disabled={noTeto}
+                        title={noTeto ? "Quantidade máxima em estoque" : undefined}
                         onClick={() => mudarQuantidade(item.id, item.tamanho, 1)}
                       >
                         +
@@ -135,7 +152,9 @@ export default function CartDrawer({ aoFinalizar }) {
             value={campoCupom}
             onChange={(evento) => setCampoCupom(evento.target.value)}
           />
-          <button type="submit">Aplicar</button>
+          <button type="submit" disabled={aplicandoCupom}>
+            {aplicandoCupom ? "Validando…" : "Aplicar"}
+          </button>
         </form>
         {mensagemCupom && (
           <p id="mensagem-cupom" className={mensagemCupom.tipo} role="status">
@@ -150,7 +169,16 @@ export default function CartDrawer({ aoFinalizar }) {
           </div>
           {desconto > 0 && (
             <div className="resumo-linha desconto">
-              <span>Desconto ({cupomAplicado})</span>
+              <span>
+                Desconto ({cupomAplicado}){" "}
+                <button
+                  type="button"
+                  className="item-remover"
+                  onClick={() => { removerCupom(); setMensagemCupom(null); }}
+                >
+                  remover
+                </button>
+              </span>
               <strong>− {formatarPreco(desconto)}</strong>
             </div>
           )}

@@ -20,14 +20,20 @@ export default function ProductModal({ produto, aoFechar, aoAbrirOutro }) {
   const [tamanho, setTamanho] = useState(null);
   const [quantidade, setQuantidade] = useState(1);
 
-  // Quando troca o produto aberto, volta tamanho/quantidade pro padrão.
+  // Quando troca o produto aberto, volta quantidade pro padrão.
   useEffect(() => {
     if (!produto) return;
-    setTamanho(tamanhoPadrao(produto)); // já pula tamanho esgotado
+    setTamanho(null);
     setQuantidade(1);
   }, [produto]);
 
   if (!produto) return null;
+  // Tamanho efetivo já na primeira renderização (antes era null até o
+  // efeito rodar: botões piscavam "Esgotado" em produto com estoque)
+  const tamanhoAtual =
+    tamanho && produto.tamanhos.includes(tamanho) ? tamanho : tamanhoPadrao(produto);
+  const tetoQtd = Math.min(10, produto.estoque?.[tamanhoAtual] ?? 10);
+  const quantidadeAtual = Math.max(1, Math.min(quantidade, Math.max(1, tetoQtd)));
 
   const pct = descontoPct(produto);
   const parecidos = obterProdutos().filter(
@@ -35,7 +41,7 @@ export default function ProductModal({ produto, aoFechar, aoAbrirOutro }) {
   ).slice(0, 3);
 
   const comprarAgora = () => {
-    adicionarNaSacola(produto.id, tamanho, quantidade, { silencioso: true });
+    if (!adicionarNaSacola(produto.id, tamanhoAtual, quantidadeAtual, { silencioso: true })) return;
     aoFechar();
     setCarrinhoAberto(true);
   };
@@ -59,7 +65,7 @@ export default function ProductModal({ produto, aoFechar, aoAbrirOutro }) {
             <p className="avaliacao">
               {estrelas(produto.avaliacao)}{" "}
               <span>
-                {produto.avaliacao.toFixed(1)} ({produto.avaliacoes} avaliações)
+                {(Number(produto.avaliacao) || 0).toFixed(1)} ({produto.avaliacoes ?? 0} avaliações)
               </span>
             </p>
             {produto.precoAntigo && (
@@ -73,14 +79,14 @@ export default function ProductModal({ produto, aoFechar, aoAbrirOutro }) {
             </p>
             <p className="modal-descricao">{produto.descricao}</p>
 
-            <p className="rotulo">Tamanho: {tamanho}</p>
+            <p className="rotulo">Tamanho: {tamanhoAtual}</p>
             <div className="tamanhos" role="group" aria-label="Escolher tamanho">
               {produto.tamanhos.map((t) => (
                 <button
                   key={t}
                   type="button"
-                  className={`tamanho ${t === tamanho ? "selecionado" : ""} ${tamanhoEsgotado(produto, t) ? "esgotado" : ""}`}
-                  aria-pressed={t === tamanho}
+                  className={`tamanho ${t === tamanhoAtual ? "selecionado" : ""} ${tamanhoEsgotado(produto, t) ? "esgotado" : ""}`}
+                  aria-pressed={t === tamanhoAtual}
                   disabled={tamanhoEsgotado(produto, t)}
                   title={tamanhoEsgotado(produto, t) ? "Esgotado" : undefined}
                   onClick={() => setTamanho(t)}
@@ -99,11 +105,11 @@ export default function ProductModal({ produto, aoFechar, aoAbrirOutro }) {
               >
                 −
               </button>
-              <strong>{quantidade}</strong>
+              <strong>{quantidadeAtual}</strong>
               <button
                 type="button"
                 aria-label="Aumentar quantidade"
-                onClick={() => setQuantidade((q) => Math.min(10, q + 1))}
+                onClick={() => setQuantidade((q) => Math.min(Math.max(1, tetoQtd), q + 1))}
               >
                 +
               </button>
@@ -113,18 +119,18 @@ export default function ProductModal({ produto, aoFechar, aoAbrirOutro }) {
               <button
                 type="button"
                 className="botao-adicionar"
-                disabled={tamanhoEsgotado(produto, tamanho)}
+                disabled={tamanhoEsgotado(produto, tamanhoAtual)}
                 onClick={() => {
-                  adicionarNaSacola(produto.id, tamanho, quantidade);
+                  adicionarNaSacola(produto.id, tamanhoAtual, quantidadeAtual);
                   aoFechar();
                 }}
               >
-                {tamanhoEsgotado(produto, tamanho) ? "Esgotado" : "Adicionar à BAG"}
+                {tamanhoEsgotado(produto, tamanhoAtual) ? "Esgotado" : "Adicionar à BAG"}
               </button>
               <button
                 type="button"
                 className="botao-secundario"
-                disabled={tamanhoEsgotado(produto, tamanho)}
+                disabled={tamanhoEsgotado(produto, tamanhoAtual)}
                 onClick={comprarAgora}
               >
                 Comprar agora

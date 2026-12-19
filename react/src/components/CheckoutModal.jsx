@@ -84,7 +84,7 @@ function Campo({ id, rotulo, erro, opcional, dica, largo, ...props }) {
   );
 }
 
-export default function CheckoutModal({ aberto, aoFechar }) {
+export default function CheckoutModal({ aberto, aoFechar, aoMudarEnviando }) {
   const {
     sacola, cupomAplicado, subtotal, desconto,
     limparSacola, mostrarToast,
@@ -97,6 +97,7 @@ export default function CheckoutModal({ aberto, aoFechar }) {
   const [pagamento, setPagamento] = useState(PAGAMENTO_INICIAL);
   const [erros, setErros] = useState({});
   const [enviando, setEnviando] = useState(false);
+  const enviandoRef = useRef(false); // guarda síncrona contra duplo envio
   const [pedido, setPedido] = useState(null); // confirmação
   const painelRef = useRef(null);
 
@@ -108,7 +109,12 @@ export default function CheckoutModal({ aberto, aoFechar }) {
     [subtotal, desconto, entrega.freteId, pagamento.tipo]
   );
   const { descontoPix, frete, total, opcaoFrete } = totais;
-  const parcelasOpcoes = opcoesParcelas(total);
+  // Parcelas são do total no CARTÃO (sem o desconto do Pix): usar o
+  // total do Pix mostrava menos parcelas e valor errado no cartão.
+  const totalCartao = calcularCheckout({
+    subtotal, desconto, freteId: entrega.freteId, tipoPagamento: "cartao",
+  }).total;
+  const parcelasOpcoes = opcoesParcelas(totalCartao);
   const freteGratisPadrao = subtotal - desconto >= 299;
 
   // Ao abrir: volta pra primeira etapa e limpa a confirmação antiga
@@ -129,6 +135,18 @@ export default function CheckoutModal({ aberto, aoFechar }) {
         ?.focus();
     }
   }, [aberto, etapa, pedido]);
+
+  // Frete/sacola mudou e a parcela escolhida ficou inválida
+  // (abaixo do mínimo): volta pra maior válida em vez de o backend recusar.
+  useEffect(() => {
+    const validas = opcoesParcelas(totalCartao).map((o) => o.quantidade);
+    setPagamento((atual) =>
+      validas.includes(atual.parcelas)
+        ? atual
+        : { ...atual, parcelas: validas.at(-1) });
+  }, [totalCartao]);
+
+  useEffect(() => { aoMudarEnviando?.(enviando); }, [enviando, aoMudarEnviando]);
 
   if (!aberto) return null;
 
@@ -153,10 +171,7 @@ export default function CheckoutModal({ aberto, aoFechar }) {
   };
 
   const trocarTipoPagamento = (tipo) => {
-    const novosTotais = calcularCheckout({
-      subtotal, desconto, freteId: entrega.freteId, tipoPagamento: tipo,
-    });
-    const validas = opcoesParcelas(novosTotais.total).map((o) => o.quantidade);
+    const validas = opcoesParcelas(totalCartao).map((o) => o.quantidade);
     setPagamento((atual) => ({
       ...atual,
       tipo,
@@ -181,7 +196,7 @@ export default function CheckoutModal({ aberto, aoFechar }) {
       : `${ent.endereco}, ${ent.numero}${ent.complemento ? ` — ${ent.complemento}` : ""}, ${ent.bairro}, ${ent.cidade}/${ent.uf} — CEP ${ent.cep}`;
 
   const confirmarPedido = async () => {
-    if (enviando || sacola.length === 0) return;
+    if (enviandoRef.current || sacola.length === 0) return;
     // Revalida tudo antes de fechar (a pessoa pode ter editado algo)
     for (const i of [0, 1, 2]) {
       const errosEtapa = validarEtapaCheckout(i, { dados, entrega, pagamento });
@@ -192,6 +207,7 @@ export default function CheckoutModal({ aberto, aoFechar }) {
         return;
       }
     }
+    enviandoRef.current = true;
     setEnviando(true);
     const numero = `NORDZ-${Math.floor(100000 + Math.random() * 900000)}`;
     const pedidoLocal = {
@@ -224,6 +240,7 @@ export default function CheckoutModal({ aberto, aoFechar }) {
     });
     if (salvo?.erroServidor) {
       // Backend ligado mas recusou (ex.: esgotado): mostra e não confirma
+      enviandoRef.current = false;
       setEnviando(false);
       mostrarToast(`⚠️ ${salvo.erroServidor}`);
       return;
@@ -237,7 +254,10 @@ export default function CheckoutModal({ aberto, aoFechar }) {
       }));
     }
     setPedido(pedidoLocal);
+    enviandoRef.current = false;
     setEnviando(false);
+    // Não guarda número/CVV do cartão pra próxima compra
+    setPagamento((atual) => ({ ...atual, numero: "", nomeCartao: "", validade: "", cvv: "" }));
     limparSacola();
   };
 
@@ -276,6 +296,7 @@ export default function CheckoutModal({ aberto, aoFechar }) {
       <div className="checkout-resumo-itens">
         {sacola.map((item) => {
           const p = produtoPorId(item.id);
+          if (!p) return null;
           return (
             <div className="checkout-resumo-item" key={`${item.id}-${item.tamanho}`}>
               <img src={urlFoto(p.imagem)} alt="" />
@@ -549,7 +570,8 @@ export default function CheckoutModal({ aberto, aoFechar }) {
   return (
     <div className="modal aberto" role="dialog" aria-modal="true" aria-labelledby="checkout-titulo">
       <div className="modal-caixa checkout-caixa" ref={painelRef}>
-        <button type="button" className="modal-fechar" aria-label="Fechar checkout" onClick={aoFechar}>
+        <button type="button" className="modal-fechar" aria-label="Fechar checkout"
+                disabled={enviando} onClick={aoFechar}>
           ✕
         </button>
 
@@ -592,8 +614,8 @@ export default function CheckoutModal({ aberto, aoFechar }) {
                 <h4>📦 Itens</h4>
                 {pedido.itens.map((item) => (
                   <div className="resumo-linha" key={`${item.id}-${item.tamanho}`}>
-                    <span>{item.quantidade}x {item.produto.nome} (tam. {item.tamanho})</span>
-                    <strong>{formatarPreco(item.produto.preco * item.quantidade)}</strong>
+                    <span>{item.quantidade}x {item.nome ?? item.produto?.nome} (tam. {item.tamanho})</span>
+                    <strong>{formatarPreco((item.precoUnitario ?? item.produto?.preco ?? 0) * item.quantidade)}</strong>
                   </div>
                 ))}
                 <div className="resumo-linha">
@@ -651,7 +673,7 @@ export default function CheckoutModal({ aberto, aoFechar }) {
             <ol className="checkout-etapas">
               {ETAPAS_CHECKOUT.map((nome, i) => {
                 const validada = etapasValidadas.has(i);
-                const clicavel = validada || i < etapa;
+                const clicavel = !enviando && (validada || i < etapa);
                 return (
                   <li key={nome}>
                     <button type="button" disabled={!clicavel}
@@ -677,7 +699,7 @@ export default function CheckoutModal({ aberto, aoFechar }) {
                       ← Voltar
                     </button>
                   ) : (
-                    <button type="button" className="botao-secundario" onClick={aoFechar}>
+                    <button type="button" className="botao-secundario" disabled={enviando} onClick={aoFechar}>
                       ← Voltar pra BAG
                     </button>
                   )}

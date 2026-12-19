@@ -40,7 +40,11 @@ export default function BuscaTopo({ busca, aoMudarBusca, aoAbrirProduto, aoMudar
         ? [] // carregando ou loja vazia: nada de sugestão de exemplo
         : termo
           ? sugestoesDeBusca(termo).map((produto) => ({ tipo: "produto", produto }))
-          : BUSCAS_POPULARES.map((popular) => ({ tipo: "termo", termo: popular })),
+          // Popular só se achar algo no catálogo atual (loja só com
+          // jaqueta não sugere "Tênis"/"Gorro" pra cair no vazio)
+          : BUSCAS_POPULARES
+              .filter((popular) => sugestoesDeBusca(popular, 1).length > 0)
+              .map((popular) => ({ tipo: "termo", termo: popular })),
     [termo, semProdutos]
   );
 
@@ -62,6 +66,11 @@ export default function BuscaTopo({ busca, aoMudarBusca, aoAbrirProduto, aoMudar
       campoRef.current?.focus();
     }
   };
+
+  // Catálogo trocou e a lista encolheu: destaque não aponta pro vazio
+  useEffect(() => {
+    if (indice >= itens.length) setIndice(itens.length - 1);
+  }, [itens.length, indice]);
 
   // Avisa o App: com o painel aberto, o menu de categorias some do caminho.
   useEffect(() => {

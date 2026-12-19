@@ -55,7 +55,7 @@ export default function ProductCard({ produto, aoAbrir }) {
         <p className="avaliacao" aria-label={`Avaliação ${produto.avaliacao} de 5`}>
           {estrelas(produto.avaliacao)}{" "}
           <span>
-            {produto.avaliacao.toFixed(1)} ({produto.avaliacoes})
+            {(Number(produto.avaliacao) || 0).toFixed(1)} ({produto.avaliacoes ?? 0})
           </span>
         </p>
         {produto.precoAntigo && (
