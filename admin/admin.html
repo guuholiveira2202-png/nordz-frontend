@@ -17,6 +17,8 @@
        - Monitoramento de pedidos: atualização automática a cada 10s,
          selo NOVO, contador, aviso sonoro e notificação opcional
        - Cupons de desconto gerenciáveis
+       - Clientes cadastrados (gerar código de redefinição de senha)
+       - Interessados do "avise-me" (tamanho esgotado na loja)
        Conversa com o backend em URL_BACKEND (logo abaixo no script).
        Com "Manter conectado", a chave fica salva só neste aparelho (localStorage).
        ============================================================ -->
@@ -135,7 +137,7 @@
       /* top acompanha a altura real do cabeçalho (medida no script):
          no celular ele quebra em duas linhas e a aba não fica escondida */
       position: sticky; top: var(--topo-altura, 76px); z-index: 39;
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px;
       margin: 0 -14px 16px; padding: 10px 14px;
       background: rgba(10, 18, 30, .97); border-bottom: 1px solid var(--borda);
     }
@@ -268,6 +270,21 @@
     .selo.inativo { background: rgba(255, 107, 107, .18); color: #ffb3b3; }
     .selo.novo { background: var(--verde); color: #06281a; }
     .selo.fotos { background: rgba(91,147,196,.28); color: var(--azul-claro); text-transform: none; letter-spacing: 0; }
+    .selo.pergunta { background: rgba(62,207,142,.18); color: var(--verde); text-transform: none; letter-spacing: 0; }
+    .selo.sem-pergunta { background: rgba(255,209,102,.16); color: var(--amarelo); text-transform: none; letter-spacing: 0; }
+    /* Código de redefinição gerado pro cliente (copiar e passar pra ele) */
+    .codigo-redefinicao {
+      flex-basis: 100%; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: rgba(62,207,142,.1); border: 1px dashed rgba(62,207,142,.65);
+      border-radius: 13px; padding: 12px 14px; line-height: 1.5;
+    }
+    .codigo-redefinicao strong {
+      font-family: "Oswald", sans-serif; font-size: 1.5rem; letter-spacing: .14em;
+      color: var(--verde); overflow-wrap: anywhere; user-select: all;
+    }
+    .codigo-redefinicao span { color: var(--gelo-fraco); font-size: .88rem; }
+    .codigo-redefinicao .botao { margin-left: auto; }
+    .linha .info a { color: var(--azul-claro); overflow-wrap: anywhere; }
     .linha.pedido-novo {
       background: rgba(62, 207, 142, .1); border: 1px solid rgba(62, 207, 142, .6);
       box-shadow: 0 0 0 3px rgba(62,207,142,.12);
@@ -372,7 +389,9 @@
       .topo { padding-top: 12px; padding-bottom: 12px; }
       .logo { font-size: 1.5rem; }
       .abas { top: var(--topo-altura, 70px); }
-      .aba { font-size: .92rem; padding: 9px 4px; }
+      .abas { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+      .aba { font-size: .88rem; padding: 9px 4px; }
+      .codigo-redefinicao .botao { margin-left: 0; width: 100%; }
       .cartao { padding: 17px 15px; }
       .resumo-grade { grid-template-columns: repeat(2, 1fr); gap: 10px; }
       .resumo-item { padding: 14px; }
@@ -460,6 +479,8 @@
         <button class="aba ativa" data-aba="produtos">👕 Produtos</button>
         <button class="aba" data-aba="pedidos">🧾 Pedidos<span class="contador-aba escondido" id="contador-pedidos-novos" aria-label="pedidos novos não vistos">0</span></button>
         <button class="aba" data-aba="cupons">🎟️ Cupons</button>
+        <button class="aba" data-aba="clientes">👥 Clientes</button>
+        <button class="aba" data-aba="interessados">🔔 Interessados</button>
       </nav>
 
       <!-- Aba Produtos -->
@@ -561,6 +582,23 @@
           <div id="lista-cupons"><p style="color:var(--gelo-fraco)">Carregando…</p></div>
         </div>
       </section>
+      <!-- Aba Clientes -->
+      <section id="aba-clientes" class="escondido">
+        <div class="cartao">
+          <h2 style="margin-bottom:6px">Clientes cadastrados</h2>
+          <p style="color:var(--gelo-fraco);margin-bottom:10px">Quem criou conta na loja. Se um cliente esquecer a senha e não conseguir pela pergunta de segurança, gere um <strong style="color:var(--gelo)">código de redefinição</strong> aqui e passe pra ele: na loja, em <strong style="color:var(--gelo)">Entrar → Esqueci minha senha → Tenho um código</strong>, ele digita o código e cria a nova senha.</p>
+          <div id="lista-clientes"><p style="color:var(--gelo-fraco)">Carregando…</p></div>
+        </div>
+      </section>
+
+      <!-- Aba Interessados (avise-me) -->
+      <section id="aba-interessados" class="escondido">
+        <div class="cartao">
+          <h2 style="margin-bottom:6px">Interessados — avise-me 🔔</h2>
+          <p style="color:var(--gelo-fraco);margin-bottom:10px">Quem pediu aviso de um tamanho esgotado na loja. Quando o tamanho voltar ao estoque, avise a pessoa pelo e-mail e remova da lista.</p>
+          <div id="lista-interessados"><p style="color:var(--gelo-fraco)">Carregando…</p></div>
+        </div>
+      </section>
     </main>
 
     <p class="rodape">
@@ -631,6 +669,11 @@
     let produtos = [];
     let pedidos = [];
     let cupons = [];
+    let clientes = [];
+    let interessados = [];
+    let erroClientes = "";
+    let erroInteressados = "";
+    const codigosGerados = {}; // clienteId -> { codigo, expiraEm } (só nesta tela)
     let produtoEditandoId = null;
     let fotosProduto = []; // galeria do formulário (máx. 8; [0] = capa)
     let geracaoUpload = 0; // invalida upload atrasado (trocar/cancelar/salvar)
@@ -972,8 +1015,12 @@
     document.querySelectorAll(".aba").forEach((aba) => {
       aba.addEventListener("click", () => {
         document.querySelectorAll(".aba").forEach((a) => a.classList.toggle("ativa", a === aba));
-        ["produtos", "pedidos", "cupons"].forEach((nome) =>
+        ["produtos", "pedidos", "cupons", "clientes", "interessados"].forEach((nome) =>
           $(`#aba-${nome}`).classList.toggle("escondido", nome !== aba.dataset.aba));
+        // Lista fresca ao abrir (cliente/interessado novo pode ter chegado)
+        if (aba.dataset.aba === "clientes" || aba.dataset.aba === "interessados") {
+          atualizarClientesInteressados();
+        }
       });
     });
 
@@ -995,6 +1042,9 @@
           chamarApi("/api/pedidos"),
           chamarApi("/api/cupons"),
         ]);
+        // Clientes/interessados têm busca própria: se falhar, o resto
+        // do painel continua funcionando e a aba mostra o erro.
+        await atualizarClientesInteressados();
       } catch (e) {
         if (sequencia !== sequenciaBusca) return;
         if (e.status === 401) { sessaoExpirada(); return; }
@@ -1722,6 +1772,153 @@
             ?.querySelector("[data-salvar-rastreio]")?.click();
         }));
     };
+
+
+    // ---------- Clientes + Interessados (avise-me) ----------
+    // formatarDataHora já existe acima (pedidos) — reusada aqui.
+    const atualizarClientesInteressados = async () => {
+      if (!chaveAdmin) return;
+      const [resClientes, resInteressados] = await Promise.allSettled([
+        chamarApi("/api/admin/clientes"),
+        chamarApi("/api/admin/interessados"),
+      ]);
+      for (const resultado of [resClientes, resInteressados]) {
+        if (resultado.status === "rejected" && resultado.reason?.status === 401) {
+          sessaoExpirada();
+          return;
+        }
+      }
+      if (resClientes.status === "fulfilled") {
+        clientes = Array.isArray(resClientes.value) ? resClientes.value : [];
+        erroClientes = Array.isArray(resClientes.value)
+          ? "" : "O servidor respondeu de um jeito inesperado.";
+      } else {
+        erroClientes = resClientes.reason?.message === "BACKEND_DESLIGADO"
+          ? "Backend desligado — não consegui carregar os clientes."
+          : (resClientes.reason?.message || "Não consegui carregar os clientes.");
+      }
+      if (resInteressados.status === "fulfilled") {
+        interessados = Array.isArray(resInteressados.value) ? resInteressados.value : [];
+        erroInteressados = Array.isArray(resInteressados.value)
+          ? "" : "O servidor respondeu de um jeito inesperado.";
+      } else {
+        erroInteressados = resInteressados.reason?.message === "BACKEND_DESLIGADO"
+          ? "Backend desligado — não consegui carregar os interessados."
+          : (resInteressados.reason?.message || "Não consegui carregar os interessados.");
+      }
+      renderizarClientes();
+      renderizarInteressados();
+    };
+
+    const renderizarClientes = () => {
+      if (erroClientes) {
+        $("#lista-clientes").innerHTML =
+          `<div class="aviso erro">${escapar(erroClientes)}</div>`;
+        return;
+      }
+      $("#lista-clientes").innerHTML = clientes.length
+        ? clientes.map((cliente) => {
+          const gerado = codigosGerados[String(cliente.id)];
+          return `
+          <div class="linha">
+            <div class="info">
+              <strong>${escapar(cliente.nome || "Cliente")} ${cliente.temPerguntaSeguranca
+                ? '<span class="selo pergunta">🔐 pergunta de segurança</span>'
+                : '<span class="selo sem-pergunta">sem pergunta de segurança</span>'}</strong>
+              <span><a href="mailto:${escapar(cliente.email || "")}">${escapar(cliente.email || "")}</a></span>
+            </div>
+            <div class="acoes">
+              <button class="botao secundario pequeno" data-gerar-codigo="${escapar(cliente.id)}">
+                🔑 Gerar código de redefinição
+              </button>
+            </div>
+            ${gerado ? `
+            <div class="codigo-redefinicao" role="status">
+              <strong>${escapar(gerado.codigo)}</strong>
+              <span>Passe este código pra ${escapar(cliente.nome || "o cliente")}${gerado.expiraEm ? ` — válido até ${escapar(formatarDataHora(gerado.expiraEm))}` : ""}.</span>
+              <button class="botao pequeno" data-copiar-codigo="${escapar(cliente.id)}">📋 Copiar código</button>
+            </div>` : ""}
+          </div>`;
+        }).join("")
+        : '<div class="vazio"><div class="vazio-icone" aria-hidden="true">👥</div><strong>Nenhum cliente ainda</strong>Quando alguém criar conta na loja, aparece aqui.</div>';
+    };
+    $("#lista-clientes").addEventListener("click", async (evento) => {
+      const copiar = evento.target.closest("[data-copiar-codigo]");
+      if (copiar) {
+        const gerado = codigosGerados[String(copiar.dataset.copiarCodigo)];
+        if (!gerado) return;
+        try {
+          await navigator.clipboard.writeText(String(gerado.codigo));
+          mostrarToast(`📋 Código <strong>${escapar(gerado.codigo)}</strong> copiado!`);
+        } catch {
+          mostrarToast("Selecione o código e copie manualmente.");
+        }
+        return;
+      }
+      const botao = evento.target.closest("[data-gerar-codigo]");
+      if (!botao || botao.disabled) return;
+      const clienteId = botao.dataset.gerarCodigo;
+      botao.disabled = true;
+      botao.textContent = "⏳ Gerando…";
+      try {
+        const corpo = await chamarApi(
+          `/api/admin/clientes/${encodeURIComponent(clienteId)}/codigo-redefinicao`,
+          { method: "POST", body: JSON.stringify({}) });
+        if (!corpo?.codigo) throw new Error("O servidor não devolveu o código. Tente de novo.");
+        codigosGerados[String(clienteId)] = {
+          codigo: corpo.codigo, expiraEm: corpo.expiraEm ?? null,
+        };
+        renderizarClientes();
+        mostrarToast("🔑 Código gerado! Copie e passe pro cliente.");
+      } catch (erro) {
+        botao.disabled = false;
+        botao.textContent = "🔑 Gerar código de redefinição";
+        if (erro.status === 401) sessaoExpirada();
+        else if (erro.message === "BACKEND_DESLIGADO") avisoBackendDesligado();
+        else mostrarAviso(escapar(erro.message));
+      }
+    });
+
+    const renderizarInteressados = () => {
+      if (erroInteressados) {
+        $("#lista-interessados").innerHTML =
+          `<div class="aviso erro">${escapar(erroInteressados)}</div>`;
+        return;
+      }
+      $("#lista-interessados").innerHTML = interessados.length
+        ? interessados.map((item) => `
+          <div class="linha">
+            <div class="info">
+              <strong>${escapar(item.produtoNome || "Produto")} — tam. ${escapar(item.tamanho || "?")}</strong>
+              <span>${item.nome ? `${escapar(item.nome)} · ` : ""}<a href="mailto:${escapar(item.email || "")}">${escapar(item.email || "")}</a></span><br />
+              <span>Pediu em ${escapar(formatarDataHora(item.criadoEm))}</span>
+            </div>
+            <div class="acoes">
+              <button class="botao perigo pequeno" data-remover-interessado="${escapar(item.id)}">Remover</button>
+            </div>
+          </div>`).join("")
+        : '<div class="vazio"><div class="vazio-icone" aria-hidden="true">🔔</div><strong>Nenhum interessado ainda</strong>Quando alguém pedir aviso de um tamanho esgotado na loja, aparece aqui.</div>';
+    };
+    $("#lista-interessados").addEventListener("click", async (evento) => {
+      const botao = evento.target.closest("[data-remover-interessado]");
+      if (!botao || botao.disabled) return;
+      const id = botao.dataset.removerInteressado;
+      const item = interessados.find((i) => String(i.id) === String(id));
+      if (!confirm(`Remover ${item?.email || "este interessado"} da lista de avisos?`)) return;
+      botao.disabled = true;
+      try {
+        await chamarApi(`/api/admin/interessados/${encodeURIComponent(id)}`,
+          { method: "DELETE" });
+        interessados = interessados.filter((i) => String(i.id) !== String(id));
+        renderizarInteressados();
+        mostrarToast("🔔 Interessado removido da lista.");
+      } catch (erro) {
+        botao.disabled = false;
+        if (erro.status === 401) sessaoExpirada();
+        else if (erro.message === "BACKEND_DESLIGADO") avisoBackendDesligado();
+        else mostrarAviso(escapar(erro.message));
+      }
+    });
 
     // ---------- Cupons ----------
     const renderizarCupons = () => {
