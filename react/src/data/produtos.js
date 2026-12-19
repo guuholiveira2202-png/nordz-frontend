@@ -63,8 +63,44 @@ export const FRETE_PADRAO = 19.9;
 export const CUPONS_LOCAIS = { BEMVINDO10: 10 }; // código -> % OFF
 export const CHAVE_SACOLA = "nordz-sacola";
 
+// ---------- Fotos do produto (galeria) ----------
+// A API pode mandar `imagens: string[]` (máx. 8, a primeira é a capa)
+// além de `imagem` (= capa). Produto antigo/demo só tem `imagem`.
+// Só entram URLs http(s):// ou caminhos /... (upload do ADM, ex.:
+// /uploads/foto.jpg) — qualquer outra coisa (javascript:, data:,
+// texto solto) é descartada pra não quebrar a vitrine nem virar XSS.
+export const MAX_IMAGENS_PRODUTO = 8;
+
+const fotoValida = (valor) => {
+  if (typeof valor !== "string") return null;
+  const url = valor.trim();
+  if (!url || /\s/.test(url)) return null;
+  if (/^https?:\/\//i.test(url)) return url;
+  // Caminho do backend; "//host/..." é URL de outro site disfarçada
+  if (url.startsWith("/") && !url.startsWith("//")) return url;
+  return null;
+};
+
+// Lista de fotos saneada: válidas, sem repetir, no máximo 8.
+// Sem `imagens` utilizável, cai pra [imagem]; sem nenhuma, [].
+export const normalizarImagens = (imagens, imagem) => {
+  const lista = [...new Set(
+    (Array.isArray(imagens) ? imagens : []).map(fotoValida).filter(Boolean)
+  )].slice(0, MAX_IMAGENS_PRODUTO);
+  if (lista.length > 0) return lista;
+  const capa = fotoValida(imagem);
+  return capa ? [capa] : [];
+};
+
+// Fotos de qualquer produto (API, cache antigo ou demo), já saneadas.
+// A primeira é sempre a capa.
+export const imagensDoProduto = (produto) =>
+  normalizarImagens(produto?.imagens, produto?.imagem);
+
 // ---------- Catálogo atual (local ou vindo da API) ----------
-let produtosAtuais = PRODUTOS_LOCAIS;
+// Demo também ganha `imagens: [capa]`: o resto da loja pode confiar
+// que todo produto tem a lista (1 foto = sem galeria).
+let produtosAtuais = PRODUTOS_LOCAIS.map((p) => ({ ...p, imagens: imagensDoProduto(p) }));
 let categoriasAtuais = CATEGORIAS_LOCAIS;
 
 export const obterProdutos = () => produtosAtuais;
@@ -87,6 +123,10 @@ export const definirCatalogo = (produtosApi) => {
     const estoque = p?.estoque && typeof p.estoque === "object" && !Array.isArray(p.estoque)
       ? Object.fromEntries(tamanhos.map((t) => [t, Math.max(0, Math.trunc(numero(p.estoque[t])))]))
       : {}; // API sem estoque = esgotado (o backend recusa o pedido)
+    // Galeria: `imagens` saneada (máx. 8) e `imagem` sempre = capa
+    // (primeira da lista). Vale também pro cache do aparelho, que
+    // guarda o produto bruto da API e relê por aqui ao abrir.
+    const imagens = normalizarImagens(p?.imagens, p?.imagem);
     return {
       ...p,
       id: numero(p?.id, p?.id),
@@ -99,7 +139,8 @@ export const definirCatalogo = (produtosApi) => {
       tamanhos,
       estoque,
       descricao: String(p?.descricao ?? ""),
-      imagem: String(p?.imagem ?? ""),
+      imagem: imagens[0] ?? "",
+      imagens,
       novo: Boolean(p?.novo),
     };
   });
