@@ -1,7 +1,12 @@
 // Conta do cliente NORDZ: entrar, criar conta e ver os pedidos.
 // Contrato da API (backend):
-//   POST /api/conta/cadastro { nome, email, senha }
+//   POST /api/conta/cadastro { nome, email, senha, perguntaSeguranca, respostaSeguranca }
 //     -> 201 { token, usuario: { id, nome, email } }; 409 = e-mail duplicado
+//   POST /api/conta/recuperar/pergunta { email } -> { perguntaSeguranca }
+//   POST /api/conta/recuperar { email, respostaSeguranca, novaSenha }
+//   POST /api/conta/recuperar/codigo { email, codigo, novaSenha }
+//     (código passado pelo atendimento/ADM; sucesso volta pro Entrar,
+//      ou entra direto se a API devolver { token, usuario })
 //   POST /api/conta/login { email, senha }
 //     -> { token, usuario }; 401 = credencial errada (genérico); 429 = limite
 //   GET  /api/conta/me      (Authorization: Bearer <token>) -> { usuario }
@@ -19,6 +24,16 @@ import PedidoDetalhe, {
 } from "./PedidoDetalhe.jsx";
 
 export const CHAVE_CONTA = "nordz-conta";
+
+// Perguntas de segurança do cadastro (a escolhida é a que o
+// "Esqueci minha senha" mostra de volta pra conferir a resposta).
+export const PERGUNTAS_SEGURANCA = [
+  "Qual o nome do seu primeiro pet?",
+  "Em qual cidade você nasceu?",
+  "Qual sua comida favorita?",
+  "Qual o nome da sua primeira escola?",
+  "Qual seu time do coração?",
+];
 
 // ---------- Sessão salva no navegador ----------
 const sessaoValida = (valor) =>
@@ -81,6 +96,16 @@ export default function ContaModal({
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
+  const [perguntaSeguranca, setPerguntaSeguranca] = useState("");
+  const [respostaSeguranca, setRespostaSeguranca] = useState("");
+  // Recuperação de senha: etapa "email" -> "responder" (pergunta do
+  // cadastro) ou "codigo" (código do atendimento/ADM).
+  const [recuperarEtapa, setRecuperarEtapa] = useState("email");
+  const [perguntaRecuperacao, setPerguntaRecuperacao] = useState("");
+  const [respostaRecuperacao, setRespostaRecuperacao] = useState("");
+  const [codigoRecuperacao, setCodigoRecuperacao] = useState("");
+  const [novaSenha, setNovaSenha] = useState("");
+  const [sucessoRecuperacao, setSucessoRecuperacao] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [erros, setErros] = useState({});
   const [erroGeral, setErroGeral] = useState("");
@@ -96,6 +121,10 @@ export default function ContaModal({
   const nomeRef = useRef(null);
   const emailRef = useRef(null);
   const senhaRef = useRef(null);
+  const perguntaRef = useRef(null);
+  const respostaRef = useRef(null);
+  const codigoRef = useRef(null);
+  const novaSenhaRef = useRef(null);
   const tituloRef = useRef(null);
   const voltarRef = useRef(null);
   const requisicaoRef = useRef(0); // ignora resposta de busca antiga/fechada
@@ -195,6 +224,20 @@ export default function ContaModal({
     setErros({});
     setErroGeral("");
     setEmailJaTemConta(false);
+    if (aba !== "recuperar") {
+      setRecuperarEtapa("email");
+      setPerguntaRecuperacao("");
+      setRespostaRecuperacao("");
+      setCodigoRecuperacao("");
+      setNovaSenha("");
+    }
+  };
+
+  const abrirRecuperacao = () => {
+    if (enviando) return;
+    setSucessoRecuperacao("");
+    trocarAba("recuperar");
+    requestAnimationFrame(() => emailRef.current?.focus());
   };
 
   const validarFormulario = () => {
@@ -210,11 +253,19 @@ export default function ContaModal({
     } else if (vista === "criar" && senha.length < 6) {
       novosErros.senha = "A senha precisa de pelo menos 6 caracteres.";
     }
+    if (vista === "criar" && !perguntaSeguranca) {
+      novosErros.perguntaSeguranca = "Escolha uma pergunta de segurança.";
+    }
+    if (vista === "criar" && respostaSeguranca.trim().length < 2) {
+      novosErros.respostaSeguranca = "Digite a resposta da pergunta de segurança.";
+    }
     setErros(novosErros);
     if (Object.keys(novosErros).length > 0) {
       (novosErros.nome ? nomeRef.current
         : novosErros.email ? emailRef.current
-        : senhaRef.current)?.focus();
+        : novosErros.senha ? senhaRef.current
+        : novosErros.perguntaSeguranca ? perguntaRef.current
+        : respostaRef.current)?.focus();
       return false;
     }
     return true;
@@ -236,7 +287,13 @@ export default function ContaModal({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(
             criando
-              ? { nome: nome.trim(), email: email.trim(), senha }
+              ? {
+                  nome: nome.trim(),
+                  email: email.trim(),
+                  senha,
+                  perguntaSeguranca,
+                  respostaSeguranca: respostaSeguranca.trim(),
+                }
               : { email: email.trim(), senha }
           ),
           signal: AbortSignal.timeout(60_000),
@@ -266,11 +323,130 @@ export default function ContaModal({
       // vira "Meus pedidos" aqui mesmo, sem fechar o modal.
       aoEntrar?.({ token: corpo.token, usuario: corpo.usuario }, { criada: criando });
       setSenha("");
+      setRespostaSeguranca("");
       setMostrarSenha(false);
       setPedidos(null);
       setPedidoAberto(null);
       setVista("pedidos");
       requestAnimationFrame(() => tituloRef.current?.focus());
+    } catch (erro) {
+      setErroGeral(mensagemRede(erro));
+    } finally {
+      enviandoRef.current = false;
+      setEnviando(false);
+    }
+  };
+
+  // ----- Esqueci minha senha -----
+  // Etapa 1: e-mail -> pergunta de segurança cadastrada.
+  const buscarPerguntaRecuperacao = async (evento) => {
+    evento.preventDefault();
+    if (enviandoRef.current) return;
+    if (!emailValido(email)) {
+      setErros({ email: "Digite um e-mail válido, tipo voce@email.com." });
+      emailRef.current?.focus();
+      return;
+    }
+    enviandoRef.current = true;
+    setEnviando(true);
+    setErros({});
+    setErroGeral("");
+    try {
+      const resposta = await fetch(`${URL_BACKEND}/api/conta/recuperar/pergunta`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim() }),
+        signal: AbortSignal.timeout(60_000),
+      });
+      const corpo = await resposta.json().catch(() => ({}));
+      if (!resposta.ok) {
+        setErroGeral(corpo.erro || "Não consegui buscar sua pergunta de segurança. Tente de novo em instantes.");
+        return;
+      }
+      const pergunta = corpo.perguntaSeguranca || corpo.pergunta || "";
+      if (!pergunta) {
+        setErroGeral("O servidor respondeu de um jeito inesperado. Tente de novo em instantes.");
+        return;
+      }
+      setPerguntaRecuperacao(String(pergunta));
+      setRecuperarEtapa("responder");
+      requestAnimationFrame(() => respostaRef.current?.focus());
+    } catch (erro) {
+      setErroGeral(mensagemRede(erro));
+    } finally {
+      enviandoRef.current = false;
+      setEnviando(false);
+    }
+  };
+
+  // Etapa 2 (pergunta ou código): define a nova senha. Se a API
+  // devolver sessão, entra direto; senão volta pro Entrar com o
+  // e-mail preenchido e o aviso de sucesso.
+  const enviarRecuperacao = async (evento) => {
+    evento.preventDefault();
+    if (enviandoRef.current) return;
+    const porCodigo = recuperarEtapa === "codigo";
+    const novosErros = {};
+    if (!emailValido(email)) {
+      novosErros.email = "Digite um e-mail válido, tipo voce@email.com.";
+    }
+    if (porCodigo && !codigoRecuperacao.trim()) {
+      novosErros.codigo = "Digite o código que o atendimento te passou.";
+    }
+    if (!porCodigo && respostaRecuperacao.trim().length < 2) {
+      novosErros.respostaRecuperacao = "Digite a resposta da pergunta de segurança.";
+    }
+    if (novaSenha.length < 6) {
+      novosErros.novaSenha = "A nova senha precisa de pelo menos 6 caracteres.";
+    }
+    setErros(novosErros);
+    if (Object.keys(novosErros).length > 0) {
+      (novosErros.email ? emailRef.current
+        : novosErros.codigo ? codigoRef.current
+        : novosErros.respostaRecuperacao ? respostaRef.current
+        : novaSenhaRef.current)?.focus();
+      return;
+    }
+    enviandoRef.current = true;
+    setEnviando(true);
+    setErroGeral("");
+    try {
+      const resposta = await fetch(
+        `${URL_BACKEND}/api/conta/recuperar${porCodigo ? "/codigo" : ""}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(
+            porCodigo
+              ? { email: email.trim(), codigo: codigoRecuperacao.trim(), novaSenha }
+              : { email: email.trim(), respostaSeguranca: respostaRecuperacao.trim(), novaSenha }
+          ),
+          signal: AbortSignal.timeout(60_000),
+        }
+      );
+      const corpo = await resposta.json().catch(() => ({}));
+      if (!resposta.ok) {
+        setErroGeral(corpo.erro || "Não consegui trocar sua senha. Confira os dados e tente de novo.");
+        return;
+      }
+      setRespostaRecuperacao("");
+      setCodigoRecuperacao("");
+      setNovaSenha("");
+      setSenha("");
+      if (sessaoValida(corpo)) {
+        aoEntrar?.({ token: corpo.token, usuario: corpo.usuario }, { criada: false });
+        setPedidos(null);
+        setPedidoAberto(null);
+        setVista("pedidos");
+        requestAnimationFrame(() => tituloRef.current?.focus());
+        return;
+      }
+      setSucessoRecuperacao(
+        (typeof corpo.mensagem === "string" && corpo.mensagem) ||
+          "Senha trocada com sucesso! 🎉 Entre com a nova senha."
+      );
+      trocarAba("entrar");
+      requestAnimationFrame(() => senhaRef.current?.focus());
     } catch (erro) {
       setErroGeral(mensagemRede(erro));
     } finally {
@@ -292,7 +468,8 @@ export default function ContaModal({
   const titulo =
     vista === "pedidos"
       ? pedidoAberto ? "Detalhe do pedido" : "Meus pedidos"
-      : vista === "criar" ? "Criar conta" : "Entrar na NORDZ";
+      : vista === "criar" ? "Criar conta"
+      : vista === "recuperar" ? "Recuperar senha" : "Entrar na NORDZ";
 
   return (
     <div className="modal aberto" role="dialog" aria-modal="true" aria-labelledby="conta-titulo">
@@ -310,14 +487,19 @@ export default function ContaModal({
           <div className="checkout-topo">
             <p className="microtexto">[ CONTA ] [ COLEÇÃO ÁRTICA 01 ]</p>
             <h2 id="conta-titulo" ref={tituloRef} tabIndex={-1}>
-              {vista === "pedidos" ? "📦 " : "👤 "}{titulo}
+              {vista === "pedidos" ? "📦 " : vista === "recuperar" ? "🔑 " : "👤 "}{titulo}
             </h2>
           </div>
 
-          {vista !== "pedidos" && (
+          {(vista === "entrar" || vista === "criar") && (
             <>
               {inicial?.aviso && (
                 <p className="checkout-aviso" role="status">{inicial.aviso}</p>
+              )}
+              {sucessoRecuperacao && vista === "entrar" && (
+                <p className="checkout-aviso conta-sucesso" role="status">
+                  ✅ {sucessoRecuperacao}
+                </p>
               )}
 
               <div className="conta-abas" role="tablist" aria-label="Entrar ou criar conta">
@@ -438,6 +620,54 @@ export default function ContaModal({
                       {erros.senha ?? ""}
                     </p>
                   </div>
+                  {vista === "criar" && (
+                    <>
+                      <div className={`campo largo ${erros.perguntaSeguranca ? "com-erro" : ""}`}>
+                        <label htmlFor="conta-pergunta">Pergunta de segurança</label>
+                        <select
+                          id="conta-pergunta"
+                          ref={perguntaRef}
+                          aria-invalid={Boolean(erros.perguntaSeguranca)}
+                          aria-describedby="erro-conta-pergunta"
+                          value={perguntaSeguranca}
+                          onChange={(evento) => {
+                            setPerguntaSeguranca(evento.target.value);
+                            setErros((atual) => ({ ...atual, perguntaSeguranca: undefined }));
+                          }}
+                        >
+                          <option value="">Escolha uma pergunta…</option>
+                          {PERGUNTAS_SEGURANCA.map((pergunta) => (
+                            <option key={pergunta} value={pergunta}>{pergunta}</option>
+                          ))}
+                        </select>
+                        <p className="dica-campo">
+                          É com ela que você recupera a senha se esquecer. 🔑
+                        </p>
+                        <p className="erro-campo" id="erro-conta-pergunta" role="alert">
+                          {erros.perguntaSeguranca ?? ""}
+                        </p>
+                      </div>
+                      <div className={`campo largo ${erros.respostaSeguranca ? "com-erro" : ""}`}>
+                        <label htmlFor="conta-resposta">Resposta da pergunta</label>
+                        <input
+                          id="conta-resposta"
+                          ref={respostaRef}
+                          autoComplete="off"
+                          placeholder="Sua resposta (guarde bem!)"
+                          aria-invalid={Boolean(erros.respostaSeguranca)}
+                          aria-describedby="erro-conta-resposta"
+                          value={respostaSeguranca}
+                          onChange={(evento) => {
+                            setRespostaSeguranca(evento.target.value);
+                            setErros((atual) => ({ ...atual, respostaSeguranca: undefined }));
+                          }}
+                        />
+                        <p className="erro-campo" id="erro-conta-resposta" role="alert">
+                          {erros.respostaSeguranca ?? ""}
+                        </p>
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 {erroGeral && (
@@ -470,6 +700,16 @@ export default function ContaModal({
                       : vista === "criar" ? "Criar conta ❄️" : "Entrar 👤"}
                   </button>
                 </div>
+                {vista === "entrar" && (
+                  <button
+                    type="button"
+                    className="conta-link conta-esqueci"
+                    disabled={enviando}
+                    onClick={abrirRecuperacao}
+                  >
+                    Esqueci minha senha 🔑
+                  </button>
+                )}
               </form>
 
               {mostrarSemLogin && (
@@ -481,6 +721,186 @@ export default function ContaModal({
                 </div>
               )}
             </>
+          )}
+
+
+          {vista === "recuperar" && (
+            <form
+              noValidate
+              onSubmit={recuperarEtapa === "email" ? buscarPerguntaRecuperacao : enviarRecuperacao}
+            >
+              <button
+                type="button"
+                className="conta-voltar"
+                disabled={enviando}
+                onClick={() => trocarAba("entrar")}
+              >
+                ← Voltar pra entrar
+              </button>
+              <p className="rastreio-intro">
+                {recuperarEtapa === "email"
+                  ? "Digite o e-mail da sua conta que mostramos sua pergunta de segurança. 🔑"
+                  : recuperarEtapa === "codigo"
+                    ? "Digite o código que o atendimento te passou e escolha a nova senha. 🔑"
+                    : "Responda sua pergunta de segurança e escolha a nova senha. 🔑"}
+              </p>
+              <div className="checkout-campos conta-campos">
+                <div className={`campo largo ${erros.email ? "com-erro" : ""}`}>
+                  <label htmlFor="recuperar-email">E-mail da conta</label>
+                  <input
+                    id="recuperar-email"
+                    ref={emailRef}
+                    type="email"
+                    autoComplete="email"
+                    inputMode="email"
+                    placeholder="voce@email.com"
+                    aria-invalid={Boolean(erros.email)}
+                    aria-describedby="erro-recuperar-email"
+                    value={email}
+                    onChange={(evento) => {
+                      setEmail(evento.target.value);
+                      setErros((atual) => ({ ...atual, email: undefined }));
+                    }}
+                  />
+                  <p className="erro-campo" id="erro-recuperar-email" role="alert">
+                    {erros.email ?? ""}
+                  </p>
+                </div>
+
+                {recuperarEtapa === "responder" && (
+                  <div className={`campo largo ${erros.respostaRecuperacao ? "com-erro" : ""}`}>
+                    <label htmlFor="recuperar-resposta">{perguntaRecuperacao}</label>
+                    <input
+                      id="recuperar-resposta"
+                      ref={respostaRef}
+                      autoComplete="off"
+                      placeholder="Sua resposta"
+                      aria-invalid={Boolean(erros.respostaRecuperacao)}
+                      aria-describedby="erro-recuperar-resposta"
+                      value={respostaRecuperacao}
+                      onChange={(evento) => {
+                        setRespostaRecuperacao(evento.target.value);
+                        setErros((atual) => ({ ...atual, respostaRecuperacao: undefined }));
+                      }}
+                    />
+                    <p className="erro-campo" id="erro-recuperar-resposta" role="alert">
+                      {erros.respostaRecuperacao ?? ""}
+                    </p>
+                  </div>
+                )}
+
+                {recuperarEtapa === "codigo" && (
+                  <div className={`campo largo ${erros.codigo ? "com-erro" : ""}`}>
+                    <label htmlFor="recuperar-codigo">Código do atendimento</label>
+                    <input
+                      id="recuperar-codigo"
+                      ref={codigoRef}
+                      autoComplete="one-time-code"
+                      placeholder="Código que te passaram"
+                      aria-invalid={Boolean(erros.codigo)}
+                      aria-describedby="erro-recuperar-codigo"
+                      value={codigoRecuperacao}
+                      onChange={(evento) => {
+                        setCodigoRecuperacao(evento.target.value);
+                        setErros((atual) => ({ ...atual, codigo: undefined }));
+                      }}
+                    />
+                    <p className="erro-campo" id="erro-recuperar-codigo" role="alert">
+                      {erros.codigo ?? ""}
+                    </p>
+                  </div>
+                )}
+
+                {recuperarEtapa !== "email" && (
+                  <div className={`campo largo ${erros.novaSenha ? "com-erro" : ""}`}>
+                    <label htmlFor="recuperar-nova-senha">Nova senha</label>
+                    <div className="conta-campo-senha">
+                      <input
+                        id="recuperar-nova-senha"
+                        ref={novaSenhaRef}
+                        type={mostrarSenha ? "text" : "password"}
+                        autoComplete="new-password"
+                        placeholder="Mínimo de 6 caracteres"
+                        aria-invalid={Boolean(erros.novaSenha)}
+                        aria-describedby="erro-recuperar-nova-senha"
+                        value={novaSenha}
+                        onChange={(evento) => {
+                          setNovaSenha(evento.target.value);
+                          setErros((atual) => ({ ...atual, novaSenha: undefined }));
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="conta-mostrar-senha"
+                        aria-label={mostrarSenha ? "Ocultar nova senha" : "Mostrar nova senha"}
+                        aria-pressed={mostrarSenha}
+                        onClick={() => {
+                          setMostrarSenha((atual) => !atual);
+                          novaSenhaRef.current?.focus();
+                        }}
+                      >
+                        {mostrarSenha ? "🙈 Ocultar" : "👁 Mostrar"}
+                      </button>
+                    </div>
+                    {!erros.novaSenha && (
+                      <p className="dica-campo">Mínimo de 6 caracteres.</p>
+                    )}
+                    <p className="erro-campo" id="erro-recuperar-nova-senha" role="alert">
+                      {erros.novaSenha ?? ""}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {erroGeral && (
+                <p className="rastreio-erro-geral" role="alert">⚠️ {erroGeral}</p>
+              )}
+              {enviando && (
+                <p className="rastreio-carregando" role="status" aria-live="polite">
+                  <span className="rastreio-spinner" aria-hidden="true" />
+                  {recuperarEtapa === "email" ? "Buscando sua pergunta…" : "Trocando sua senha…"}
+                  {" "}se o servidor estiver acordando, pode levar até 1 minuto.
+                </p>
+              )}
+
+              <div className="checkout-acoes">
+                <button type="submit" className="botao-adicionar" disabled={enviando}>
+                  {enviando
+                    ? recuperarEtapa === "email" ? "Buscando…" : "Trocando senha…"
+                    : recuperarEtapa === "email" ? "Continuar →" : "Trocar senha 🔑"}
+                </button>
+              </div>
+
+              {recuperarEtapa !== "codigo" ? (
+                <button
+                  type="button"
+                  className="conta-link"
+                  disabled={enviando}
+                  onClick={() => {
+                    setErros({});
+                    setErroGeral("");
+                    setRecuperarEtapa("codigo");
+                    requestAnimationFrame(() => codigoRef.current?.focus());
+                  }}
+                >
+                  Tenho um código do atendimento →
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="conta-link"
+                  disabled={enviando}
+                  onClick={() => {
+                    setErros({});
+                    setErroGeral("");
+                    setRecuperarEtapa(perguntaRecuperacao ? "responder" : "email");
+                    requestAnimationFrame(() => emailRef.current?.focus());
+                  }}
+                >
+                  ← Usar minha pergunta de segurança
+                </button>
+              )}
+            </form>
           )}
 
           {vista === "pedidos" && logado && (

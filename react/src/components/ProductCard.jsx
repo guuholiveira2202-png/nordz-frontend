@@ -15,8 +15,9 @@ import {
   urlFoto,
 } from "../data/produtos.js";
 import { useCarrinho } from "../context/CarrinhoContext.jsx";
+import BotaoFavorito from "./BotaoFavorito.jsx";
 
-export default function ProductCard({ produto, aoAbrir }) {
+export default function ProductCard({ produto, aoAbrir, favorito = false, aoAlternarFavorito }) {
   const { adicionarNaSacola } = useCarrinho();
   const pct = descontoPct(produto);
   const fotos = imagensDoProduto(produto); // primeira = capa
@@ -51,6 +52,7 @@ export default function ProductCard({ produto, aoAbrir }) {
         {idsMaisVendidos().includes(produto.id) && (
           <span className="selo-mais-vendido">🔥 Mais vendido</span>
         )}
+        <BotaoFavorito produto={produto} favorito={favorito} aoAlternar={aoAlternarFavorito} />
         {fotos.length > 1 && (
           <span className="selo-fotos" title={`${fotos.length} fotos`} aria-label={`${fotos.length} fotos`}>
             📸 {fotos.length}

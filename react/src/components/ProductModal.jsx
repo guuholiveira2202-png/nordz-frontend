@@ -15,8 +15,18 @@ import {
 } from "../data/produtos.js";
 import { useCarrinho } from "../context/CarrinhoContext.jsx";
 import GaleriaProduto from "./GaleriaProduto.jsx";
+import BotaoFavorito from "./BotaoFavorito.jsx";
+import AviseMe from "./AviseMe.jsx";
 
-export default function ProductModal({ produto, aoFechar, aoAbrirOutro }) {
+export default function ProductModal({
+  produto,
+  aoFechar,
+  aoAbrirOutro,
+  favorito = false,
+  aoAlternarFavorito,
+  sessaoConta,
+  mostrarToast,
+}) {
   const { adicionarNaSacola, setCarrinhoAberto } = useCarrinho();
   const [tamanho, setTamanho] = useState(null);
   const [quantidade, setQuantidade] = useState(1);
@@ -88,14 +98,22 @@ export default function ProductModal({ produto, aoFechar, aoAbrirOutro }) {
                   type="button"
                   className={`tamanho ${t === tamanhoAtual ? "selecionado" : ""} ${tamanhoEsgotado(produto, t) ? "esgotado" : ""}`}
                   aria-pressed={t === tamanhoAtual}
-                  disabled={tamanhoEsgotado(produto, t)}
-                  title={tamanhoEsgotado(produto, t) ? "Esgotado" : undefined}
+                  title={tamanhoEsgotado(produto, t) ? "Esgotado — toque pra pedir aviso" : undefined}
                   onClick={() => setTamanho(t)}
                 >
                   {t}{tamanhoEsgotado(produto, t) ? " · esgotado" : ""}
                 </button>
               ))}
             </div>
+
+            {tamanhoEsgotado(produto, tamanhoAtual) && (
+              <AviseMe
+                produto={produto}
+                tamanho={tamanhoAtual}
+                sessao={sessaoConta}
+                mostrarToast={mostrarToast}
+              />
+            )}
 
             <p className="rotulo">Quantidade</p>
             <div className="quantidade">
@@ -136,6 +154,12 @@ export default function ProductModal({ produto, aoFechar, aoAbrirOutro }) {
               >
                 Comprar agora
               </button>
+              <BotaoFavorito
+                produto={produto}
+                favorito={favorito}
+                aoAlternar={aoAlternarFavorito}
+                comTexto
+              />
             </div>
             <p className="tamanhos-resumo" style={{ marginTop: "1rem" }}>
               🚚 Frete grátis a partir de {formatarPreco(FRETE_GRATIS_A_PARTIR_DE)} · ↩️ Troca de
