@@ -16,7 +16,7 @@
          selo NOVO, contador, aviso sonoro e notificação opcional
        - Cupons de desconto gerenciáveis
        Conversa com o backend em URL_BACKEND (logo abaixo no script).
-       A chave de acesso fica só na sessão do navegador.
+       Com "Manter conectado", a chave fica salva só neste aparelho (localStorage).
        ============================================================ -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -95,6 +95,14 @@
     #tela-chave .grade-form { grid-template-columns: 1fr; text-align: left; }
     #tela-chave .botao { width: 100%; min-height: 52px; font-size: 1.02rem; }
     #campo-chave { text-align: center; letter-spacing: .08em; }
+    .manter-conectado {
+      display: flex; gap: 12px; align-items: flex-start; cursor: pointer;
+      background: rgba(168,200,232,.08); border: 1px solid rgba(168,200,232,.3);
+      border-radius: 14px; padding: 13px 15px; line-height: 1.4; font-weight: 700;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .manter-conectado input { width: 22px; height: 22px; flex: none; margin-top: 1px; accent-color: #a8c8e8; }
+    .manter-conectado small { display: block; color: var(--gelo-fraco); font-weight: 500; margin-top: 2px; }
 
     /* ----- Resumo ----- */
     .resumo-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
@@ -359,13 +367,19 @@
       <p style="color:var(--gelo-fraco);margin-bottom:16px;line-height:1.55">
         Digite a chave de ADM do backend. No desenvolvimento local, o padrão é
         <strong style="color:var(--gelo)">nordz-admin</strong> (troque em produção com a variável
-        <code>ADMIN_KEY</code>). A chave fica só nesta sessão do navegador.
+        <code>ADMIN_KEY</code>).
       </p>
       <form id="form-chave" class="grade-form" style="align-items:end">
         <div>
           <label for="campo-chave">Chave de ADM</label>
           <input id="campo-chave" type="password" autocomplete="current-password" placeholder="nordz-admin" required />
         </div>
+        <label class="manter-conectado" for="manter-conectado">
+          <input id="manter-conectado" type="checkbox" checked />
+          <span>Manter conectado neste aparelho
+            <small>Fica salvo só neste celular/navegador — ao reabrir, entra direto. Use Sair pra apagar.</small>
+          </span>
+        </label>
         <button class="botao" type="submit" id="botao-entrar">Entrar no painel</button>
       </form>
     </section>
@@ -441,7 +455,7 @@
               </div>
               <div>
                 <label>Prévia da foto</label>
-                <img class="foto-preview" id="p-foto-preview" alt="Prévia da foto do produto" />
+                <img class="foto-preview" id="p-foto-preview" alt="Prévia da foto do produto" / loading="lazy" decoding="async">
               </div>
               <div>
                 <label for="p-avaliacao">Avaliação (0 a 5)</label>
@@ -526,11 +540,35 @@
     if ("ResizeObserver" in window) new ResizeObserver(medirTopo).observe(document.querySelector(".topo"));
     window.addEventListener("resize", medirTopo);
 
-    // sessionStorage pode lançar em contexto restrito: nunca derruba o painel
+    // "Manter conectado neste aparelho": marcado (padrão), a chave fica
+    // no localStorage e o ADM reabre direto neste celular; desmarcado,
+    // fica só na sessão. Storage pode lançar em contexto restrito:
+    // nunca derruba o painel.
     const sessao = {
-      ler: () => { try { return sessionStorage.getItem("nordz-admin-chave") || ""; } catch { return ""; } },
-      guardar: (valor) => { try { sessionStorage.setItem("nordz-admin-chave", valor); } catch { /* segue só na memória */ } },
-      apagar: () => { try { sessionStorage.removeItem("nordz-admin-chave"); } catch { /* idem */ } },
+      manter: () => { try { return localStorage.getItem("nordz-admin-manter") !== "0"; } catch { return true; } },
+      ler: () => {
+        try { return localStorage.getItem("nordz-admin-chave") || sessionStorage.getItem("nordz-admin-chave") || ""; }
+        catch { return ""; }
+      },
+      guardar: (valor, manter) => {
+        try {
+          localStorage.setItem("nordz-admin-manter", manter ? "1" : "0");
+          if (manter) {
+            localStorage.setItem("nordz-admin-chave", valor);
+            sessionStorage.removeItem("nordz-admin-chave");
+          } else {
+            sessionStorage.setItem("nordz-admin-chave", valor);
+            localStorage.removeItem("nordz-admin-chave");
+          }
+        } catch { /* segue só na memória */ }
+      },
+      apagar: () => {
+        try {
+          localStorage.removeItem("nordz-admin-chave");
+          localStorage.removeItem("nordz-admin-manter");
+          sessionStorage.removeItem("nordz-admin-chave");
+        } catch { /* idem */ }
+      },
     };
     // Foto enviada pelo ADM vem como /uploads/... — completa com o backend
     const urlFoto = (imagem) =>
@@ -833,10 +871,10 @@
       $("#tela-chave").classList.remove("escondido");
       $("#botao-atualizar").classList.add("escondido");
       $("#botao-sair").classList.add("escondido");
-      mostrarAviso("🔒 A chave de ADM foi recusada pelo backend. Digite a chave atual pra entrar de novo.");
+      mostrarAviso("🔒 A chave de ADM foi recusada pelo backend e o login salvo neste aparelho foi apagado. Digite a chave atual pra entrar de novo.");
       $("#campo-chave").focus();
     };
-    const entrarNoPainel = async () => {
+    const entrarNoPainel = async (manter = sessao.manter()) => {
       if (entrando) return; // duplo clique/Enter com backend acordando
       entrando = true;
       const botao = $("#botao-entrar");
@@ -854,7 +892,7 @@
         botao.disabled = false;
         botao.textContent = "Entrar no painel";
       }
-      sessao.guardar(chaveAdmin);
+      sessao.guardar(chaveAdmin, manter);
       $("#tela-chave").classList.add("escondido");
       $("#painel").classList.remove("escondido");
       $("#botao-atualizar").classList.remove("escondido");
@@ -868,7 +906,7 @@
     $("#form-chave").addEventListener("submit", (e) => {
       e.preventDefault();
       chaveAdmin = $("#campo-chave").value.trim();
-      entrarNoPainel();
+      entrarNoPainel($("#manter-conectado").checked);
     });
     $("#botao-sair").addEventListener("click", () => {
       sessao.apagar();
@@ -998,7 +1036,7 @@
       $("#lista-produtos").innerHTML = produtos.length
         ? produtos.map((p) => `
           <div class="linha">
-            <img src="${escapar(urlFoto(p.imagem))}" alt="" loading="lazy" onerror="this.style.opacity=.25" />
+            <img src="${escapar(urlFoto(p.imagem))}" alt="" loading="lazy" onerror="this.style.opacity=.25" / decoding="async">
             <div class="info">
               <strong>${escapar(p.nome)} ${p.novo ? '<span class="selo ativo">Novo</span>' : ""}</strong>
               <span>${escapar(p.categoria)} · tamanhos ${escapar((p.tamanhos || []).join(", "))}</span><br />
@@ -1355,7 +1393,7 @@
           </div>
           <div class="detalhe-pedido ${detalhesAbertos.has(pedido.numero) ? "" : "escondido"}" id="detalhe-${escapar(pedido.numero)}">
             ${pedido.itens.map((i) => `
-              <div><img src="${escapar(urlFoto(i.imagem))}" alt="" onerror="this.style.opacity=.25" />
+              <div><img src="${escapar(urlFoto(i.imagem))}" alt="" onerror="this.style.opacity=.25" / loading="lazy" decoding="async">
               ${escapar(i.nome)} — tam. ${escapar(i.tamanho)} × ${escapar(i.quantidade)} · ${moeda((Number(i.precoUnitario) || 0) * (Number(i.quantidade) || 0))}</div>`).join("")}
             <hr style="border-color:var(--borda);margin:10px 0" />
             Subtotal ${moeda(pedido.subtotal)}
@@ -1587,7 +1625,9 @@
       }
     });
 
-    // Se já entrou nesta sessão, abre direto no painel
+    // Checkbox reflete a escolha anterior (padrão: manter conectado)
+    $("#manter-conectado").checked = sessao.manter();
+    // Login salvo neste aparelho (ou nesta sessão): abre direto no painel
     if (chaveAdmin) entrarNoPainel();
   </script>
 </body>
