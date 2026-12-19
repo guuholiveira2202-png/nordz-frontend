@@ -1155,6 +1155,33 @@
     .topo-fixo nav.categorias { background: #121e2b; }
     .menu-pilula { background: #1b2c3e; }
     .promo-bar { background: #101c28; }
+
+    /* ============================================================
+       CORREÇÃO: sem azul ao clicar/tocar.
+       O navegador do celular pintava um flash azul padrão
+       (-webkit-tap-highlight-color) e outline azul ao tocar.
+       Agora: sem flash, sem outline no toque/mouse; o foco por
+       teclado continua visível no azul-gelo da loja.
+       ============================================================ */
+    html, body, a, button, input, select, textarea, label,
+    .produto, .chip-tamanho, .tamanho, nav.categorias button,
+    .sugestao-item, [role="button"], [tabindex] {
+      -webkit-tap-highlight-color: transparent;
+    }
+    a, button, .produto, .chip-tamanho, .tamanho,
+    nav.categorias button, .sugestao-item, [role="button"] {
+      -webkit-user-select: none; user-select: none;
+      -webkit-touch-callout: none;
+    }
+    button:focus:not(:focus-visible), a:focus:not(:focus-visible),
+    .produto:focus:not(:focus-visible), [tabindex]:focus:not(:focus-visible) {
+      outline: none;
+    }
+    button:focus-visible, a:focus-visible, .produto:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid rgba(168, 200, 232, .9); outline-offset: 2px;
+    }
+    ::selection { background: rgba(127, 166, 201, .45); color: #fff; }
   </style>
 </head>
 <body>
@@ -1209,16 +1236,16 @@
       </div>
       <div class="hero-acoes">
         <a class="botao-circular" href="#vitrine" aria-label="Ver a coleção">↗</a>
-        <div class="hero-preco"><span id="hero-preco-rotulo">PUFFER AURORA A PARTIR DE</span><strong id="hero-preco-valor">R$ 549,90</strong></div>
+        <div class="hero-preco"><span>PUFFER AURORA A PARTIR DE</span><strong>R$ 549,90</strong></div>
         <a class="botao-explorar" href="#vitrine">Explorar catálogo</a>
       </div>
       <div class="hero-miniaturas" aria-hidden="true">
         <figure><img src="https://images.unsplash.com/photo-1544923246-77307dd654cb?auto=format&fit=crop&w=400&q=80" alt=""><figcaption>01</figcaption></figure>
         <figure><img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=400&q=80" alt=""><figcaption>02</figcaption></figure>
-        <span class="hero-numeracao" id="hero-numeracao">01 ——— 20</span>
+        <span class="hero-numeracao">01 ——— 20</span>
       </div>
       <div class="hero-numeros">
-        <div><strong id="hero-total-modelos">20 modelos</strong><span id="hero-total-categorias">em 5 categorias</span></div>
+        <div><strong>20 modelos</strong><span>em 5 categorias</span></div>
         <div><strong>4.8 ★</strong><span>avaliação média</span></div>
         <div><strong>10x</strong><span>sem juros</span></div>
       </div>
@@ -1682,22 +1709,8 @@
         </div>`;
     };
 
-    // Hero acompanha o catálogo real: sem produtos, nada de preço/modelos de exemplo
-    const atualizarHeroCatalogo = () => {
-      const vazio = estado.catalogoDaApi && PRODUTOS.length === 0;
-      $("#hero-total-modelos").textContent = vazio
-        ? "Nova coleção"
-        : `${PRODUTOS.length} ${PRODUTOS.length === 1 ? "modelo" : "modelos"}`;
-      $("#hero-total-categorias").textContent = vazio
-        ? "em breve"
-        : `em ${CATEGORIAS.length} categorias`;
-      $("#hero-preco-rotulo").textContent = vazio ? "NOVA COLEÇÃO" : "PUFFER AURORA A PARTIR DE";
-      $("#hero-preco-valor").textContent = vazio ? "em breve ❄️" : "R$ 549,90";
-      $("#hero-numeracao").textContent = vazio ? "01 ———" : `01 ——— ${PRODUTOS.length}`;
-    };
 
     const mostrarProdutos = () => {
-      atualizarHeroCatalogo();
 
       // Esperando a API: não mostra o catálogo local de exemplo
       // (senão os produtos apagados piscam na tela a cada abertura).
@@ -2317,7 +2330,11 @@
     .parecido img { width: 76px; height: 76px; object-fit: cover; display: block; }
     .parecido strong, .parecido span span { display: block; }
     .parecido span span { color: #2c4a66; font-weight: 800; margin-top: .25rem; }
-    button:focus-visible { outline: 3px solid rgba(168,200,232,.9); outline-offset: 2px; }
+    html, body, a, button, [tabindex] { -webkit-tap-highlight-color: transparent; }
+    a, button, .tamanho, .parecido { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
+    button:focus-visible, a:focus-visible { outline: 3px solid rgba(168,200,232,.9); outline-offset: 2px; }
+    ::selection { background: rgba(127,166,201,.45); color: #fff; }
     @media (max-width: 760px) {
       .grade { grid-template-columns: 1fr; }
       .foto img { min-height: 320px; max-height: 430px; }
