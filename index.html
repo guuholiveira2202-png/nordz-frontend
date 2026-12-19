@@ -1197,6 +1197,190 @@
       #botao-sacola { padding: .5rem .45rem .5rem .65rem; letter-spacing: .08em; }
       .checkout-etapas li { flex-basis: 100%; }
     }
+    /* ============================================================
+       RASTREIO DE ENTREGA — modal no mesmo estilo ártico do
+       checkout (fundo claro azulado), linha do tempo vertical.
+       ============================================================ */
+    /* Botão do topo: 🚚 + texto no desktop, só o ícone no celular */
+    #botao-entrar {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: .45rem; letter-spacing: .06em; white-space: nowrap; flex: 0 0 auto;
+    }
+    .botao-entrar-icone { font-size: 1rem; line-height: 1; }
+    @media (max-width: 900px) {
+      /* Faixa estreita: botão um pouco menor pra não apertar a busca */
+      .acoes-topo { gap: .8rem; }
+      #botao-entrar { padding: .6rem .85rem; font-size: .78rem; letter-spacing: .03em; }
+    }
+    @media (max-width: 700px) {
+      /* O rastreio continua acessível no celular: botão só com 🚚.
+         A busca encolhe (flex) pra caber logo + busca + BAG + 🚚. */
+      header { gap: .55rem; padding: .7rem .65rem; }
+      .acoes-topo { gap: .5rem; min-width: 0; }
+      .busca-topo { flex: 1 1 auto; min-width: 0; padding-inline: .55rem; }
+      #busca, #busca:focus { width: 100%; min-width: 38px; }
+      #botao-sacola { padding: .5rem .5rem .5rem .7rem; }
+      #botao-entrar {
+        display: inline-flex; min-width: 2.75rem; min-height: 2.75rem;
+        padding: .5rem .65rem; font-size: 1.1rem;
+      }
+      .botao-entrar-texto { display: none; }
+    }
+    .rastreio-caixa { width: min(640px, 100%); }
+    .rastreio { padding: 1.8rem 2rem 2rem; color: #16222e; }
+    .rastreio-topo { padding-right: 2.6rem; }
+    .rastreio-topo .microtexto { color: #4a6b8a; margin-bottom: .4rem; }
+    .rastreio-topo h2 { margin: .2rem 0 .35rem; font-size: 1.9rem; }
+    .rastreio-intro { color: #33506e; margin: 0; }
+    .rastreio-form { display: grid; gap: 1rem; margin-top: 1.3rem; }
+    /* Campos grandes e com 16px: confortável no celular, sem zoom */
+    .rastreio .campo input {
+      font-size: 16px; min-height: 3.25rem; padding: .95rem 1.2rem;
+      border-radius: 999px;
+    }
+    .rastreio-botao-principal {
+      min-height: 3.4rem; font-size: 1.02rem; margin: 0; width: 100%;
+    }
+    .rastreio-botao-principal:disabled { opacity: .65; cursor: wait; }
+    .rastreio-erro {
+      background: #fdecec; border: 1px solid #f2b8b8; color: #8f1d1d;
+      border-radius: 14px; padding: .8rem 1rem; font-weight: 700; margin: 0;
+    }
+    .rastreio-aviso-demo {
+      background: #fdf3d7; border: 1px solid #ecd28a; color: #6b5510;
+      border-radius: 14px; padding: .8rem 1rem; font-weight: 600; margin: 1.1rem 0 0;
+    }
+    .rastreio-carregando {
+      display: flex; align-items: center; gap: .75rem; margin: 0;
+      background: #dbe7f2; border: 1px solid #a9c6de; color: #2c4a66;
+      border-radius: 14px; padding: .85rem 1rem; font-weight: 700;
+    }
+    .rastreio-spinner {
+      flex: none; width: 1.3rem; height: 1.3rem; border-radius: 50%;
+      border: 3px solid #a9c6de; border-top-color: #2c4a66;
+      animation: rastreio-girar .8s linear infinite;
+    }
+    @keyframes rastreio-girar { to { transform: rotate(360deg); } }
+    /* Resultado */
+    .rastreio-cabecalho {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: .8rem; flex-wrap: wrap; margin-top: .4rem;
+    }
+    .rastreio-numero-pedido {
+      font-family: "Oswald", "Space Grotesk", sans-serif; font-size: 1.55rem;
+      font-weight: 700; letter-spacing: .02em; color: #101c28; overflow-wrap: anywhere;
+    }
+    .rastreio-feito-em { color: #4a6b8a; font-size: .88rem; font-weight: 600; margin: .1rem 0 0; }
+    .rastreio-selo {
+      display: inline-block; background: #2c4a66; color: #e8f0f7;
+      font-weight: 900; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase;
+      padding: .45rem .95rem; border-radius: 999px; white-space: nowrap;
+    }
+    .rastreio-selo.selo-entregue { background: #1a7a3a; }
+    .rastreio-selo.selo-cancelado { background: #c81e1e; }
+    .rastreio-previsao {
+      background: linear-gradient(135deg, #dbe7f2, #c9dcee);
+      border: 1px solid #a9c6de; border-radius: 16px;
+      padding: 1rem 1.1rem; font-weight: 800; color: #16222e; margin: 1.1rem 0;
+    }
+    .rastreio-previsao.previsao-boa { background: #e2f2e6; border-color: #a9d6b5; color: #14532d; }
+    .rastreio-previsao.previsao-cancelada { background: #fdecec; border-color: #f2b8b8; color: #8f1d1d; }
+    .rastreio-info { display: grid; gap: .3rem; color: #33506e; margin-bottom: .4rem; }
+    .rastreio-info p { margin: 0; overflow-wrap: anywhere; }
+    .rastreio-info strong { color: #16222e; }
+    .rastreio-codigo {
+      background: #101c28; color: #dbe7f2; border-radius: 16px;
+      padding: 1.1rem; margin: 1rem 0;
+    }
+    .rastreio-codigo h3 { margin: 0 0 .6rem; color: #fff; font-size: 1rem; }
+    .rastreio-codigo code {
+      display: block; word-break: break-all; background: rgba(255,255,255,.08);
+      border: 1px dashed #4a6b8a; border-radius: 10px; padding: .8rem;
+      font-size: .95rem; margin-bottom: .8rem;
+    }
+    /* Linha do tempo vertical das etapas */
+    .rastreio-etapas { list-style: none; margin: 1.5rem 0 .4rem; padding: 0; }
+    .rastreio-etapa { position: relative; padding: 0 0 1.4rem 3.3rem; }
+    .rastreio-etapa:last-child { padding-bottom: .2rem; }
+    .rastreio-etapa::before {
+      content: ""; position: absolute; left: calc(1.1rem - 1px);
+      top: 2.35rem; bottom: -.05rem; width: 2px; background: #b9d2e8;
+    }
+    .rastreio-etapa:last-child::before { display: none; }
+    .rastreio-etapa.etapa-concluida::before { background: #4a6b8a; }
+    .rastreio-marcador {
+      position: absolute; left: 0; top: 0; z-index: 1;
+      width: 2.2rem; height: 2.2rem; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: #fff; border: 2px solid #b9d2e8; font-size: 1rem; line-height: 1;
+    }
+    .etapa-concluida .rastreio-marcador {
+      background: #2c4a66; border-color: #2c4a66; color: #fff; font-weight: 900;
+    }
+    .etapa-atual .rastreio-marcador {
+      background: #a8c8e8; border-color: #2c4a66;
+      box-shadow: 0 0 0 5px rgba(127,166,201,.35), 0 0 18px rgba(127,166,201,.8);
+      animation: rastreio-pulso 1.8s ease-in-out infinite;
+    }
+    @keyframes rastreio-pulso {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(127,166,201,.35), 0 0 14px rgba(127,166,201,.65); }
+      50% { box-shadow: 0 0 0 9px rgba(127,166,201,.16), 0 0 26px rgba(127,166,201,.95); }
+    }
+    .etapa-pendente { opacity: .55; }
+    .etapa-pendente .rastreio-marcador { color: #8fb0cc; }
+    .rastreio-etapa h3 { margin: .25rem 0 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+    .etapa-atual h3 { color: #101c28; }
+    .rastreio-etapa .etapa-descricao { margin: .15rem 0 0; color: #4a6b8a; overflow-wrap: anywhere; }
+    .rastreio-etapa .etapa-data { margin: .2rem 0 0; color: #2c4a66; font-size: .86rem; font-weight: 700; }
+    .etapa-cancelada .rastreio-marcador {
+      background: #c81e1e; border-color: #8f1d1d; color: #fff; font-weight: 900;
+      box-shadow: 0 0 0 5px rgba(200,30,30,.18), 0 0 18px rgba(200,30,30,.45);
+      animation: none;
+    }
+    .etapa-cancelada h3 { color: #8f1d1d; }
+    @media (prefers-reduced-motion: reduce) {
+      .etapa-atual .rastreio-marcador, .rastreio-spinner { animation: none !important; }
+    }
+    /* Itens e resumo do pedido */
+    .rastreio-secao-titulo { margin: 1.4rem 0 .8rem; font-size: 1.1rem; }
+    .rastreio-itens { display: grid; gap: .7rem; }
+    .rastreio-item { display: flex; gap: .8rem; align-items: center; }
+    .rastreio-item img, .rastreio-item-sem-foto {
+      flex: none; width: 52px; height: 60px; border-radius: 10px; background: #dbe7f2;
+    }
+    .rastreio-item img { object-fit: cover; }
+    .rastreio-item-sem-foto {
+      display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+    }
+    .rastreio-item .info { flex: 1; min-width: 0; }
+    .rastreio-item strong { display: block; line-height: 1.25; overflow-wrap: anywhere; }
+    .rastreio-item span { color: #4a6b8a; font-size: .88rem; }
+    .rastreio-resumo {
+      background: #dbe7f2; border: 1px solid #b9d2e8; border-radius: 16px;
+      padding: 1rem 1.1rem; margin-top: 1.2rem;
+    }
+    .rastreio-resumo .resumo-total { border-top-color: #b9d2e8; margin-top: .5rem; }
+    .rastreio-acoes { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.4rem; }
+    .rastreio-acoes .botao-adicionar, .rastreio-acoes .botao-secundario {
+      flex: 1; min-width: 200px; min-height: 3.2rem; margin: 0;
+      border-radius: 999px; font-size: 1rem;
+    }
+    .rastreio-acoes button:disabled { opacity: .65; cursor: wait; }
+    /* Botões lado a lado na confirmação do checkout */
+    .confirmacao-acoes {
+      display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; margin-top: 1.2rem;
+    }
+    .confirmacao-acoes .botao-adicionar, .confirmacao-acoes .botao-secundario {
+      flex: 1; min-width: 220px; max-width: 330px; min-height: 3.2rem; margin: 0;
+      border-radius: 999px; font-size: 1rem;
+    }
+    @media (max-width: 700px) {
+      .rastreio { padding: 1.3rem 1.1rem 1.5rem; }
+      .rastreio-acoes .botao-adicionar, .rastreio-acoes .botao-secundario,
+      .confirmacao-acoes .botao-adicionar, .confirmacao-acoes .botao-secundario {
+        flex-basis: 100%; max-width: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1225,7 +1409,7 @@
         <button id="botao-sacola" type="button" aria-label="Abrir sacola">
           BAG <span id="contador-sacola">0</span>
         </button>
-        <button id="botao-entrar" type="button">Entrar / Pedidos</button>
+        <button id="botao-entrar" type="button" aria-label="Acompanhar entrega" title="Acompanhar entrega"><span class="botao-entrar-icone" aria-hidden="true">🚚</span><span class="botao-entrar-texto">Acompanhar entrega</span></button>
       </div>
     </header>
 
@@ -1378,7 +1562,7 @@
           <li><a href="#feedback">Ajuda / FAQ</a></li>
           <li><a href="#feedback">Trocas e devoluções</a></li>
           <li><a href="#vitrine">Guia de medidas</a></li>
-          <li><a href="#vitrine">Rastrear pedido</a></li>
+          <li><a href="#rastrear-pedido" id="link-rastrear-rodape">Rastrear pedido</a></li>
         </ul>
       </div>
       <div>
@@ -1438,6 +1622,14 @@
     <div class="modal-caixa checkout-caixa">
       <button class="modal-fechar" id="checkout-fechar" type="button" aria-label="Fechar checkout">✕</button>
       <div id="checkout-conteudo"></div>
+    </div>
+  </div>
+
+  <!-- Rastreio de entrega: consulta o pedido no servidor -->
+  <div class="modal" id="modal-rastreio" role="dialog" aria-modal="true" aria-labelledby="rastreio-titulo" inert aria-hidden="true">
+    <div class="modal-caixa rastreio-caixa">
+      <button class="modal-fechar" id="rastreio-fechar" type="button" aria-label="Fechar rastreio">✕</button>
+      <div id="rastreio-conteudo"></div>
     </div>
   </div>
 
@@ -1656,7 +1848,7 @@
     // Aberta, o fundo trava a rolagem e o foco volta pra quem abriu.
     const focoAnteriorCamada = new WeakMap();
     const sincronizarFundo = () => {
-      const algumaAberta = ["#modal-produto", "#modal-checkout", "#painel-carrinho"]
+      const algumaAberta = ["#modal-produto", "#modal-checkout", "#modal-rastreio", "#painel-carrinho"]
         .some((seletor) => $(seletor).classList.contains("aberto"));
       $("#fundo-escuro").classList.toggle("aberto", algumaAberta);
       document.body.style.overflow = algumaAberta ? "hidden" : "";
@@ -1762,8 +1954,6 @@
       const alvo = document.getElementById(destino.slice(1)) ?? $("#vitrine");
       alvo?.scrollIntoView({ behavior: "smooth" });
     });
-    $("#botao-entrar").addEventListener("click", () =>
-      mostrarToast("👤 Área do cliente em breve — por enquanto, finalize pela BAG 😉"));
 
     // ---------- Vitrine ----------
     const ORDENACOES = {
@@ -2907,6 +3097,8 @@
     // Esc/clique no fundo fecham SO ela (antes fechavam tudo de uma vez)
     // e o Tab fica preso dentro dela enquanto estiver aberta.
     const camadaSuperior = () => {
+      // Rastreio pode abrir por cima da confirmação do checkout: é o topo.
+      if ($("#modal-rastreio").classList.contains("aberto")) return ["#modal-rastreio", fecharRastreio];
       if ($("#modal-checkout").classList.contains("aberto")) return ["#modal-checkout", fecharCheckout];
       if ($("#modal-produto").classList.contains("aberto")) return ["#modal-produto", fecharDetalhe];
       if ($("#painel-carrinho").classList.contains("aberto")) return ["#painel-carrinho", fecharCarrinho];
@@ -3553,6 +3745,20 @@
         fecharCheckout();
         return;
       }
+      if (evento.target.closest("#confirmacao-rastrear")) {
+        const pedido = checkout.pedido;
+        if (!pedido) return;
+        abrirRastreio({
+          numero: pedido.numero,
+          contato: pedido.dados?.email || checkout.dados.email,
+          // Só consulta de verdade se o pedido foi salvo no servidor;
+          // no modo demonstração avisa, sem fingir que achou o pedido.
+          consultar: Boolean(pedido.salvoNoServidor),
+          avisoDemo: pedido.salvoNoServidor ? "" :
+            "🧪 Este pedido foi feito em modo demonstração e não foi salvo no servidor, então ainda não dá pra rastrear. O rastreio vale para pedidos salvos no servidor — com o backend no ar, é só consultar aqui com o número do pedido e o e-mail da compra.",
+        });
+        return;
+      }
       const copiar = evento.target.closest("[data-copiar]");
       if (copiar) {
         const codigo = copiar.dataset.copiar;
@@ -3807,10 +4013,398 @@
             </div>
           </div>
           <p>Isso é uma simulação — nenhum pagamento foi feito.<br>Obrigado por comprar na NORDZ!</p>
-          <button type="button" class="botao-adicionar" id="confirmacao-fechar" style="max-width:300px;margin:0 auto">Continuar comprando</button>
+          <div class="confirmacao-acoes">
+            <button type="button" class="botao-adicionar" id="confirmacao-rastrear">🚚 Acompanhar entrega</button>
+            <button type="button" class="botao-secundario" id="confirmacao-fechar">Continuar comprando</button>
+          </div>
         </div>`;
       $("#confirmacao-fechar")?.focus();
     };
+
+    // ---------- Rastreio de entrega ----------
+    // Consulta POST /api/pedidos/rastreio { numero, contato }.
+    // Número aceita só os dígitos ou NORDZ-123456; contato é o
+    // e-mail ou telefone usados na compra. Erro do servidor é
+    // genérico (não revela se o número existe).
+    const rastreio = {
+      numero: "", contato: "", erros: {}, erro: "", avisoDemo: "",
+      carregando: false, resultado: null, tentativa: 0,
+    };
+
+    // "123456", "nordz123456" e "NORDZ-123456" viram "NORDZ-123456"
+    const normalizarNumeroPedido = (valor) => {
+      const limpo = String(valor ?? "").trim().toUpperCase().replace(/[\s#]/g, "");
+      const achado = limpo.match(/^(?:NORDZ-?)?(\d+)$/);
+      return achado ? `NORDZ-${achado[1]}` : "";
+    };
+    // Contato válido -> o que vai pro servidor (e-mail limpo ou
+    // telefone só com dígitos, sem o +55). Inválido -> "".
+    const contatoRastreioEnvio = (valor) => {
+      const contato = String(valor ?? "").trim();
+      if (contato.includes("@")) return emailValido(contato) ? contato : "";
+      let digitos = soDigitos(contato);
+      if ((digitos.length === 12 || digitos.length === 13) && digitos.startsWith("55")) {
+        digitos = digitos.slice(2);
+      }
+      return telefoneValido(digitos) ? digitos : "";
+    };
+
+    // Datas da API: "2026-12-24" é dia local (sem isso o fuso
+    // jogava a previsão pra véspera); com hora, vale o instante.
+    const parseDataRastreio = (valor) => {
+      if (!valor) return null;
+      const texto = String(valor).trim();
+      const soDia = texto.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const data = soDia
+        ? new Date(Number(soDia[1]), Number(soDia[2]) - 1, Number(soDia[3]))
+        : new Date(texto);
+      return Number.isNaN(data.getTime()) ? null : data;
+    };
+    const formatarDataHoraRastreio = (valor) => {
+      const data = parseDataRastreio(valor);
+      if (!data) return "";
+      const dia = data.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+      const hora = data.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      return `${dia} às ${hora}`;
+    };
+    const formatarPrevisaoRastreio = (valor) => {
+      const data = parseDataRastreio(valor);
+      if (!data) return "";
+      const texto = data.toLocaleDateString("pt-BR", {
+        weekday: "long", day: "numeric", month: "long", year: "numeric",
+      });
+      return texto.charAt(0).toUpperCase() + texto.slice(1);
+    };
+
+    const iconeEtapaRastreio = (status) => {
+      const s = String(status ?? "").toLowerCase();
+      if (s.includes("cancel")) return "✕";
+      if (s.includes("entregue") || s.includes("conclu")) return "✅";
+      if (s.includes("pronto") || s.includes("retir")) return "🏪";
+      if (s.includes("saiu") || s.includes("rota")) return "🛵";
+      if (s.includes("envi") || s.includes("transito") || s.includes("trânsito") || s.includes("transporte")) return "🚚";
+      if (s.includes("separ") || s.includes("prepar") || s.includes("embal")) return "📦";
+      if (s.includes("pag") || s.includes("confirm") || s.includes("aprov")) return "💳";
+      return "🧾";
+    };
+
+    const topoRastreioHtml = (intro) => `
+      <div class="rastreio-topo">
+        <p class="microtexto">[ RASTREIO ] [ COLEÇÃO ÁRTICA 01 ]</p>
+        <h2 id="rastreio-titulo" tabindex="-1">🚚 Acompanhar entrega</h2>
+        ${intro ? `<p class="rastreio-intro">${intro}</p>` : ""}
+      </div>
+      ${rastreio.avisoDemo ? `<p class="rastreio-aviso-demo" role="status">${escaparHtml(rastreio.avisoDemo)}</p>` : ""}`;
+
+    const carregandoRastreioHtml = () => rastreio.carregando ? `
+      <p class="rastreio-carregando" role="status">
+        <span class="rastreio-spinner" aria-hidden="true"></span>
+        <span>Buscando seu pedido… pode levar um pouquinho, o servidor pode estar acordando ❄️</span>
+      </p>` : "";
+
+    const formRastreioHtml = () => `
+      <div class="rastreio">
+        ${topoRastreioHtml("Digite o número do pedido e o e-mail ou telefone da compra pra ver onde ele está.")}
+        <form class="rastreio-form" id="form-rastreio" novalidate>
+          <div class="campo ${rastreio.erros.numero ? "com-erro" : ""}">
+            <label for="rastreio-numero">Número do pedido</label>
+            <input id="rastreio-numero" name="numero" type="text" value="${escaparHtml(rastreio.numero)}"
+                   placeholder="NORDZ-123456" autocomplete="off" autocapitalize="characters"
+                   spellcheck="false" aria-invalid="${Boolean(rastreio.erros.numero)}"
+                   aria-describedby="dica-rastreio-numero erro-rastreio-numero">
+            <p class="dica-campo" id="dica-rastreio-numero">Pode digitar só os números, sem o NORDZ-.</p>
+            <p class="erro-campo" id="erro-rastreio-numero" role="alert">${escaparHtml(rastreio.erros.numero ?? "")}</p>
+          </div>
+          <div class="campo ${rastreio.erros.contato ? "com-erro" : ""}">
+            <label for="rastreio-contato">E-mail ou telefone da compra</label>
+            <input id="rastreio-contato" name="contato" type="text" value="${escaparHtml(rastreio.contato)}"
+                   placeholder="voce@email.com ou (11) 99999-9999" autocomplete="email"
+                   aria-invalid="${Boolean(rastreio.erros.contato)}"
+                   aria-describedby="erro-rastreio-contato">
+            <p class="erro-campo" id="erro-rastreio-contato" role="alert">${escaparHtml(rastreio.erros.contato ?? "")}</p>
+          </div>
+          ${rastreio.erro ? `<p class="rastreio-erro" tabindex="-1" role="alert">${escaparHtml(rastreio.erro)}</p>` : ""}
+          ${carregandoRastreioHtml()}
+          <button type="submit" class="botao-adicionar rastreio-botao-principal" ${rastreio.carregando ? "disabled" : ""}>
+            ${rastreio.carregando ? "⏳ Buscando seu pedido…" : "🚚 Rastrear meu pedido"}
+          </button>
+        </form>
+      </div>`;
+
+    const resultadoRastreioHtml = () => {
+      const pedido = rastreio.resultado;
+      const status = String(pedido.status ?? "").toLowerCase();
+      const cancelado = status.includes("cancel");
+      const entregue = status.includes("entregue") || status.includes("conclu");
+      const entrega = (pedido.entrega && typeof pedido.entrega === "object") ? pedido.entrega : {};
+      const retirada = String(entrega.freteId ?? "").toLowerCase() === "retirada" ||
+        String(entrega.nome ?? "").toLowerCase().includes("retir");
+      // Etapas da API; sem elas, monta a linha do tempo do histórico.
+      let etapas = Array.isArray(pedido.etapas) ? pedido.etapas.filter((e) => e && typeof e === "object") : [];
+      if (!etapas.length && Array.isArray(pedido.historico)) {
+        etapas = pedido.historico
+          .filter((h) => h && typeof h === "object")
+          .map((h) => ({ status: h.status, titulo: h.titulo ?? h.status, em: h.em, estado: "concluida" }));
+      }
+      const estadoEtapa = (etapa) => {
+        if (["concluida", "atual", "pendente"].includes(etapa.estado)) return etapa.estado;
+        if (String(etapa.status ?? "").toLowerCase() === status) return "atual";
+        return etapa.em ? "concluida" : "pendente";
+      };
+      const prontoRetirar = retirada && (status.includes("pronto") ||
+        etapas.some((e) => estadoEtapa(e) === "atual" &&
+          String(e.status ?? "").toLowerCase().includes("pronto")));
+      const previsao = formatarPrevisaoRastreio(pedido.previsaoEntrega);
+      const dataEntrega = formatarDataHoraRastreio(
+        etapas.find((e) => String(e.status ?? "").toLowerCase().includes("entregue"))?.em ??
+        pedido.atualizadoEm);
+      let caixaPrevisao = "";
+      if (cancelado) {
+        caixaPrevisao = `<p class="rastreio-previsao previsao-cancelada">❌ Pedido cancelado${pedido.atualizadoEm ? ` em ${escaparHtml(formatarDataHoraRastreio(pedido.atualizadoEm))}` : ""}. Se foi engano, fale com a loja.</p>`;
+      } else if (entregue) {
+        caixaPrevisao = `<p class="rastreio-previsao previsao-boa">✅ Pedido entregue${dataEntrega ? ` em ${escaparHtml(dataEntrega)}` : ""}. Aproveite! ❄️</p>`;
+      } else if (prontoRetirar) {
+        caixaPrevisao = `<p class="rastreio-previsao previsao-boa">🏪 Pronto para retirar na loja! É só passar no balcão da Coleção Ártica com o número do pedido.</p>`;
+      } else if (retirada && previsao) {
+        caixaPrevisao = `<p class="rastreio-previsao">🏪 Previsão: pronto para retirar até <strong>${escaparHtml(previsao)}</strong>.</p>`;
+      } else if (retirada && pedido.prazoEntrega) {
+        caixaPrevisao = `<p class="rastreio-previsao">🏪 ${escaparHtml(pedido.prazoEntrega)}</p>`;
+      } else if (retirada) {
+        caixaPrevisao = `<p class="rastreio-previsao">🏪 Retirada na loja — você retira no balcão assim que estiver pronto.</p>`;
+      } else if (previsao) {
+        caixaPrevisao = `<p class="rastreio-previsao">📅 Previsão de entrega: <strong>${escaparHtml(previsao)}</strong></p>`;
+      } else if (pedido.prazoEntrega) {
+        caixaPrevisao = `<p class="rastreio-previsao">📅 Prazo de entrega: ${escaparHtml(pedido.prazoEntrega)}</p>`;
+      }
+      const formaEntrega = [entrega.nome, entrega.prazo]
+        .map((v) => String(v ?? "").trim()).filter(Boolean).join(" · ");
+      const cidadeUf = [entrega.cidade, entrega.uf]
+        .map((v) => String(v ?? "").trim()).filter(Boolean).join("/");
+      const codigoRastreio = String(pedido.codigoRastreio ?? "").trim();
+      const itens = Array.isArray(pedido.itens)
+        ? pedido.itens.filter((i) => i && typeof i === "object") : [];
+      const pagamento = (pedido.pagamento && typeof pedido.pagamento === "object") ? pedido.pagamento : {};
+      const rotuloPagamento = { pix: "Pix", cartao: "Cartão de crédito", boleto: "Boleto" }[
+        String(pagamento.tipo ?? "").toLowerCase()] ?? String(pagamento.tipo ?? "");
+      const parcelas = Math.trunc(Number(pagamento.parcelas)) || 1;
+      const total = Number(pedido.total);
+      const temTotal = pedido.total != null && Number.isFinite(total);
+      return `
+      <div class="rastreio">
+        ${topoRastreioHtml("")}
+        ${rastreio.erro ? `<p class="rastreio-erro" tabindex="-1" role="alert" style="margin-top:1rem">${escaparHtml(rastreio.erro)}</p>` : ""}
+        ${carregandoRastreioHtml()}
+        <div class="rastreio-cabecalho">
+          <div>
+            <span class="rastreio-numero-pedido">${escaparHtml(pedido.numero ?? rastreio.numero)}</span>
+            ${pedido.criadoEm ? `<p class="rastreio-feito-em">Pedido feito em ${escaparHtml(formatarDataHoraRastreio(pedido.criadoEm))}</p>` : ""}
+          </div>
+          <span class="rastreio-selo ${cancelado ? "selo-cancelado" : entregue ? "selo-entregue" : ""}">
+            ${cancelado ? "❌ " : entregue ? "✅ " : ""}${escaparHtml(pedido.statusRotulo ?? pedido.status ?? "Em andamento")}
+          </span>
+        </div>
+        ${caixaPrevisao}
+        ${(formaEntrega || cidadeUf) ? `
+          <div class="rastreio-info">
+            ${formaEntrega ? `<p>🚚 <strong>Forma de entrega:</strong> ${escaparHtml(formaEntrega)}</p>` : ""}
+            ${cidadeUf ? `<p>📍 <strong>Destino:</strong> ${escaparHtml(cidadeUf)}</p>` : ""}
+          </div>` : ""}
+        ${codigoRastreio ? `
+          <div class="rastreio-codigo">
+            <h3>📦 Código de rastreio da transportadora</h3>
+            <code>${escaparHtml(codigoRastreio)}</code>
+            <button type="button" class="botao-copiar-codigo" data-copiar-rastreio="${escaparHtml(codigoRastreio)}">Copiar código</button>
+          </div>` : ""}
+        ${etapas.length ? `
+          <ol class="rastreio-etapas">
+            ${etapas.map((etapa) => {
+              const estado = estadoEtapa(etapa);
+              const etapaCancelada = cancelado &&
+                String(etapa.status ?? "").toLowerCase().includes("cancel");
+              const marcador = etapaCancelada ? "✕"
+                : estado === "concluida" ? "✓"
+                : estado === "atual" ? iconeEtapaRastreio(etapa.status)
+                : "○";
+              const quando = formatarDataHoraRastreio(etapa.em);
+              return `
+              <li class="rastreio-etapa etapa-${estado} ${etapaCancelada ? "etapa-cancelada" : ""}"
+                  ${estado === "atual" ? 'aria-current="step"' : ""}>
+                <span class="rastreio-marcador" aria-hidden="true">${marcador}</span>
+                <h3>${escaparHtml(etapa.titulo ?? etapa.status ?? "Etapa")}</h3>
+                ${etapa.descricao ? `<p class="etapa-descricao">${escaparHtml(etapa.descricao)}</p>` : ""}
+                ${quando ? `<p class="etapa-data">${escaparHtml(quando)}</p>` : ""}
+              </li>`;
+            }).join("")}
+          </ol>` : ""}
+        ${itens.length ? `
+          <h3 class="rastreio-secao-titulo">📦 Itens do pedido</h3>
+          <div class="rastreio-itens">
+            ${itens.map((item) => {
+              const imagem = String(item.imagem ?? "").trim();
+              const fotoValida = /^(https?:\/\/|\/)/.test(imagem);
+              const qtd = Math.max(1, Math.trunc(Number(item.quantidade)) || 1);
+              return `
+              <div class="rastreio-item">
+                ${fotoValida
+                  ? `<img src="${escaparHtml(urlFoto(imagem))}" alt="" loading="lazy">`
+                  : `<span class="rastreio-item-sem-foto" aria-hidden="true">❄️</span>`}
+                <div class="info">
+                  <strong>${escaparHtml(item.nome ?? "Produto")}</strong>
+                  <span>${item.tamanho ? `Tam. ${escaparHtml(item.tamanho)} · ` : ""}${qtd}x</span>
+                </div>
+              </div>`;
+            }).join("")}
+          </div>` : ""}
+        ${(rotuloPagamento || temTotal) ? `
+          <div class="rastreio-resumo">
+            ${rotuloPagamento ? `<div class="resumo-linha"><span>Pagamento</span><strong>${escaparHtml(rotuloPagamento)}${parcelas > 1 ? ` em ${parcelas}x${temTotal ? ` de ${formatarPreco(total / parcelas)}` : ""}` : ""}</strong></div>` : ""}
+            ${temTotal ? `<div class="resumo-linha resumo-total"><span>Total</span><strong>${formatarPreco(total)}</strong></div>` : ""}
+          </div>` : ""}
+        <div class="rastreio-acoes">
+          <button type="button" class="botao-secundario" id="rastreio-atualizar" ${rastreio.carregando ? "disabled" : ""}>
+            ${rastreio.carregando ? "⏳ Atualizando…" : "🔄 Atualizar status"}
+          </button>
+          <button type="button" class="botao-adicionar" id="rastreio-outro" ${rastreio.carregando ? "disabled" : ""}>
+            🔍 Consultar outro pedido
+          </button>
+        </div>
+      </div>`;
+    };
+
+    const desenharRastreio = () => {
+      $("#rastreio-conteudo").innerHTML =
+        rastreio.resultado ? resultadoRastreioHtml() : formRastreioHtml();
+    };
+
+    const consultarRastreio = async () => {
+      if (rastreio.carregando) return;
+      // No formulário lê os campos; no resultado (Atualizar) usa o guardado.
+      const campoNumero = $("#rastreio-numero");
+      const campoContato = $("#rastreio-contato");
+      if (campoNumero) rastreio.numero = campoNumero.value;
+      if (campoContato) rastreio.contato = campoContato.value;
+      const numero = normalizarNumeroPedido(rastreio.numero);
+      const contato = contatoRastreioEnvio(rastreio.contato);
+      rastreio.erros = {};
+      if (!numero) {
+        rastreio.erros.numero = "Confira o número do pedido — ele é tipo NORDZ-123456 (pode digitar só os números).";
+      }
+      if (!contato) {
+        rastreio.erros.contato = "Digite o e-mail ou o telefone com DDD que você usou na compra.";
+      }
+      if (Object.keys(rastreio.erros).length) {
+        rastreio.resultado = null;
+        desenharRastreio();
+        $("#rastreio-conteudo").querySelector('[aria-invalid="true"]')?.focus();
+        return;
+      }
+      rastreio.numero = numero;
+      rastreio.erro = "";
+      rastreio.avisoDemo = "";
+      rastreio.carregando = true;
+      const tentativa = ++rastreio.tentativa;
+      desenharRastreio();
+      $("#rastreio-titulo")?.focus();
+      try {
+        // Prazo longo: o Render gratuito dorme e pode levar ~1 min.
+        const resposta = await fetchComPrazo(`${URL_BACKEND}/api/pedidos/rastreio`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ numero, contato }),
+        }, 60000);
+        const corpo = await resposta.json().catch(() => null);
+        if (tentativa !== rastreio.tentativa) return; // resposta velha
+        if (resposta.ok && corpo && typeof corpo === "object" &&
+            (corpo.numero || corpo.status || Array.isArray(corpo.etapas))) {
+          rastreio.resultado = corpo;
+          if (corpo.numero) rastreio.numero = String(corpo.numero);
+        } else if (resposta.ok) {
+          rastreio.erro = "O servidor respondeu de um jeito inesperado. Tente de novo em instantes.";
+        } else {
+          rastreio.erro = corpo?.erro || (resposta.status === 429
+            ? "Muitas tentativas seguidas — aguarde um pouquinho e tente de novo."
+            : resposta.status === 404
+              ? "Não encontramos esse pedido. Confira o número e o e-mail/telefone da compra."
+              : "Não consegui consultar seu pedido agora. Tente de novo em instantes.");
+        }
+      } catch (erro) {
+        if (tentativa !== rastreio.tentativa) return;
+        rastreio.erro = erro?.prazoEsgotado
+          ? "O servidor demorou demais pra responder. Tente de novo em instantes — seu pedido continua lá."
+          : "Não consegui falar com o servidor agora (ele pode estar fora do ar). Confira sua internet e tente de novo.";
+      }
+      rastreio.carregando = false;
+      desenharRastreio();
+      if (rastreio.resultado && !rastreio.erro) $("#rastreio-titulo")?.focus();
+      else $("#rastreio-conteudo").querySelector(".rastreio-erro")?.focus();
+    };
+
+    const abrirRastreio = (opcoes = {}) => {
+      if (opcoes.numero !== undefined || opcoes.contato !== undefined) {
+        rastreio.numero = opcoes.numero ?? "";
+        rastreio.contato = opcoes.contato ?? "";
+        rastreio.resultado = null;
+        rastreio.erro = "";
+        rastreio.erros = {};
+      }
+      if (opcoes.avisoDemo !== undefined) rastreio.avisoDemo = opcoes.avisoDemo;
+      desenharRastreio();
+      abrirCamada("#modal-rastreio", rastreio.resultado ? "#rastreio-titulo" : "#rastreio-numero");
+      if (opcoes.consultar) consultarRastreio();
+    };
+    const fecharRastreio = () => fecharCamada("#modal-rastreio");
+    $("#botao-entrar").addEventListener("click", () => abrirRastreio());
+    $("#link-rastrear-rodape").addEventListener("click", (evento) => {
+      evento.preventDefault();
+      abrirRastreio();
+    });
+    $("#rastreio-fechar").addEventListener("click", fecharRastreio);
+    $("#rastreio-conteudo").addEventListener("submit", (evento) => {
+      if (evento.target.id !== "form-rastreio") return;
+      evento.preventDefault();
+      consultarRastreio();
+    });
+    $("#rastreio-conteudo").addEventListener("input", (evento) => {
+      const campo = evento.target;
+      if (campo.id === "rastreio-numero") rastreio.numero = campo.value;
+      if (campo.id === "rastreio-contato") rastreio.contato = campo.value;
+      const chave = campo.id === "rastreio-numero" ? "numero"
+        : campo.id === "rastreio-contato" ? "contato" : "";
+      if (chave && rastreio.erros[chave]) {
+        delete rastreio.erros[chave];
+        campo.removeAttribute("aria-invalid");
+        campo.closest(".campo")?.classList.remove("com-erro");
+      }
+    });
+    $("#rastreio-conteudo").addEventListener("click", (evento) => {
+      if (evento.target.closest("#rastreio-outro")) {
+        rastreio.numero = "";
+        rastreio.contato = "";
+        rastreio.resultado = null;
+        rastreio.erro = "";
+        rastreio.erros = {};
+        rastreio.avisoDemo = "";
+        desenharRastreio();
+        $("#rastreio-numero")?.focus();
+        return;
+      }
+      if (evento.target.closest("#rastreio-atualizar")) {
+        consultarRastreio();
+        return;
+      }
+      const copiar = evento.target.closest("[data-copiar-rastreio]");
+      if (copiar) {
+        const codigo = copiar.dataset.copiarRastreio;
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(codigo).then(
+            () => mostrarToast("📋 Código de rastreio copiado!"),
+            () => mostrarToast("Selecione o código e copie manualmente."));
+        } else {
+          mostrarToast("Selecione o código e copie manualmente.");
+        }
+      }
+    });
+    desenharRastreio();
 
     // ---------- Newsletter ----------
     $("#form-newsletter").addEventListener("submit", async (evento) => {
