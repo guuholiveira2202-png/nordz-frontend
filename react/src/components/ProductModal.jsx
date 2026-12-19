@@ -14,6 +14,7 @@ import {
   urlFoto,
 } from "../data/produtos.js";
 import { useCarrinho } from "../context/CarrinhoContext.jsx";
+import GaleriaProduto from "./GaleriaProduto.jsx";
 
 export default function ProductModal({ produto, aoFechar, aoAbrirOutro }) {
   const { adicionarNaSacola, setCarrinhoAberto } = useCarrinho();
@@ -53,9 +54,9 @@ export default function ProductModal({ produto, aoFechar, aoAbrirOutro }) {
           ✕
         </button>
         <div className="modal-grade">
-          <div className="modal-foto">
-            <img src={urlFoto(produto.imagem)} alt={produto.nome} loading="lazy" decoding="async" />
-          </div>
+          {/* Galeria: 1 foto = bloco de sempre; 2+ ganha setas,
+              miniaturas, bolinhas, swipe e teclado ←/→ */}
+          <GaleriaProduto produto={produto} />
           <div className="modal-info">
             <p className="produto-categoria">
               {nomeCategoria(produto.categoria)}

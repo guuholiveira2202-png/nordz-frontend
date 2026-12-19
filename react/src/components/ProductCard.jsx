@@ -7,6 +7,7 @@ import {
   estrelas,
   formatarPreco,
   idsMaisVendidos,
+  imagensDoProduto,
   nomeCategoria,
   produtoEsgotado,
   tamanhoEsgotado,
@@ -18,6 +19,8 @@ import { useCarrinho } from "../context/CarrinhoContext.jsx";
 export default function ProductCard({ produto, aoAbrir }) {
   const { adicionarNaSacola } = useCarrinho();
   const pct = descontoPct(produto);
+  const fotos = imagensDoProduto(produto); // primeira = capa
+  const capa = fotos[0] ?? produto.imagem;
   // Tamanho escolhido nos chips (padrão: M, ou o primeiro da lista)
   const [tamanhoEscolhido, setTamanho] = useState(null);
   // Se o tamanho escolhido esgotar (estoque da API), volta pro padrão
@@ -42,11 +45,16 @@ export default function ProductCard({ produto, aoAbrir }) {
       }}
     >
       <div className="produto-foto">
-        <img src={urlFoto(produto.imagem)} alt={produto.nome} loading="lazy" decoding="async" />
+        <img src={urlFoto(capa)} alt={produto.nome} loading="lazy" decoding="async" />
         {pct > 0 && <span className="selo-desconto">-{pct}%</span>}
         {produto.novo && <span className="selo-novo">NOVO</span>}
         {idsMaisVendidos().includes(produto.id) && (
           <span className="selo-mais-vendido">🔥 Mais vendido</span>
+        )}
+        {fotos.length > 1 && (
+          <span className="selo-fotos" title={`${fotos.length} fotos`} aria-label={`${fotos.length} fotos`}>
+            📸 {fotos.length}
+          </span>
         )}
       </div>
       <div className="produto-conteudo">
