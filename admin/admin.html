@@ -8,7 +8,9 @@
   <!-- ============================================================
        NORDZ ADM — painel de administração da loja (arquivo único)
        - Adicionar/editar/excluir roupas, com estoque por tamanho
-       - Foto por upload do computador OU colando URL
+       - Fotos do produto (até 8, a primeira é a capa): upload de
+         vários arquivos de uma vez OU colando URL, com reordenar,
+         remover e definir capa na galeria do formulário
        - Pedidos recebidos da loja, com status editável e rastreio de
          entrega (status + código da transportadora que o cliente
          acompanha em "Acompanhar entrega" na loja)
@@ -194,10 +196,53 @@
     .estoque-item { width: 88px; }
     .estoque-item label { text-align: center; }
     .estoque-item input { text-align: center; font-weight: 800; }
-    .foto-preview {
-      width: 118px; height: 118px; object-fit: cover; border-radius: 14px;
-      border: 1px solid var(--borda); background: var(--painel2);
+    /* ----- Galeria de fotos do produto (até 8, 1ª = capa) ----- */
+    .fotos-grade {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+      gap: 12px; margin-bottom: 6px;
     }
+    .foto-item {
+      background: var(--painel2); border: 1px solid var(--borda);
+      border-radius: 15px; padding: 8px;
+    }
+    .foto-item.capa { border-color: rgba(62,207,142,.75); box-shadow: 0 0 0 2px rgba(62,207,142,.25); }
+    .foto-miniatura {
+      position: relative; display: block; width: 100%; height: 118px;
+      padding: 0; border: 0; border-radius: 11px; overflow: hidden;
+      background: var(--painel3); cursor: pointer; font: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .foto-miniatura img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .foto-miniatura:active { transform: scale(.98); }
+    .selo-capa {
+      position: absolute; top: 8px; left: 8px; padding: 4px 11px;
+      border-radius: 999px; background: var(--verde); color: #06281a;
+      font-size: .72rem; font-weight: 900; text-transform: uppercase; letter-spacing: .06em;
+    }
+    .foto-acoes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .foto-acoes button {
+      min-height: 44px; padding: 8px 4px; border-radius: 10px; cursor: pointer;
+      background: var(--painel3); color: var(--gelo);
+      border: 1px solid var(--borda); font: inherit; font-weight: 800; font-size: .95rem;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .foto-acoes button:active { transform: scale(.96); }
+    .foto-acoes button:disabled { opacity: .35; cursor: default; transform: none; }
+    .foto-acoes .foto-remover { color: #ffb3b3; border-color: rgba(255,107,107,.55); }
+    .foto-acoes .foto-definir-capa { grid-column: 1 / -1; font-size: .88rem; }
+    .foto-vazia {
+      grid-column: 1 / -1; text-align: center; padding: 26px 16px;
+      color: var(--gelo-fraco); line-height: 1.55;
+      border: 1px dashed rgba(169,205,240,.45); border-radius: 15px;
+      background: rgba(91,147,196,.08);
+    }
+    .fotos-adicionar {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px; margin-top: 14px;
+    }
+    .foto-url-linha { display: flex; gap: 8px; }
+    .foto-url-linha input { flex: 1; min-width: 0; }
+    .foto-url-linha .botao { flex: none; min-height: 50px; }
     select.status { width: auto; min-height: 44px; padding: 9px 12px; font-size: .95rem; font-weight: 700; }
 
     /* ----- Listas em cards (legível no celular) ----- */
@@ -222,6 +267,7 @@
     .selo.ativo { background: rgba(62, 207, 142, .18); color: var(--verde); }
     .selo.inativo { background: rgba(255, 107, 107, .18); color: #ffb3b3; }
     .selo.novo { background: var(--verde); color: #06281a; }
+    .selo.fotos { background: rgba(91,147,196,.28); color: var(--azul-claro); text-transform: none; letter-spacing: 0; }
     .linha.pedido-novo {
       background: rgba(62, 207, 142, .1); border: 1px solid rgba(62, 207, 142, .6);
       box-shadow: 0 0 0 3px rgba(62,207,142,.12);
@@ -444,18 +490,25 @@
                 <p style="color:var(--gelo-fraco);font-size:.85rem;margin-top:8px">Preencha os tamanhos acima e ajuste a quantidade de cada um. Zero = esgotado na loja.</p>
               </div>
               <div class="campo-largo"><label for="p-descricao">Descrição</label><textarea id="p-descricao" rows="3" placeholder="Descrição que aparece na página do produto…"></textarea></div>
-              <div>
-                <label for="p-foto-arquivo">Foto do computador (upload)</label>
-                <input id="p-foto-arquivo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
-                <p style="color:var(--gelo-fraco);font-size:.85rem;margin-top:6px">JPG, PNG, WEBP ou GIF, até 3 MB. A foto é salva no backend.</p>
-              </div>
-              <div>
-                <label for="p-imagem">…ou URL da foto</label>
-                <input id="p-imagem" type="url" placeholder="https://…" />
-              </div>
-              <div>
-                <label>Prévia da foto</label>
-                <img class="foto-preview" id="p-foto-preview" alt="Prévia da foto do produto" / loading="lazy" decoding="async">
+              <div class="campo-largo">
+                <label>Fotos do produto (até 8) — a primeira é a capa</label>
+                <div class="fotos-grade" id="p-fotos-grade"></div>
+                <p style="color:var(--gelo-fraco);font-size:.85rem;margin-top:6px" id="p-fotos-ajuda">Toque numa foto pra definir como capa. Use ◀ ▶ pra mudar a ordem e ✕ pra remover.</p>
+                <div class="fotos-adicionar">
+                  <div>
+                    <label for="p-foto-arquivo">Adicionar fotos (upload)</label>
+                    <input id="p-foto-arquivo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple />
+                    <p style="color:var(--gelo-fraco);font-size:.85rem;margin-top:6px">Pode escolher vários arquivos de uma vez. JPG, PNG, WEBP ou GIF, até 3 MB cada. As fotos são salvas no backend.</p>
+                  </div>
+                  <div>
+                    <label for="p-imagem">…ou adicionar por URL</label>
+                    <div class="foto-url-linha">
+                      <input id="p-imagem" type="url" placeholder="https://…" />
+                      <button class="botao secundario" type="button" id="botao-adicionar-foto-url">Adicionar</button>
+                    </div>
+                    <p style="color:var(--gelo-fraco);font-size:.85rem;margin-top:6px">Cole o endereço da foto e toque em Adicionar (pode repetir pra várias).</p>
+                  </div>
+                </div>
               </div>
               <div>
                 <label for="p-avaliacao">Avaliação (0 a 5)</label>
@@ -579,7 +632,7 @@
     let pedidos = [];
     let cupons = [];
     let produtoEditandoId = null;
-    let fotoEnviadaUrl = ""; // URL devolvida pelo upload, se houver
+    let fotosProduto = []; // galeria do formulário (máx. 8; [0] = capa)
     let geracaoUpload = 0; // invalida upload atrasado (trocar/cancelar/salvar)
     let uploadEmAndamento = false;
     let salvandoProduto = false;
@@ -1032,13 +1085,26 @@
     const textoEstoque = (p) =>
       (p.tamanhos || []).map((t) => `${t}: ${p.estoque?.[t] ?? 0}`).join(" · ");
 
+    // Galeria de um produto vindo do backend: `imagens` quando existe;
+    // produto antigo só com `imagem` conta como galeria de uma foto.
+    const MAX_FOTOS = 8;
+    const fotosDoProduto = (p) => {
+      const lista = Array.isArray(p?.imagens) && p.imagens.length
+        ? p.imagens
+        : (p?.imagem ? [p.imagem] : []);
+      return [...new Set(lista.filter((f) => typeof f === "string" && f.trim())
+        .map((f) => f.trim()))].slice(0, MAX_FOTOS);
+    };
+
     const renderizarProdutos = () => {
       $("#lista-produtos").innerHTML = produtos.length
-        ? produtos.map((p) => `
+        ? produtos.map((p) => {
+          const fotos = fotosDoProduto(p);
+          return `
           <div class="linha">
-            <img src="${escapar(urlFoto(p.imagem))}" alt="" loading="lazy" onerror="this.style.opacity=.25" / decoding="async">
+            <img src="${escapar(urlFoto(fotos[0] || p.imagem))}" alt="" loading="lazy" onerror="this.style.opacity=.25" / decoding="async">
             <div class="info">
-              <strong>${escapar(p.nome)} ${p.novo ? '<span class="selo ativo">Novo</span>' : ""}</strong>
+              <strong>${escapar(p.nome)} ${p.novo ? '<span class="selo ativo">Novo</span>' : ""} ${fotos.length > 1 ? `<span class="selo fotos">📸 ${fotos.length}</span>` : ""}</strong>
               <span>${escapar(p.categoria)} · tamanhos ${escapar((p.tamanhos || []).join(", "))}</span><br />
               <span>Estoque — ${escapar(textoEstoque(p))}</span>
             </div>
@@ -1047,7 +1113,8 @@
               <button class="botao secundario pequeno" data-editar="${escapar(p.id)}">✏️ Editar</button>
               <button class="botao perigo pequeno" data-excluir="${escapar(p.id)}">Excluir</button>
             </div>
-          </div>`).join("")
+          </div>`;
+        }).join("")
         : '<div class="vazio"><div class="vazio-icone" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></div><strong>Nenhum produto ainda</strong>Adicione a primeira roupa no formulário acima — ela aparece na loja na hora.</div>';
 
       document.querySelectorAll("[data-editar]").forEach((b) =>
@@ -1081,13 +1148,111 @@
       renderizarCamposEstoque(atual);
     });
 
+    // ----- Galeria de fotos do formulário -----
+    // fotosProduto é a lista em edição (a primeira é a capa); salvar
+    // manda imagens[] + imagem=capa pro backend.
+    const fotoValidaAdm = (valor) =>
+      typeof valor === "string" && valor.length <= 2048
+      && /^(https?:\/\/[^\s"'<>]+|\/uploads\/[A-Za-z0-9][A-Za-z0-9._-]*)$/.test(valor.trim())
+      && !valor.includes("..");
+
+    const renderizarFotosProduto = () => {
+      $("#p-fotos-grade").innerHTML = fotosProduto.length
+        ? fotosProduto.map((foto, indice) => `
+          <div class="foto-item ${indice === 0 ? "capa" : ""}">
+            <button class="foto-miniatura" type="button" data-foto-acao="capa" data-foto-indice="${indice}"
+                    title="${indice === 0 ? "Foto de capa" : "Toque pra definir como capa"}"
+                    aria-label="${indice === 0 ? "Foto de capa" : `Definir foto ${indice + 1} como capa`}">
+              <img src="${escapar(urlFoto(foto))}" alt="" loading="lazy" decoding="async" onerror="this.style.opacity=.25" />
+              ${indice === 0 ? '<span class="selo-capa">Capa</span>' : ""}
+            </button>
+            <div class="foto-acoes">
+              <button type="button" data-foto-acao="esquerda" data-foto-indice="${indice}"
+                      ${indice === 0 ? "disabled" : ""} aria-label="Mover foto ${indice + 1} pra esquerda">◀</button>
+              <button type="button" data-foto-acao="direita" data-foto-indice="${indice}"
+                      ${indice === fotosProduto.length - 1 ? "disabled" : ""} aria-label="Mover foto ${indice + 1} pra direita">▶</button>
+              <button class="foto-remover" type="button" data-foto-acao="remover" data-foto-indice="${indice}"
+                      aria-label="Remover foto ${indice + 1}">✕</button>
+              <button class="foto-definir-capa" type="button" data-foto-acao="capa" data-foto-indice="${indice}"
+                      ${indice === 0 ? "disabled" : ""}>${indice === 0 ? "✓ É a capa" : "Definir capa"}</button>
+            </div>
+          </div>`).join("")
+        : '<div class="foto-vazia">📸 Nenhuma foto ainda.<br />Adicione por upload ou por URL aqui embaixo — a primeira vira a capa.</div>';
+      $("#p-fotos-ajuda").textContent = fotosProduto.length >= MAX_FOTOS
+        ? `Limite de ${MAX_FOTOS} fotos atingido (${fotosProduto.length}/${MAX_FOTOS}) — remova uma pra adicionar outra. Toque numa foto pra definir como capa.`
+        : `${fotosProduto.length}/${MAX_FOTOS} fotos. Toque numa foto pra definir como capa. Use ◀ ▶ pra mudar a ordem e ✕ pra remover.`;
+    };
+
+    // Um clique só na grade resolve capa/mover/remover (delegação:
+    // os botões são recriados a cada renderização).
+    $("#p-fotos-grade").addEventListener("click", (e) => {
+      const botao = e.target.closest("[data-foto-acao]");
+      if (!botao || botao.disabled) return;
+      const indice = Number(botao.dataset.fotoIndice);
+      if (!Number.isInteger(indice) || indice < 0 || indice >= fotosProduto.length) return;
+      const acao = botao.dataset.fotoAcao;
+      if (acao === "remover") {
+        fotosProduto.splice(indice, 1);
+      } else if (acao === "capa" && indice > 0) {
+        fotosProduto.unshift(fotosProduto.splice(indice, 1)[0]);
+      } else if (acao === "esquerda" && indice > 0) {
+        [fotosProduto[indice - 1], fotosProduto[indice]] =
+          [fotosProduto[indice], fotosProduto[indice - 1]];
+      } else if (acao === "direita" && indice < fotosProduto.length - 1) {
+        [fotosProduto[indice + 1], fotosProduto[indice]] =
+          [fotosProduto[indice], fotosProduto[indice + 1]];
+      } else {
+        return;
+      }
+      renderizarFotosProduto();
+    });
+
+    // Adiciona uma foto à galeria respeitando duplicada e o limite.
+    // Devolve true se entrou; senão avisa o motivo e devolve false.
+    const adicionarFotoProduto = (foto) => {
+      const limpa = String(foto || "").trim();
+      if (!fotoValidaAdm(limpa)) {
+        mostrarAviso("Foto inválida: cole uma URL completa (https://…) ou envie o arquivo por upload.");
+        return false;
+      }
+      if (fotosProduto.includes(limpa)) {
+        mostrarAviso("Essa foto já está na galeria deste produto.");
+        return false;
+      }
+      if (fotosProduto.length >= MAX_FOTOS) {
+        mostrarAviso(`Limite de ${MAX_FOTOS} fotos por produto — remova uma foto da galeria pra adicionar outra.`);
+        return false;
+      }
+      fotosProduto.push(limpa);
+      renderizarFotosProduto();
+      return true;
+    };
+
+    const adicionarFotoPorUrl = () => {
+      const campo = $("#p-imagem");
+      if (!campo.value.trim()) { campo.focus(); return; }
+      if (adicionarFotoProduto(campo.value)) {
+        campo.value = "";
+        mostrarAviso(`📸 Foto adicionada à galeria (${fotosProduto.length}/${MAX_FOTOS}).`, "ok");
+        campo.focus();
+      }
+    };
+    $("#botao-adicionar-foto-url").addEventListener("click", adicionarFotoPorUrl);
+    $("#p-imagem").addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      e.preventDefault(); // Enter aqui adiciona a foto, não salva o produto
+      adicionarFotoPorUrl();
+    });
+    renderizarFotosProduto();
+
     const limparFormularioProduto = () => {
       produtoEditandoId = null;
-      fotoEnviadaUrl = "";
+      fotosProduto = [];
       geracaoUpload++; // upload que chegar depois não vale pro próximo produto
       uploadEmAndamento = false;
+      if (!salvandoProduto) $("#botao-salvar-produto").disabled = false;
       $("#form-produto").reset();
-      $("#p-foto-preview").removeAttribute("src");
+      renderizarFotosProduto();
       $("#p-estoque").innerHTML = "";
       $("#titulo-form-produto").textContent = "Adicionar nova roupa";
       $("#botao-salvar-produto").textContent = "➕ Adicionar roupa";
@@ -1099,10 +1264,13 @@
       const p = produtos.find((item) => item.id === id);
       if (!p) return;
       produtoEditandoId = id;
-      fotoEnviadaUrl = "";
+      fotosProduto = fotosDoProduto(p); // galeria atual (ou [imagem] no legado)
       geracaoUpload++;
       uploadEmAndamento = false;
+      if (!salvandoProduto) $("#botao-salvar-produto").disabled = false;
       $("#p-foto-arquivo").value = ""; // senão reselecionar a mesma foto não dispara change
+      $("#p-imagem").value = "";
+      renderizarFotosProduto();
       $("#p-nome").value = p.nome;
       $("#p-categoria").value = p.categoria;
       $("#p-preco").value = p.preco;
@@ -1110,8 +1278,6 @@
       $("#p-tamanhos").value = (p.tamanhos || []).join(", ");
       renderizarCamposEstoque(p.estoque || {});
       $("#p-descricao").value = p.descricao || "";
-      $("#p-imagem").value = p.imagem?.startsWith("/") ? "" : (p.imagem || "");
-      $("#p-foto-preview").src = urlFoto(p.imagem);
       $("#p-avaliacao").value = p.avaliacao ?? "";
       $("#p-novo").checked = Boolean(p.novo);
       $("#titulo-form-produto").textContent = `Editando: ${p.nome}`;
@@ -1120,46 +1286,76 @@
       $("#form-produto").scrollIntoView({ behavior: "smooth" });
     };
 
-    // Upload da foto: lê o arquivo, manda em base64 pro backend
-    // (limite de 3 MB e só imagens — o backend confere de novo)
+    // Upload de fotos: pode escolher VÁRIOS arquivos de uma vez.
+    // Cada um é validado (JPG/PNG/WEBP/GIF, até 3 MB — o backend
+    // confere de novo) e enviado em sequência pela rota de sempre,
+    // entrando na galeria na ordem escolhida, até o limite de 8.
     $("#p-foto-arquivo").addEventListener("change", async (e) => {
-      const arquivo = e.target.files[0];
-      if (!arquivo) return;
-      if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(arquivo.type)) {
-        mostrarAviso("Escolha um arquivo de imagem (JPG, PNG, WEBP ou GIF).");
-        e.target.value = "";
+      const arquivos = [...e.target.files];
+      e.target.value = ""; // reselecionar os mesmos arquivos dispara change de novo
+      if (!arquivos.length) return;
+      if (uploadEmAndamento) {
+        mostrarAviso("⏳ As fotos anteriores ainda estão subindo — espere terminar pra enviar mais.");
         return;
       }
-      if (arquivo.size > 3 * 1024 * 1024) {
-        mostrarAviso("Foto maior que 3 MB. Escolha uma menor ou comprima antes.");
-        e.target.value = "";
+      const vagas = MAX_FOTOS - fotosProduto.length;
+      if (vagas <= 0) {
+        mostrarAviso(`Limite de ${MAX_FOTOS} fotos por produto — remova uma foto da galeria pra adicionar outra.`);
         return;
+      }
+      const problemas = [];
+      let paraEnviar = arquivos;
+      if (arquivos.length > vagas) {
+        problemas.push(`só cabem mais ${vagas} foto(s) (limite de ${MAX_FOTOS}): as últimas ${arquivos.length - vagas} não foram enviadas`);
+        paraEnviar = arquivos.slice(0, vagas);
       }
       const geracao = ++geracaoUpload;
       uploadEmAndamento = true;
-      $("#botao-salvar-produto").disabled = true; // não salva sem a foto que está subindo
+      $("#botao-salvar-produto").disabled = true; // não salva sem as fotos que estão subindo
+      let enviadas = 0;
       try {
-        const dadosBase64 = await new Promise((resolve, reject) => {
-          const leitor = new FileReader();
-          leitor.onload = () => resolve(String(leitor.result).split(",")[1]);
-          leitor.onerror = () => reject(new Error("Não consegui ler o arquivo da foto. Tente de novo."));
-          leitor.readAsDataURL(arquivo);
-        });
-        const { url } = await chamarApi("/api/admin/upload", {
-          method: "POST",
-          timeoutMs: 120_000, // foto de 3 MB em conexão lenta
-          body: JSON.stringify({ nomeArquivo: arquivo.name, tipo: arquivo.type, dadosBase64 }),
-        });
-        if (geracao !== geracaoUpload) return; // trocou/cancelou no meio: descarta
-        fotoEnviadaUrl = url;
-        $("#p-imagem").value = "";
-        $("#p-foto-preview").src = urlFoto(url);
-        mostrarAviso("📸 Foto enviada! Agora é só salvar o produto.", "ok");
-      } catch (erro) {
-        if (geracao !== geracaoUpload) return;
-        if (erro.status === 401) sessaoExpirada();
-        else if (erro.message === "BACKEND_DESLIGADO") avisoBackendDesligado();
-        else mostrarAviso(escapar(erro.message));
+        for (const arquivo of paraEnviar) {
+          if (geracao !== geracaoUpload) return; // trocou/cancelou no meio: descarta o resto
+          if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(arquivo.type)) {
+            problemas.push(`"${arquivo.name}" não é imagem (JPG, PNG, WEBP ou GIF)`);
+            continue;
+          }
+          if (arquivo.size > 3 * 1024 * 1024) {
+            problemas.push(`"${arquivo.name}" passa de 3 MB`);
+            continue;
+          }
+          try {
+            const dadosBase64 = await new Promise((resolve, reject) => {
+              const leitor = new FileReader();
+              leitor.onload = () => resolve(String(leitor.result).split(",")[1]);
+              leitor.onerror = () => reject(new Error("Não consegui ler o arquivo da foto. Tente de novo."));
+              leitor.readAsDataURL(arquivo);
+            });
+            const { url } = await chamarApi("/api/admin/upload", {
+              method: "POST",
+              timeoutMs: 120_000, // foto de 3 MB em conexão lenta
+              body: JSON.stringify({ nomeArquivo: arquivo.name, tipo: arquivo.type, dadosBase64 }),
+            });
+            if (geracao !== geracaoUpload) return; // trocou/cancelou no meio: descarta
+            if (!fotosProduto.includes(url) && fotosProduto.length < MAX_FOTOS) {
+              fotosProduto.push(url);
+              enviadas++;
+              renderizarFotosProduto(); // aparece na galeria assim que sobe
+            }
+          } catch (erro) {
+            if (geracao !== geracaoUpload) return;
+            if (erro.status === 401) { sessaoExpirada(); return; }
+            if (erro.message === "BACKEND_DESLIGADO") { avisoBackendDesligado(); return; }
+            problemas.push(`"${arquivo.name}": ${erro.message}`);
+          }
+        }
+        if (problemas.length) {
+          mostrarAviso(
+            `${enviadas ? `📸 ${enviadas} foto(s) enviada(s) pra galeria (${fotosProduto.length}/${MAX_FOTOS}). ` : ""}` +
+            `⚠️ Não entrou: ${problemas.map(escapar).join("; ")}.`);
+        } else if (enviadas) {
+          mostrarAviso(`📸 ${enviadas} foto(s) enviada(s)! Galeria com ${fotosProduto.length}/${MAX_FOTOS} — agora é só salvar o produto.`, "ok");
+        }
       } finally {
         if (geracao === geracaoUpload) {
           uploadEmAndamento = false;
@@ -1167,25 +1363,22 @@
         }
       }
     });
-    $("#p-imagem").addEventListener("input", (e) => {
-      // URL colada por último vence: sem isto a prévia mostrava a URL,
-      // mas o salvamento usava a foto enviada antes.
-      if (e.target.value.trim()) {
-        fotoEnviadaUrl = "";
-        geracaoUpload++;
-        uploadEmAndamento = false;
-        if (!salvandoProduto) $("#botao-salvar-produto").disabled = false;
-        $("#p-foto-arquivo").value = "";
-        $("#p-foto-preview").src = e.target.value.trim();
-      }
-    });
 
     $("#form-produto").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (salvandoProduto) return; // Enter repetido não duplica o produto
       if (uploadEmAndamento) {
-        mostrarAviso("⏳ A foto ainda está subindo — espere terminar pra salvar.");
+        mostrarAviso("⏳ As fotos ainda estão subindo — espere terminar pra salvar.");
         return;
+      }
+      // URL colada e ainda não adicionada entra na galeria antes de
+      // salvar (não perde a foto por esquecer de tocar em Adicionar).
+      if ($("#p-imagem").value.trim()) {
+        if (!adicionarFotoProduto($("#p-imagem").value)) {
+          $("#p-imagem").focus();
+          return;
+        }
+        $("#p-imagem").value = "";
       }
       const preco = Number($("#p-preco").value);
       const precoAntigo = $("#p-preco-antigo").value ? Number($("#p-preco-antigo").value) : null;
@@ -1212,10 +1405,10 @@
         tamanhos: tamanhosDoFormulario(),
         estoque,
         descricao: $("#p-descricao").value.trim(),
-        // Foto enviada tem prioridade; senão vale a URL colada;
-        // editando sem trocar a foto, mantém a que já estava.
-        imagem: fotoEnviadaUrl || $("#p-imagem").value.trim() ||
-          (produtoEditandoId ? produtos.find((p) => p.id === produtoEditandoId)?.imagem || "" : ""),
+        // Galeria completa + capa sincronizada em `imagem`
+        // (compatibilidade com sacola/pedido/busca da loja).
+        imagens: [...fotosProduto],
+        imagem: fotosProduto[0] || "",
         avaliacao: $("#p-avaliacao").value ? Number($("#p-avaliacao").value) : undefined,
         novo: $("#p-novo").checked,
       };
