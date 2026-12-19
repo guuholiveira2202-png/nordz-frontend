@@ -54,7 +54,7 @@ export default function ProductModal({ produto, aoFechar, aoAbrirOutro }) {
         </button>
         <div className="modal-grade">
           <div className="modal-foto">
-            <img src={urlFoto(produto.imagem)} alt={produto.nome} />
+            <img src={urlFoto(produto.imagem)} alt={produto.nome} loading="lazy" decoding="async" />
           </div>
           <div className="modal-info">
             <p className="produto-categoria">
@@ -154,7 +154,7 @@ export default function ProductModal({ produto, aoFechar, aoAbrirOutro }) {
                   className="parecido"
                   onClick={() => aoAbrirOutro(outro)}
                 >
-                  <img src={urlFoto(outro.imagem)} alt={outro.nome} loading="lazy" />
+                  <img src={urlFoto(outro.imagem)} alt={outro.nome} loading="lazy" decoding="async" />
                   <div>
                     <strong>{outro.nome}</strong>
                     <span>{formatarPreco(outro.preco)}</span>

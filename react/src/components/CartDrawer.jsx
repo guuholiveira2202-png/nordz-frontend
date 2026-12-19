@@ -102,7 +102,7 @@ export default function CartDrawer({ aoFinalizar }) {
               item.quantidade >= p.estoque[item.tamanho];
             return (
               <div className="item-carrinho" key={`${item.id}-${item.tamanho}`}>
-                <img src={urlFoto(p.imagem)} alt={p.nome} />
+                <img src={urlFoto(p.imagem)} alt={p.nome} loading="lazy" decoding="async" />
                 <div className="item-info">
                   <h3>{p.nome}</h3>
                   <p className="item-detalhe">

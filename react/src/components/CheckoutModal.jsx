@@ -3,7 +3,7 @@
 // pedido pro backend local (localhost:3333); se estiver desligado,
 // gera a confirmação aqui mesmo (modo demonstração).
 import { useEffect, useMemo, useRef, useState } from "react";
-import { formatarPreco, produtoPorId, urlFoto } from "../data/produtos.js";
+import { URL_BACKEND, formatarPreco, produtoPorId, urlFoto } from "../data/produtos.js";
 import { useCarrinho } from "../context/CarrinhoContext.jsx";
 import {
   DESCONTO_PIX,
@@ -28,6 +28,34 @@ import {
   somarDiasUteis,
   validarEtapaCheckout,
 } from "../utils/checkout.js";
+
+// Pedido de cliente logado: mesmo envio do enviarPedidoBackend,
+// mas com o token da conta — é assim que o pedido entra em
+// "Meus pedidos". Devolve também o status pra tratar sessão
+// expirada (401) sem perder a compra.
+const enviarPedidoAutorizado = async (pedido, token) => {
+  try {
+    const resposta = await fetch(`${URL_BACKEND}/api/pedidos`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(pedido),
+      signal: AbortSignal.timeout(60_000),
+    });
+    if (!resposta.ok) {
+      const corpo = await resposta.json().catch(() => ({}));
+      return {
+        erroServidor: corpo.erro || "O servidor recusou o pedido.",
+        status: resposta.status,
+      };
+    }
+    return await resposta.json();
+  } catch {
+    return null; // backend desligado: modo demonstração local
+  }
+};
 
 const DADOS_INICIAIS = { nome: "", email: "", telefone: "", cpf: "" };
 const ENTREGA_INICIAL = {
@@ -84,7 +112,7 @@ function Campo({ id, rotulo, erro, opcional, dica, largo, ...props }) {
   );
 }
 
-export default function CheckoutModal({ aberto, aoFechar, aoMudarEnviando, aoAcompanharEntrega }) {
+export default function CheckoutModal({ aberto, aoFechar, aoMudarEnviando, aoAcompanharEntrega, contaSessao, aoSessaoExpirada }) {
   const {
     sacola, cupomAplicado, subtotal, desconto,
     limparSacola, mostrarToast,
@@ -126,6 +154,34 @@ export default function CheckoutModal({ aberto, aoFechar, aoMudarEnviando, aoAco
       setPedido(null);
     }
   }, [aberto]);
+
+  // Logado: nome/e-mail já vêm preenchidos da conta. Só sobrescreve
+  // campo vazio — ou quando a conta trocou (não vaza dado de quem
+  // comprou antes neste navegador pra próxima pessoa).
+  const contaPreenchidaRef = useRef(null);
+  useEffect(() => {
+    if (!contaSessao?.usuario) {
+      // Saiu da conta: não deixa nome/e-mail dela preenchidos
+      // pra próxima pessoa que usar este navegador.
+      if (!aberto && contaPreenchidaRef.current) {
+        const emailConta = contaPreenchidaRef.current;
+        contaPreenchidaRef.current = null;
+        setDados((atual) =>
+          atual.email === emailConta ? { ...atual, nome: "", email: "" } : atual
+        );
+      }
+      return;
+    }
+    if (!aberto) return;
+    const { nome, email } = contaSessao.usuario;
+    const trocouConta = contaPreenchidaRef.current !== email;
+    contaPreenchidaRef.current = email;
+    setDados((atual) => ({
+      ...atual,
+      nome: trocouConta || !atual.nome ? nome : atual.nome,
+      email: trocouConta || !atual.email ? email : atual.email,
+    }));
+  }, [aberto, contaSessao]);
 
   // Foco no primeiro campo de cada etapa (acessibilidade)
   useEffect(() => {
@@ -230,14 +286,27 @@ export default function CheckoutModal({ aberto, aoFechar, aoMudarEnviando, aoAco
       vencimentoBoleto: pagamento.tipo === "boleto" ? formatarData(somarDiasUteis(2)) : null,
       prazoEntrega: `${opcaoFrete.nome} · ${opcaoFrete.prazo} (até ${formatarData(somarDiasUteis(opcaoFrete.diasMax))})`,
     };
-    // Tenta o backend local; desligado = confirmação local mesmo
-    const salvo = await enviarPedidoBackend({
+    // Tenta o backend local; desligado = confirmação local mesmo.
+    // Logado, o pedido vai com o token da conta (entra em
+    // "Meus pedidos"); se a sessão tiver expirado (401), limpa a
+    // sessão e reenvia sem conta pra compra não travar.
+    const corpoPedido = {
       itens: sacola.map(({ id, tamanho, quantidade }) => ({ id, tamanho, quantidade })),
       cupom: cupomAplicado,
       dados,
       entrega,
       pagamento: pedidoLocal.pagamento,
-    });
+    };
+    let salvo = contaSessao?.token
+      ? await enviarPedidoAutorizado(corpoPedido, contaSessao.token)
+      : await enviarPedidoBackend(corpoPedido);
+    if (salvo?.status === 401 && contaSessao?.token) {
+      aoSessaoExpirada?.();
+      salvo = await enviarPedidoBackend(corpoPedido);
+      if (!salvo?.erroServidor) {
+        mostrarToast("⚠️ Sua sessão expirou — pedido confirmado sem conta. Entre de novo pra acompanhar.");
+      }
+    }
     if (salvo?.erroServidor) {
       // Backend ligado mas recusou (ex.: esgotado): mostra e não confirma
       enviandoRef.current = false;
@@ -299,7 +368,7 @@ export default function CheckoutModal({ aberto, aoFechar, aoMudarEnviando, aoAco
           if (!p) return null;
           return (
             <div className="checkout-resumo-item" key={`${item.id}-${item.tamanho}`}>
-              <img src={urlFoto(p.imagem)} alt="" />
+              <img src={urlFoto(p.imagem)} alt="" loading="lazy" decoding="async" />
               <div className="info">
                 <strong>{p.nome}</strong>
                 <span>Tam. {item.tamanho} · {item.quantidade}x {formatarPreco(p.preco)}</span>
@@ -343,6 +412,12 @@ export default function CheckoutModal({ aberto, aoFechar, aoMudarEnviando, aoAco
   const etapaDados = (
     <>
       <h3>Seus dados</h3>
+      {contaSessao?.usuario && (
+        <p className="checkout-aviso conta-checkout-aviso" role="status">
+          👤 Comprando como <strong>{contaSessao.usuario.nome}</strong> ({contaSessao.usuario.email})
+          — este pedido fica salvo em <strong>Meus pedidos</strong>.
+        </p>
+      )}
       <div className="checkout-campos">
         <Campo id="nome" rotulo="Nome completo" largo erro={erros.nome}
                autoComplete="name" placeholder="Como está no documento"
@@ -675,7 +750,9 @@ export default function CheckoutModal({ aberto, aoFechar, aoMudarEnviando, aoAco
                   })
                 }
               >
-                🚚 Acompanhar entrega
+                {contaSessao?.token && pedido.salvoNoServidor
+                  ? "📦 Ver meus pedidos"
+                  : "🚚 Acompanhar entrega"}
               </button>
               <button type="button" className="botao-secundario" onClick={aoFechar}>
                 Continuar comprando

@@ -42,7 +42,7 @@ export default function ProductCard({ produto, aoAbrir }) {
       }}
     >
       <div className="produto-foto">
-        <img src={urlFoto(produto.imagem)} alt={produto.nome} loading="lazy" />
+        <img src={urlFoto(produto.imagem)} alt={produto.nome} loading="lazy" decoding="async" />
         {pct > 0 && <span className="selo-desconto">-{pct}%</span>}
         {produto.novo && <span className="selo-novo">NOVO</span>}
         {idsMaisVendidos().includes(produto.id) && (

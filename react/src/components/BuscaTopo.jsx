@@ -195,7 +195,7 @@ export default function BuscaTopo({ busca, aoMudarBusca, aoAbrirProduto, aoMudar
                   onMouseEnter={() => setIndice(i)}
                   onClick={() => escolher(itens[i])}
                 >
-                  <img src={urlFoto(produto.imagem)} alt="" loading="lazy" />
+                  <img src={urlFoto(produto.imagem)} alt="" loading="lazy" decoding="async" />
                   <span className="sugestao-info">
                     <span className="sugestao-nome">
                       <NomeDestacado nome={produto.nome} termo={termo} />
