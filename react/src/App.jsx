@@ -37,7 +37,10 @@ const ORDENACOES = {
 // Menu montado das categorias atuais (categorias novas do ADM entram)
 const itensMenu = () => [
   { id: "todas", nome: "Início", destino: "#inicio" },
-  { id: "mais-vendidos", nome: "Mais Vendidos 🔥", destino: "#mais-vendidos" },
+  // Sem produto avaliado não há seção: o item some em vez de clicar no vazio
+  ...(idsMaisVendidos().length > 1
+    ? [{ id: "mais-vendidos", nome: "Mais Vendidos 🔥", destino: "#mais-vendidos" }]
+    : []),
   ...obterCategorias().map((c) => ({ id: c.id, nome: c.nome, destino: `#cat-${c.id}` })),
   { id: "promocoes", nome: "Promoções", destino: "#promocoes" },
   { id: "feedback", nome: "Feedback", destino: "#feedback" },
@@ -122,6 +125,8 @@ export default function App() {
   const [tamanhosFiltro, setTamanhosFiltro] = useState({}); // filtro por seção
   const [produtoAberto, setProdutoAberto] = useState(null);
   const [checkoutAberto, setCheckoutAberto] = useState(false);
+  const [checkoutEnviando, setCheckoutEnviando] = useState(false);
+  const [enviandoNewsletter, setEnviandoNewsletter] = useState(false);
   const [emailNewsletter, setEmailNewsletter] = useState("");
   const [mensagemNewsletter, setMensagemNewsletter] = useState("");
   // Sobe quando o catálogo da API chega, pra vitrine redesenhar
@@ -152,6 +157,9 @@ export default function App() {
         if (!ativo) return;
         definirCatalogo(produtosApi);
         validarSacolaComCatalogo();
+        // Categoria clicada enquanto carregava pode não existir na API
+        setCategoriaAtiva((atual) =>
+          atual === "todas" || obterCategorias().some((c) => c.id === atual) ? atual : "todas");
         setFonteCatalogo("api");
       } catch {
         if (ativo) setFonteCatalogo("demo"); // backend fora do ar: catálogo local
@@ -183,17 +191,27 @@ export default function App() {
     mostrarToast("⚠️ Permita pop-ups para abrir o produto em nova aba — abri aqui mesmo.");
   };
 
-  // Fecha modal/sacola com a tecla Esc.
+  // Fecha modal/sacola com a tecla Esc (não fecha o checkout no meio
+  // do envio do pedido: a confirmação apareceria do nada depois).
   useEffect(() => {
     const aoTeclar = (evento) => {
       if (evento.key !== "Escape") return;
       setProdutoAberto(null);
-      setCheckoutAberto(false);
+      if (!checkoutEnviando) setCheckoutAberto(false);
       setCarrinhoAberto(false);
     };
     document.addEventListener("keydown", aoTeclar);
     return () => document.removeEventListener("keydown", aoTeclar);
-  }, [setCarrinhoAberto]);
+  }, [setCarrinhoAberto, checkoutEnviando]);
+
+  // Com modal/sacola/checkout aberto, a página atrás não rola
+  useEffect(() => {
+    const aberto = carrinhoAberto || produtoAberto || checkoutAberto;
+    if (!aberto) return undefined;
+    const anterior = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = anterior; };
+  }, [carrinhoAberto, produtoAberto, checkoutAberto]);
 
   // useMemo: a lista filtrada só é recalculada quando filtro/busca muda.
   // (A ordenação é aplicada por seção, na hora de desenhar.)
@@ -217,7 +235,7 @@ export default function App() {
       : obterCategorias().filter((c) => c.id === categoriaAtiva);
 
   const maisVendidos =
-    categoriaAtiva === "todas" && !busca.trim()
+    categoriaAtiva === "todas" && !busca.trim() && idsMaisVendidos().length > 1
       ? idsMaisVendidos().map(produtoPorId).filter(Boolean)
       : [];
 
@@ -227,12 +245,20 @@ export default function App() {
   const fundoAberto = carrinhoAberto || produtoAberto || checkoutAberto;
 
   const clicarMenu = ({ id, destino }) => {
-    if (id === "todas" || obterCategorias().some((c) => c.id === id)) {
+    if (id === "mais-vendidos") {
+      // A seção só existe sem filtro/busca: limpa antes de rolar
+      setCategoriaAtiva("todas");
+      setBusca("");
+    } else if (id === "todas" || obterCategorias().some((c) => c.id === id)) {
       setCategoriaAtiva(id);
+      setBusca(""); // busca antiga escondia a categoria clicada
     }
-    // Espera a vitrine redesenhar antes de rolar até a seção
+    // Espera a vitrine redesenhar antes de rolar até a seção.
+    // getElementById (não querySelector): categoria com espaço/acento
+    // no id gerava seletor inválido e o clique quebrava.
     requestAnimationFrame(() =>
-      document.querySelector(destino)?.scrollIntoView({ behavior: "smooth" })
+      (document.getElementById(destino.slice(1)) ??
+        document.getElementById("vitrine"))?.scrollIntoView({ behavior: "smooth" })
     );
   };
 
@@ -339,8 +365,8 @@ export default function App() {
               ↗
             </a>
             <div className="hero-preco">
-              <span>{lojaVazia ? "NOVA COLEÇÃO" : "PUFFER AURORA A PARTIR DE"}</span>
-              <strong>{lojaVazia ? "em breve ❄️" : "R$ 549,90"}</strong>
+              <span>PUFFER AURORA A PARTIR DE</span>
+              <strong>R$ 549,90</strong>
             </div>
             <a className="botao-explorar" href="#vitrine">Explorar catálogo</a>
           </div>
@@ -353,18 +379,12 @@ export default function App() {
               <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=400&q=80" alt="" />
               <figcaption>02</figcaption>
             </figure>
-            <span className="hero-numeracao">
-              {lojaVazia ? "01 ———" : `01 ——— ${obterProdutos().length}`}
-            </span>
+            <span className="hero-numeracao">01 ——— 20</span>
           </div>
           <div className="hero-numeros">
             <div>
-              <strong>
-                {lojaVazia
-                  ? "Nova coleção"
-                  : `${obterProdutos().length} ${obterProdutos().length === 1 ? "modelo" : "modelos"}`}
-              </strong>
-              <span>{lojaVazia ? "em breve" : `em ${obterCategorias().length} categorias`}</span>
+              <strong>20 modelos</strong>
+              <span>em 5 categorias</span>
             </div>
             <div>
               <strong>4.8 ★</strong>
@@ -396,7 +416,14 @@ export default function App() {
               <h3>A partir de R$ 299</h3>
               <p>Monte o outfit completo e não pague frete pra todo o Brasil.</p>
             </a>
-            <a className="oferta-card" href="#mais-vendidos">
+            <a
+              className="oferta-card"
+              href="#mais-vendidos"
+              onClick={(evento) => {
+                evento.preventDefault();
+                clicarMenu({ id: "mais-vendidos", destino: "#mais-vendidos" });
+              }}
+            >
               <span className="oferta-badge">🔥 Mais vendidos</span>
               <h3>Os queridinhos do frio</h3>
               <p>As peças mais compradas da Coleção Ártica 01.</p>
@@ -559,15 +586,25 @@ export default function App() {
           <form
             onSubmit={async (evento) => {
               evento.preventDefault();
-              // Com o backend ligado, o e-mail fica salvo nele
+              if (enviandoNewsletter) return;
+              setEnviandoNewsletter(true);
+              // Com o backend ligado, o e-mail fica salvo nele.
+              // 60s: backend dormindo (Render) — com 2,5s o e-mail se
+              // perdia e a tela agradecia do mesmo jeito.
               try {
-                await fetch(`${URL_BACKEND}/api/newsletter`, {
+                const resposta = await fetch(`${URL_BACKEND}/api/newsletter`, {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({ email: emailNewsletter.trim() }),
-                  signal: AbortSignal.timeout(2500),
+                  signal: AbortSignal.timeout(60_000),
                 });
+                if (!resposta.ok) {
+                  const corpo = await resposta.json().catch(() => ({}));
+                  setMensagemNewsletter(corpo.erro || "Não consegui salvar seu e-mail — tente de novo.");
+                  return;
+                }
               } catch { /* modo demonstração: segue sem salvar */ }
+              finally { setEnviandoNewsletter(false); }
               setMensagemNewsletter(
                 "Obrigado! Seu cupom de 10% OFF é BEMVINDO10 — use na sacola. 🎉"
               );
@@ -582,7 +619,9 @@ export default function App() {
               value={emailNewsletter}
               onChange={(evento) => setEmailNewsletter(evento.target.value)}
             />
-            <button type="submit">Quero o cupom</button>
+            <button type="submit" disabled={enviandoNewsletter}>
+              {enviandoNewsletter ? "Enviando…" : "Quero o cupom"}
+            </button>
           </form>
           <p id="mensagem-newsletter" role="status">
             {mensagemNewsletter}
@@ -604,7 +643,15 @@ export default function App() {
             <ul>
               {obterCategorias().map((categoria) => (
                 <li key={categoria.id}>
-                  <a href="#vitrine">{categoria.nome}</a>
+                  <a
+                    href={`#cat-${categoria.id}`}
+                    onClick={(evento) => {
+                      evento.preventDefault();
+                      clicarMenu({ id: categoria.id, destino: `#cat-${categoria.id}` });
+                    }}
+                  >
+                    {categoria.nome}
+                  </a>
                 </li>
               ))}
             </ul>
@@ -639,7 +686,7 @@ export default function App() {
         onClick={() => {
           setCarrinhoAberto(false);
           setProdutoAberto(null);
-          setCheckoutAberto(false);
+          if (!checkoutEnviando) setCheckoutAberto(false);
         }}
       />
 
@@ -651,7 +698,11 @@ export default function App() {
       />
 
       {/* Checkout em etapas + confirmação */}
-      <CheckoutModal aberto={checkoutAberto} aoFechar={() => setCheckoutAberto(false)} />
+      <CheckoutModal
+        aberto={checkoutAberto}
+        aoFechar={() => setCheckoutAberto(false)}
+        aoMudarEnviando={setCheckoutEnviando}
+      />
 
       {/* Sacola lateral (Shopping Bag) */}
       <CartDrawer aoFinalizar={finalizarCompra} />

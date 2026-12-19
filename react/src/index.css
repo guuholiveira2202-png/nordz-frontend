@@ -295,9 +295,12 @@ footer a:hover { color: #c4b5fd; }
 .carrinho {
   position: fixed; top: 0; right: 0; height: 100dvh; width: min(440px, 94vw); z-index: 60;
   background: #fff; box-shadow: var(--sombra-lg); display: flex; flex-direction: column;
-  transform: translateX(105%); transition: transform .35s cubic-bezier(.4,0,.2,1);
+  transform: translateX(105%);
+  /* fechada: invisível de verdade (sem foco de teclado nem scroll lateral) */
+  visibility: hidden;
+  transition: transform .35s cubic-bezier(.4,0,.2,1), visibility 0s linear .35s;
 }
-.carrinho.aberto { transform: none; }
+.carrinho.aberto { transform: none; visibility: visible; transition: transform .35s cubic-bezier(.4,0,.2,1); }
 .carrinho-topo {
   display: flex; justify-content: space-between; align-items: center;
   padding: 1.2rem 1.4rem; border-bottom: 1px solid var(--borda);
