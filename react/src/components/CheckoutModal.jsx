@@ -84,7 +84,7 @@ function Campo({ id, rotulo, erro, opcional, dica, largo, ...props }) {
   );
 }
 
-export default function CheckoutModal({ aberto, aoFechar, aoMudarEnviando }) {
+export default function CheckoutModal({ aberto, aoFechar, aoMudarEnviando, aoAcompanharEntrega }) {
   const {
     sacola, cupomAplicado, subtotal, desconto,
     limparSacola, mostrarToast,
@@ -659,10 +659,28 @@ export default function CheckoutModal({ aberto, aoFechar, aoMudarEnviando }) {
               Isso é uma simulação — nenhum pagamento foi feito.
               <br />Obrigado por comprar na NORDZ!
             </p>
-            <button type="button" className="botao-adicionar"
-                    style={{ maxWidth: 300, margin: "0 auto" }} onClick={aoFechar}>
-              Continuar comprando
-            </button>
+            <div className="checkout-acoes confirmacao-acoes">
+              {/* Rastreio já preenchido: consulta sozinho só se o pedido
+                  foi salvo no servidor; no modo demonstração, o modal
+                  avisa que ainda não dá pra rastrear (sem fingir). */}
+              <button
+                type="button"
+                className="botao-adicionar"
+                onClick={() =>
+                  aoAcompanharEntrega?.({
+                    numero: pedido.numero,
+                    contato: dados.email,
+                    consultar: Boolean(pedido.salvoNoServidor),
+                    demonstracao: !pedido.salvoNoServidor,
+                  })
+                }
+              >
+                🚚 Acompanhar entrega
+              </button>
+              <button type="button" className="botao-secundario" onClick={aoFechar}>
+                Continuar comprando
+              </button>
+            </div>
           </div>
         ) : (
           <div className="checkout">
