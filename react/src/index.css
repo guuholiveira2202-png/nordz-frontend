@@ -1817,3 +1817,120 @@ body.aparelho-fraco::before { display: none; }
 body.aparelho-fraco .produto, body.aparelho-fraco .oferta-card,
 body.aparelho-fraco .depoimento, body.aparelho-fraco .vantagem { filter: none; box-shadow: none; }
 body.aparelho-fraco .fundo-escuro { backdrop-filter: none; }
+
+/* ============================================================
+   GALERIA DE FOTOS — produto com 2+ fotos (imagens da API).
+   Card ganha o selo 📸 N; modal ganha palco com setas ‹ ›,
+   bolinhas, contador e miniaturas. Produto de 1 foto só não
+   muda nada. Tema ártico, sem azul ao tocar no celular.
+   ============================================================ */
+/* Selo no card: canto inferior direito (o 🔥 fica no esquerdo) */
+.selo-fotos {
+  position: absolute; bottom: .8rem; right: .8rem; z-index: 2;
+  background: rgba(16,28,40,.82); color: #e8f0f7;
+  border: 1px solid rgba(168,200,232,.55);
+  font-weight: 800; font-size: .72rem; letter-spacing: .06em;
+  padding: .3rem .65rem; border-radius: 999px;
+  box-shadow: 0 8px 20px rgba(4,10,18,.35);
+  pointer-events: none;
+}
+
+/* Modal: coluna foto grande + faixa de miniaturas */
+.modal-foto.galeria {
+  display: flex; flex-direction: column; background: #a9c6de; min-width: 0;
+}
+.galeria-palco {
+  position: relative; flex: 1; min-height: 420px; overflow: hidden;
+  background: #a9c6de;
+  /* Swipe horizontal troca a foto; rolagem vertical continua livre */
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+.galeria-palco > img.galeria-foto-atual {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  min-height: 0; max-height: none; object-fit: cover; display: block;
+  user-select: none; -webkit-user-drag: none;
+  animation: galeria-entrar .35s var(--suave, ease) both;
+}
+@keyframes galeria-entrar {
+  from { opacity: .35; transform: scale(1.02); }
+  to { opacity: 1; transform: none; }
+}
+.galeria-seta {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 3;
+  width: 2.75rem; height: 2.75rem; border-radius: 50%;
+  border: 1px solid rgba(168,200,232,.65);
+  background: rgba(16,28,40,.72); color: #e8f0f7;
+  font-size: 1.7rem; line-height: 1; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background .2s var(--suave, ease), transform .2s var(--suave, ease);
+}
+.galeria-seta-anterior { left: .8rem; }
+.galeria-seta-proxima { right: .8rem; }
+.galeria-seta:hover { background: rgba(44,74,102,.92); }
+.galeria-seta:active { transform: translateY(-50%) scale(.93); }
+.galeria-contador {
+  position: absolute; top: .8rem; left: .8rem; z-index: 3;
+  background: rgba(16,28,40,.78); color: #e8f0f7;
+  border: 1px solid rgba(168,200,232,.5); border-radius: 999px;
+  font-size: .75rem; font-weight: 800; letter-spacing: .06em;
+  padding: .28rem .65rem; pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.galeria-bolinhas {
+  position: absolute; bottom: .8rem; left: 50%; transform: translateX(-50%);
+  z-index: 3; display: flex; gap: .45rem; padding: .4rem .6rem;
+  background: rgba(16,28,40,.55); border-radius: 999px;
+}
+.galeria-bolinha {
+  width: .55rem; height: .55rem; padding: 0; border-radius: 999px;
+  border: 1px solid rgba(232,240,247,.8); background: transparent;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background .2s var(--suave, ease), transform .2s var(--suave, ease);
+}
+.galeria-bolinha.ativa { background: #a8c8e8; transform: scale(1.25); }
+.galeria-miniaturas {
+  display: flex; gap: .55rem; padding: .7rem;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  background: linear-gradient(180deg, #d7e6f3, #b9d2e8);
+}
+.galeria-miniaturas::-webkit-scrollbar { display: none; }
+.galeria-miniatura {
+  flex: 0 0 auto; width: 64px; height: 64px; padding: 0;
+  border: 2px solid transparent; border-radius: 6px; overflow: hidden;
+  background: #a9c6de; cursor: pointer; opacity: .72;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity .2s var(--suave, ease), border-color .2s var(--suave, ease),
+    transform .2s var(--suave, ease);
+}
+.galeria-miniatura img {
+  width: 100%; height: 100%; min-height: 0; max-height: none;
+  object-fit: cover; display: block; user-select: none; -webkit-user-drag: none;
+}
+.galeria-miniatura:hover { opacity: 1; transform: translateY(-2px); }
+.galeria-miniatura.ativa { opacity: 1; border-color: #16222e; }
+.galeria button:focus-visible {
+  outline: 3px solid rgba(168,200,232,.95); outline-offset: 2px;
+}
+body.aparelho-fraco .galeria-seta,
+body.aparelho-fraco .galeria-contador,
+body.aparelho-fraco .galeria-bolinhas { background: rgba(16,28,40,.88); }
+
+@media (max-width: 900px) {
+  .galeria-palco { flex: none; height: clamp(280px, 62vw, 340px); min-height: 0; }
+}
+@media (max-width: 700px) {
+  .selo-fotos { font-size: .62rem; padding: .22rem .5rem; right: .55rem; bottom: .55rem; }
+  .galeria-seta { width: 2.5rem; height: 2.5rem; font-size: 1.5rem; }
+  .galeria-seta-anterior { left: .55rem; }
+  .galeria-seta-proxima { right: .55rem; }
+  .galeria-miniatura { width: 54px; height: 54px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .galeria-palco > img.galeria-foto-atual { animation: none !important; }
+  .galeria-seta, .galeria-bolinha, .galeria-miniatura { transition: none !important; }
+  .galeria-miniatura:hover { transform: none; }
+  .galeria-seta:active { transform: translateY(-50%); }
+}
