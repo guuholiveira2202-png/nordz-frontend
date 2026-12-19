@@ -2045,6 +2045,146 @@
     @media (prefers-reduced-motion: reduce) {
       body::before { animation: none !important; top: 0; height: 100dvh; }
     }
+
+    /* ============================================================
+       FAVORITOS + AVISE-ME + RECUPERAR SENHA — mesmo estilo ártico,
+       leve no celular (sem blur/animação contínua), sem azul ao tocar.
+       ============================================================ */
+    #botao-favoritos, .botao-favorito, .favorito-item button,
+    .botao-avise-me, .avise-me-form button {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    }
+    #botao-favoritos {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: .35rem; flex: 0 0 auto; min-height: 2.75rem; align-self: center;
+      background: transparent; color: #e8f0f7; border: 1.5px solid #7fa6c9;
+      border-radius: 999px; padding: .6rem .95rem; font-weight: 800;
+      font-size: .95rem; white-space: nowrap;
+      transition: transform .22s var(--suave), background .22s var(--suave),
+                  border-color .22s var(--suave), box-shadow .22s var(--suave);
+    }
+    #botao-favoritos:hover {
+      background: rgba(127,166,201,.18); border-color: #a8c8e8;
+      box-shadow: 0 8px 24px rgba(127,166,201,.35); transform: translateY(-1px);
+    }
+    #botao-favoritos:active { transform: scale(.96); }
+    #contador-favoritos {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 1.45rem; height: 1.45rem; padding: 0 .35rem;
+      border-radius: 999px; background: #2c4a66; color: #e8f0f7;
+      font-size: .8rem; font-variant-numeric: tabular-nums;
+    }
+    /* Coração no card (canto da foto) e no modal do produto */
+    .produto-foto .selo-novo { right: 3.7rem; }
+    .botao-favorito {
+      position: absolute; top: .7rem; right: .7rem; z-index: 3;
+      width: 2.6rem; height: 2.6rem; border-radius: 50%;
+      border: 1.5px solid rgba(168,200,232,.8);
+      background: rgba(16,28,40,.66); color: #e8f0f7;
+      font-size: 1.25rem; line-height: 1; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform .2s var(--suave), background .2s var(--suave), color .2s var(--suave);
+    }
+    .botao-favorito:hover { transform: scale(1.08); background: rgba(16,28,40,.88); }
+    .botao-favorito:active { transform: scale(.92); }
+    .botao-favorito.ativo { color: #ff8fab; border-color: #ff8fab; }
+    .botao-favorito-modal {
+      position: static; width: auto; height: auto; border-radius: 999px;
+      padding: .55rem 1.1rem; gap: .45rem; font-size: .92rem; font-weight: 900;
+      background: #fff; color: #2c4a66; border-color: #a9c6de; margin-top: .9rem;
+    }
+    .botao-favorito-modal:hover { background: #eef4fa; transform: none; }
+    .botao-favorito-modal.ativo { color: #c21847; border-color: #e88aa5; background: #fdeef3; }
+    /* Tamanho esgotado continua tocável: selecionar mostra o avise-me */
+    .chip-tamanho.esgotado, .tamanho.esgotado { cursor: pointer; }
+    .chip-tamanho.esgotado.selecionado, .tamanho.esgotado.selecionado {
+      opacity: 1; background: #fdecec; color: #8f1d1d; border-color: #d98a8a;
+    }
+    .botao-avise-me {
+      width: 100%; min-height: 3rem; margin-top: .65rem; padding: .8rem 1.1rem;
+      border-radius: 999px; border: 1.5px dashed #4a6b8a; background: #eef4fa;
+      color: #16222e; font: inherit; font-weight: 900; cursor: pointer;
+      transition: transform .2s var(--suave), background .2s var(--suave);
+    }
+    .botao-avise-me:hover { background: #dbe7f2; }
+    .botao-avise-me:active { transform: scale(.98); }
+    .produto .botao-avise-me { font-size: .9rem; }
+    /* Painel de favoritos + formulário avise-me (reusam o modal) */
+    #modal-favoritos { z-index: 54; }
+    #modal-avise-me { z-index: 57; }
+    .favoritos-caixa, .avise-me-caixa {
+      width: min(600px, 100%);
+      box-shadow: 0 34px 90px rgba(2,6,12,.62), 0 0 0 1px rgba(168,200,232,.22);
+    }
+    .favoritos, .avise-me { padding: 1.8rem 2rem 2rem; color: #16222e; }
+    .favoritos-topo, .avise-me-topo { padding-right: 2.6rem; }
+    .favoritos-topo .microtexto, .avise-me-topo .microtexto { color: #4a6b8a; margin-bottom: .4rem; }
+    .favoritos-topo h2, .avise-me-topo h2 { margin: .2rem 0 .35rem; font-size: 1.9rem; overflow-wrap: anywhere; }
+    .favoritos-intro, .avise-me-intro { color: #33506e; margin: 0; overflow-wrap: anywhere; }
+    .favoritos-lista { display: grid; gap: .8rem; margin-top: 1.3rem; }
+    .favorito-item {
+      display: flex; gap: .95rem; align-items: center;
+      background: #fff; border: 1.5px solid #b9d2e8; border-radius: 18px;
+      padding: .8rem .95rem;
+    }
+    .favorito-item img {
+      width: 72px; height: 72px; flex: none; object-fit: cover;
+      border-radius: 12px; background: #a9c6de; display: block;
+    }
+    .favorito-info { flex: 1; min-width: 0; }
+    .favorito-info strong { display: block; overflow-wrap: anywhere; }
+    .favorito-info span { color: #2c4a66; font-weight: 800; }
+    .favorito-acoes { display: flex; flex-direction: column; gap: .45rem; flex: none; }
+    .favorito-acoes button {
+      min-height: 2.5rem; padding: .5rem 1rem; border-radius: 999px;
+      border: 1.5px solid #2c4a66; background: #16222e; color: #e8f0f7;
+      font: inherit; font-weight: 900; font-size: .85rem; cursor: pointer;
+    }
+    .favorito-acoes .favorito-remover {
+      background: #fff; color: #8f1d1d; border-color: #d98a8a;
+    }
+    .favorito-acoes button:active { transform: scale(.97); }
+    .avise-me-form { display: grid; gap: 1rem; margin-top: 1.3rem; }
+    .avise-me-form .campo input {
+      font-size: 16px; min-height: 3.25rem; padding: .95rem 1.2rem; border-radius: 999px;
+    }
+    .avise-me-erro {
+      background: #fdecec; border: 1px solid #f2b8b8; color: #8f1d1d;
+      border-radius: 14px; padding: .8rem 1rem; font-weight: 700; margin: 0;
+      overflow-wrap: anywhere;
+    }
+    /* Conta: select da pergunta de segurança + telas de recuperação */
+    .conta .campo select {
+      width: 100%; font-size: 16px; min-height: 3.25rem;
+      padding: .95rem 1.2rem; border-radius: 999px;
+      border: 1.5px solid #a9c6de; background: #fff; color: #16222e;
+      font-family: inherit; font-weight: 600;
+    }
+    .conta .campo select:disabled { opacity: .65; }
+    .conta .campo.com-erro select { border-color: #d98a8a; }
+    .conta-pergunta-seguranca {
+      background: #dbe7f2; border: 1px solid #a9c6de; color: #16222e;
+      border-radius: 14px; padding: .9rem 1.05rem; font-weight: 800; margin: 0;
+      overflow-wrap: anywhere;
+    }
+    .conta-pergunta-seguranca span {
+      display: block; font-size: .72rem; letter-spacing: .18em;
+      text-transform: uppercase; color: #4a6b8a; margin-bottom: .3rem;
+    }
+    @media (max-width: 700px) {
+      #botao-favoritos { min-width: 2.65rem; min-height: 2.65rem; padding: .5rem .55rem; }
+      .favoritos, .avise-me { padding: 1.3rem 1.1rem 1.5rem; }
+      .favorito-item img { width: 60px; height: 60px; }
+      .favorito-acoes button { padding-inline: .75rem; }
+    }
+    @media (max-width: 380px) {
+      #botao-favoritos { min-width: 2.5rem; min-height: 2.5rem; padding: .45rem .4rem; }
+      #contador-favoritos { min-width: 1.3rem; height: 1.3rem; font-size: .75rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #botao-favoritos, .botao-favorito, .botao-avise-me { transition: none; }
+    }
   </style>
 </head>
 <body>
@@ -2073,6 +2213,7 @@
         <button id="botao-sacola" type="button" aria-label="Abrir sacola">
           BAG <span id="contador-sacola">0</span>
         </button>
+        <button id="botao-favoritos" type="button" aria-label="Abrir favoritos" title="Favoritos"><span aria-hidden="true">♡</span><span id="contador-favoritos">0</span></button>
         <!-- Conta do cliente: Entrar (deslogado) ou primeiro nome (logado) -->
         <button id="botao-entrar" type="button" aria-label="Entrar na sua conta" title="Entrar"><span class="botao-entrar-icone" aria-hidden="true">👤</span><span class="botao-entrar-texto">Entrar</span></button>
         <button id="botao-rastreio" type="button" aria-label="Acompanhar entrega" title="Acompanhar entrega"><span class="botao-rastreio-icone" aria-hidden="true">🚚</span><span class="botao-rastreio-texto">Acompanhar entrega</span></button>
@@ -2101,17 +2242,17 @@
       </div>
       <div class="hero-acoes">
         <a class="botao-circular" href="#vitrine" aria-label="Ver a coleção">↗</a>
-        <div class="hero-preco"><span id="hero-preco-rotulo">PUFFER AURORA A PARTIR DE</span><strong id="hero-preco-valor">R$ 549,90</strong></div>
+        <div class="hero-preco"><span id="hero-preco-rotulo">COLEÇÃO ÁRTICA</span><strong id="hero-preco-valor">carregando…</strong></div>
         <a class="botao-explorar" href="#vitrine">Explorar catálogo</a>
       </div>
       <div class="hero-miniaturas" aria-hidden="true">
         <figure><img src="https://images.unsplash.com/photo-1544923246-77307dd654cb?auto=format&fit=crop&w=300&q=75" alt="" loading="lazy" decoding="async"><figcaption>01</figcaption></figure>
         <figure><img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=300&q=75" alt="" loading="lazy" decoding="async"><figcaption>02</figcaption></figure>
-        <span class="hero-numeracao" id="hero-numeracao">01 ——— 20</span>
+        <span class="hero-numeracao" id="hero-numeracao">01 ———</span>
       </div>
       <div class="hero-numeros">
-        <div><strong id="hero-total-modelos">20 modelos</strong><span id="hero-total-categorias">em 5 categorias</span></div>
-        <div><strong id="hero-avaliacao-valor">4.8 ★</strong><span id="hero-avaliacao-rotulo">avaliação média</span></div>
+        <div><strong id="hero-total-modelos">—</strong><span id="hero-total-categorias">carregando a coleção</span></div>
+        <div><strong id="hero-avaliacao-valor">Novo ❄️</strong><span id="hero-avaliacao-rotulo">coleção nova</span></div>
         <div><strong>10x</strong><span>sem juros</span></div>
       </div>
     </section>
@@ -2122,8 +2263,8 @@
       <div class="ofertas-fileira">
         <a class="oferta-card" href="#vitrine">
           <span class="oferta-badge">Até 40% OFF</span>
-          <h3>Puffer Aurora em oferta</h3>
-          <p>A peça principal da coleção com desconto e até 10x sem juros.</p>
+          <h3>Peças da coleção em oferta</h3>
+          <p>Descontos da Coleção Ártica e até 10x sem juros no cartão.</p>
         </a>
         <a class="oferta-card" href="#newsletter">
           <span class="oferta-badge">Cupom VIP</span>
@@ -2161,18 +2302,18 @@
       <div class="feedback-grade">
         <figure class="depoimento">
           <p class="estrelas" aria-label="5 de 5 estrelas">★★★★★</p>
-          <blockquote>"A puffer prateada é ainda mais bonita pessoalmente. Esquenta de verdade e o tamanho M vestiu perfeito."</blockquote>
-          <figcaption>Rafael M. <span>São Paulo · Puffer Aurora</span></figcaption>
+          <blockquote>"A jaqueta é ainda mais bonita pessoalmente. Esquenta de verdade e o tamanho M vestiu perfeito."</blockquote>
+          <figcaption>Rafael M. <span>São Paulo</span></figcaption>
         </figure>
         <figure class="depoimento">
           <p class="estrelas" aria-label="5 de 5 estrelas">★★★★★</p>
-          <blockquote>"Comprei o hoodie azul-gelo com o cupom e chegou rapidinho. O tecido é pesado, qualidade de marca grande."</blockquote>
-          <figcaption>Beatriz L. <span>Barueri · Hoodie Heavy</span></figcaption>
+          <blockquote>"Comprei com o cupom e chegou rapidinho. O tecido é pesado, qualidade de marca grande."</blockquote>
+          <figcaption>Beatriz L. <span>Barueri</span></figcaption>
         </figure>
         <figure class="depoimento">
           <p class="estrelas" aria-label="5 de 5 estrelas">★★★★★</p>
-          <blockquote>"A cargo preta virou minha calça oficial. Troquei o tamanho uma vez e foi sem custo, super fácil."</blockquote>
-          <figcaption>Diego S. <span>Itapevi · Calça Cargo</span></figcaption>
+          <blockquote>"Virou minha peça oficial. Troquei o tamanho uma vez e foi sem custo, super fácil."</blockquote>
+          <figcaption>Diego S. <span>Itapevi</span></figcaption>
         </figure>
       </div>
     </section>
@@ -2307,6 +2448,22 @@
     </div>
   </div>
 
+  <!-- Favoritos: coração nos cards/modal, salvo neste aparelho e na conta -->
+  <div class="modal" id="modal-favoritos" role="dialog" aria-modal="true" aria-labelledby="favoritos-titulo" inert aria-hidden="true">
+    <div class="modal-caixa favoritos-caixa">
+      <button class="modal-fechar" id="favoritos-fechar" type="button" aria-label="Fechar favoritos">✕</button>
+      <div id="favoritos-conteudo"></div>
+    </div>
+  </div>
+
+  <!-- Avise-me: tamanho esgotado, aviso quando voltar ao estoque -->
+  <div class="modal" id="modal-avise-me" role="dialog" aria-modal="true" aria-labelledby="avise-me-titulo" inert aria-hidden="true">
+    <div class="modal-caixa avise-me-caixa">
+      <button class="modal-fechar" id="avise-me-fechar" type="button" aria-label="Fechar avise-me">✕</button>
+      <div id="avise-me-conteudo"></div>
+    </div>
+  </div>
+
   <!-- Aviso rápido -->
   <div class="toast" id="toast" role="status" aria-hidden="true"></div>
 
@@ -2330,9 +2487,9 @@
     // ============================================================
     const URL_BACKEND = ["localhost","127.0.0.1"].includes(location.hostname) ? "http://localhost:3333" : "https://nordz-backend.onrender.com";
 
-    // ---------- Dados da loja (cópia local / modo demonstração) ----------
-    // Com o backend ligado, estes dados são substituídos pelos da API
-    // (é assim que as roupas novas do ADM aparecem aqui).
+    // ---------- Dados da loja ----------
+    // Categorias de base; os produtos vêm da API (é assim que as roupas
+    // novas do ADM aparecem aqui). Categoria nova da API entra sozinha.
     let CATEGORIAS = [
       { id: "jaquetas", nome: "Jaquetas", descricao: "Puffers e corta-ventos pra encarar o frio de verdade." },
       { id: "moletons", nome: "Moletons", descricao: "Hoodies pesados e fleece térmico, camada base do outfit." },
@@ -2341,39 +2498,11 @@
       { id: "acessorios", nome: "Acessórios", descricao: "Gorros, mochilas e óculos pra fechar o visual ártico." },
     ];
 
-    const foto = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=600&q=70`;
-    const TAMANHOS_ROUPA = ["P", "M", "G", "GG"];
-    const TAMANHOS_CALCA = ["38", "40", "42", "44", "46"];
-    const TAMANHOS_TENIS = ["34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45"];
-
-    // Troque os produtos aqui: nome, preço, foto e tamanhos de cada peça.
-    let PRODUTOS = [
-      // Jaquetas
-      { id: 1, nome: "Puffer Aurora Prateada", categoria: "jaquetas", preco: 549.9, precoAntigo: 749.9, avaliacao: 4.9, avaliacoes: 412, novo: true, tamanhos: TAMANHOS_ROUPA, imagem: foto("photo-1544923246-77307dd654cb"), descricao: "Puffer volumosa com enchimento térmico, capuz removível e acabamento prateado fosco. A peça principal da Coleção Ártica 01." },
-      { id: 2, nome: "Puffer Stealth Preta", categoria: "jaquetas", preco: 499.9, precoAntigo: 649.9, avaliacao: 4.8, avaliacoes: 364, tamanhos: TAMANHOS_ROUPA, imagem: foto("photo-1551028719-00167b16eac5"), descricao: "Preta, pesada e impermeável. Zíperes selados, bolsos internos e gola alta contra o vento." },
-      { id: 3, nome: "Jaqueta Corta-Vento Glacier", categoria: "jaquetas", preco: 329.9, precoAntigo: 429.9, avaliacao: 4.7, avaliacoes: 198, novo: true, tamanhos: TAMANHOS_ROUPA, imagem: foto("photo-1551537482-f2075a1d41f2"), descricao: "Tecido técnico leve que corta o vento e repele garoa, com capuz ajustável e barra com elástico." },
-      { id: 4, nome: "Parka Polar Off-White", categoria: "jaquetas", preco: 599.9, precoAntigo: null, avaliacao: 4.9, avaliacoes: 156, tamanhos: TAMANHOS_ROUPA, imagem: foto("photo-1539533018447-63fcce2678e3"), descricao: "Parka longa off-white com forro felpado e cintura marcada. Feita pra neve da cidade." },
-      // Moletons
-      { id: 5, nome: "Hoodie Heavy Azul-Gelo", categoria: "moletons", preco: 249.9, precoAntigo: 329.9, avaliacao: 4.9, avaliacoes: 458, novo: true, tamanhos: TAMANHOS_ROUPA, imagem: foto("photo-1556821840-3a63f95609a7"), descricao: "Gramatura heavy 400g, capuz duplo e bolso canguru. A camada que segura o frio por baixo da puffer." },
-      { id: 6, nome: "Moletom Fleece Térmico Cinza", categoria: "moletons", preco: 199.9, precoAntigo: 259.9, avaliacao: 4.8, avaliacoes: 267, tamanhos: TAMANHOS_ROUPA, imagem: foto("photo-1618354691373-d851c5c3a990"), descricao: "Fleece térmico macio com gola alta e punhos canelados. Esquenta sem pesar." },
-      { id: 7, nome: "Camiseta Oversized Preta", categoria: "moletons", preco: 99.9, precoAntigo: 139.9, avaliacao: 4.8, avaliacoes: 689, tamanhos: TAMANHOS_ROUPA, imagem: foto("photo-1503341504253-dff4815485f1"), descricao: "Algodão pesado 220g, ombro caído e gola reforçada. A base de qualquer outfit street." },
-      { id: 8, nome: "Camiseta Graphic Montanha", categoria: "moletons", preco: 109.9, precoAntigo: null, avaliacao: 4.7, avaliacoes: 238, tamanhos: TAMANHOS_ROUPA, imagem: foto("photo-1576566588028-4147f3842f27"), descricao: "Estampa de montanha nas costas em silk de alta definição que não racha na lavagem." },
-      // Calças
-      { id: 9, nome: "Calça Cargo Preta", categoria: "calcas", preco: 219.9, precoAntigo: 289.9, avaliacao: 4.8, avaliacoes: 364, novo: true, tamanhos: TAMANHOS_CALCA, imagem: foto("photo-1517438476312-10d79c077509"), descricao: "Seis bolsos, barra ajustável e tecido ripstop resistente. A cargo que combina com qualquer bota." },
-      { id: 10, nome: "Calça Jeans Baggy Azul", categoria: "calcas", preco: 229.9, precoAntigo: 299.9, avaliacao: 4.7, avaliacoes: 289, tamanhos: TAMANHOS_CALCA, imagem: foto("photo-1542272604-787c3835535d"), descricao: "Modelagem baggy anos 2000, jeans 100% algodão sem elastano e lavagem média." },
-      { id: 11, nome: "Calça Jogger Fleece", categoria: "calcas", preco: 169.9, precoAntigo: 219.9, avaliacao: 4.6, avaliacoes: 198, tamanhos: TAMANHOS_ROUPA, imagem: foto("photo-1594633312681-425c7b97ccd1"), descricao: "Fleece felpado com punho na barra e cordão na cintura. Conforto térmico pra todo dia." },
-      { id: 12, nome: "Bermuda Cargo Sarja", categoria: "calcas", preco: 139.9, precoAntigo: null, avaliacao: 4.7, avaliacoes: 143, tamanhos: TAMANHOS_CALCA, imagem: foto("photo-1591195853828-11db59a44f6b"), descricao: "Sarja leve com bolsos laterais e comprimento acima do joelho, pra quando o frio dá trégua." },
-      // Tênis (fileira para arrastar para o lado)
-      { id: 17, nome: "Tênis Runner Vermelho", categoria: "tenis", preco: 449.9, precoAntigo: 599.9, avaliacao: 4.9, avaliacoes: 512, novo: true, tamanhos: TAMANHOS_TENIS, imagem: foto("photo-1542291026-7eec264c27ff"), descricao: "Runner leve com amortecimento responsivo e cabedal respirável. O tênis que chama atenção no outfit." },
-      { id: 18, nome: "Tênis Street Branco", categoria: "tenis", preco: 399.9, precoAntigo: 499.9, avaliacao: 4.8, avaliacoes: 438, tamanhos: TAMANHOS_TENIS, imagem: foto("photo-1600185365483-26d7a4cc7519"), descricao: "Clássico branco de cano baixo, combina com cargo, baggy e jogger. Solado de borracha com grip." },
-      { id: 19, nome: "Tênis Chunky Azul-Gelo", categoria: "tenis", preco: 499.9, precoAntigo: null, avaliacao: 4.7, avaliacoes: 221, novo: true, tamanhos: TAMANHOS_TENIS, imagem: foto("photo-1595950653106-6c9ebd614d3a"), descricao: "Solado chunky e detalhes azul-gelo no clima da Coleção Ártica. Conforto pra andar o dia todo." },
-      { id: 20, nome: "Tênis Skate Preto", categoria: "tenis", preco: 349.9, precoAntigo: 449.9, avaliacao: 4.8, avaliacoes: 356, tamanhos: TAMANHOS_TENIS, imagem: foto("photo-1608231387042-66d1773070a5"), descricao: "Cano médio reforçado, palmilha macia e visual skate old school pra usar com qualquer calça." },
-      // Acessórios
-      { id: 13, nome: "Gorro Beanie Canelado", categoria: "acessorios", preco: 69.9, precoAntigo: 99.9, avaliacao: 4.8, avaliacoes: 521, tamanhos: ["Único"], imagem: foto("photo-1576871337622-98d48d1cf531"), descricao: "Tricô canelado com dobra e etiqueta bordada. O clássico do inverno street." },
-      { id: 14, nome: "Mochila Urban Impermeável", categoria: "acessorios", preco: 269.9, precoAntigo: 349.9, avaliacao: 4.9, avaliacoes: 267, novo: true, tamanhos: ["Único"], imagem: foto("photo-1553062407-98eeb64c6a62"), descricao: "Compartimento pra notebook de 15 polegadas, tecido impermeável e bolso antifurto nas costas." },
-      { id: 15, nome: "Óculos Ski Retrô", categoria: "acessorios", preco: 149.9, precoAntigo: 199.9, avaliacao: 4.6, avaliacoes: 132, tamanhos: ["Único"], imagem: foto("photo-1572635196237-14b3f281503f"), descricao: "Armação larga estilo ski com lente UV400 espelhada. Acompanha case rígido e flanela." },
-      { id: 16, nome: "Boné Aba Reta Preto", categoria: "acessorios", preco: 89.9, precoAntigo: 119.9, avaliacao: 4.8, avaliacoes: 431, tamanhos: ["Único"], imagem: foto("photo-1588850561407-ed78c282e89b"), descricao: "Aba reta, bordado frontal e ajuste snapback. Pra usar com ou sem capuz." },
-    ];
+    // Sem catálogo local inventado: os produtos de verdade vêm da API
+    // (semente do backend / ADM). Se o backend estiver fora do ar, a
+    // vitrine fica genérica ("nova coleção em breve") em vez de anunciar
+    // produto e preço que não existem.
+    let PRODUTOS = [];
 
     // ---------- Regras da loja ----------
     const FRETE_GRATIS_A_PARTIR_DE = 299;
@@ -2496,7 +2625,9 @@
 
     const tamanhoDoCard = (p) => {
       const escolhido = estado.tamanhosCard[p.id];
-      if (escolhido && p.tamanhos.includes(escolhido) && !tamanhoEsgotado(p, escolhido)) return escolhido;
+      // Esgotado escolhido de propósito continua escolhido: é ele que
+      // mostra o botão "Avise-me quando voltar" no card/modal.
+      if (escolhido && p.tamanhos.includes(escolhido)) return escolhido;
       const preferido = p.tamanhos.includes("41") ? "41" : p.tamanhos.includes("M") ? "M" : p.tamanhos[0];
       return tamanhoEsgotado(p, preferido)
         ? (p.tamanhos.find((t) => !tamanhoEsgotado(p, t)) ?? preferido)
@@ -2547,7 +2678,7 @@
     // Aberta, o fundo trava a rolagem e o foco volta pra quem abriu.
     const focoAnteriorCamada = new WeakMap();
     const sincronizarFundo = () => {
-      const algumaAberta = ["#modal-produto", "#modal-checkout", "#modal-rastreio", "#modal-conta", "#painel-carrinho"]
+      const algumaAberta = ["#modal-produto", "#modal-checkout", "#modal-rastreio", "#modal-conta", "#modal-favoritos", "#modal-avise-me", "#painel-carrinho"]
         .some((seletor) => $(seletor).classList.contains("aberto"));
       $("#fundo-escuro").classList.toggle("aberto", algumaAberta);
       document.body.style.overflow = algumaAberta ? "hidden" : "";
@@ -2680,6 +2811,8 @@
       const pct = descontoPct(p);
       const totalFotos = fotosProduto(p).length;
       const tamanhoAtual = tamanhoDoCard(p);
+      const favorito = ehFavorito(p.id);
+      const esgotadoAtual = tamanhoEsgotado(p, tamanhoAtual);
       return `
         <article class="produto" tabindex="0" data-abrir="${p.id}"
                  aria-label="Abrir ${escaparHtml(p.nome)} em nova aba">
@@ -2689,6 +2822,10 @@
             ${p.novo ? `<span class="selo-novo">NOVO</span>` : ""}
             ${IDS_MAIS_VENDIDOS.includes(p.id) ? `<span class="selo-mais-vendido">🔥 Mais vendido</span>` : ""}
             ${totalFotos > 1 ? `<span class="selo-fotos" aria-label="${totalFotos} fotos">📸 ${totalFotos}</span>` : ""}
+            <button type="button" class="botao-favorito ${favorito ? "ativo" : ""}" data-favorito="${p.id}"
+                    aria-pressed="${favorito}"
+                    aria-label="${favorito ? "Remover" : "Adicionar"} ${escaparHtml(p.nome)} ${favorito ? "dos" : "aos"} favoritos"
+                    title="${favorito ? "Remover dos favoritos" : "Favoritar"}">${favorito ? "♥" : "♡"}</button>
           </div>
           <div class="produto-conteudo">
             <p class="produto-categoria">${escaparHtml(nomeCategoria(p.categoria))}</p>
@@ -2702,12 +2839,13 @@
                 ${p.tamanhos.map((t) => `
                   <button type="button" class="chip-tamanho ${t === tamanhoAtual ? "selecionado" : ""} ${tamanhoEsgotado(p, t) ? "esgotado" : ""}"
                           data-chip-id="${p.id}" data-chip-tamanho="${escaparHtml(t)}" aria-pressed="${t === tamanhoAtual}"
-                          ${tamanhoEsgotado(p, t) ? `disabled title="Tamanho ${escaparHtml(t)} esgotado"` : ""}>${escaparHtml(t)}</button>`).join("")}
+                          ${tamanhoEsgotado(p, t) ? `title="Tamanho ${escaparHtml(t)} esgotado — toque pra pedir aviso"` : ""}>${escaparHtml(t)}</button>`).join("")}
               </div>
             </div>
             <p class="parcelas">em até 10x de ${formatarPreco(p.preco / 10)} sem juros</p>
             <button type="button" class="botao-adicionar" data-adicionar="${p.id}"
-                    ${produtoEsgotado(p) ? "disabled" : ""}>${produtoEsgotado(p) ? "Esgotado" : "Adicionar à BAG"}</button>
+                    ${esgotadoAtual ? "disabled" : ""}>${esgotadoAtual ? `Esgotado (tam. ${escaparHtml(tamanhoAtual)})` : "Adicionar à BAG"}</button>
+            ${esgotadoAtual ? `<button type="button" class="botao-avise-me" data-avise-me="${p.id}" data-avise-me-tamanho="${escaparHtml(tamanhoAtual)}">🔔 Avise-me quando voltar</button>` : ""}
           </div>
         </article>`;
     };
@@ -2734,8 +2872,32 @@
         </div>`;
     };
 
+    // Hero acompanha o catálogo real: sem produtos, nada de preço/modelos de exemplo
+    const atualizarHeroCatalogo = () => {
+      const vazio = PRODUTOS.length === 0; // API vazia ou offline: nada inventado
+      const categoriasComProduto = new Set(PRODUTOS.map((p) => p.categoria)).size;
+      const menorPreco = PRODUTOS.length ? Math.min(...PRODUTOS.map((p) => p.preco)) : 0;
+      const totalAvaliacoes = PRODUTOS.reduce((soma, p) => soma + (p.avaliacoes ?? 0), 0);
+      const mediaAvaliacoes = totalAvaliacoes
+        ? PRODUTOS.reduce((soma, p) => soma + (p.avaliacao ?? 0) * (p.avaliacoes ?? 0), 0) / totalAvaliacoes
+        : 0;
+      $("#hero-total-modelos").textContent = vazio
+        ? "Nova coleção"
+        : `${PRODUTOS.length} ${PRODUTOS.length === 1 ? "modelo" : "modelos"}`;
+      $("#hero-total-categorias").textContent = vazio
+        ? "em breve"
+        : `em ${categoriasComProduto} ${categoriasComProduto === 1 ? "categoria" : "categorias"}`;
+      $("#hero-preco-rotulo").textContent = vazio ? "NOVA COLEÇÃO" : "PEÇAS A PARTIR DE";
+      $("#hero-preco-valor").textContent = vazio ? "em breve ❄️" : formatarPreco(menorPreco);
+      $("#hero-avaliacao-valor").textContent = totalAvaliacoes
+        ? `${mediaAvaliacoes.toFixed(1).replace(".", ",")} ★`
+        : "Novo ❄️";
+      $("#hero-avaliacao-rotulo").textContent = totalAvaliacoes ? "avaliação média" : "coleção nova";
+      $("#hero-numeracao").textContent = vazio ? "01 ———" : `01 ——— ${PRODUTOS.length}`;
+    };
 
     const mostrarProdutos = () => {
+      atualizarHeroCatalogo();
 
       // Esperando a API: não mostra o catálogo local de exemplo
       // (senão os produtos apagados piscam na tela a cada abertura).
@@ -2753,13 +2915,17 @@
 
       // API respondeu vazia = loja vazia de verdade (sem cair no
       // catálogo local). As roupas novas entram pelo ADM.
-      if (estado.catalogoDaApi && PRODUTOS.length === 0) {
+      if (PRODUTOS.length === 0) {
+        // API respondeu vazia = loja vazia de verdade. Offline (sem API):
+        // mensagem genérica, sem anunciar produto/preço que não existe.
         $("#secoes-produtos").innerHTML = `
           <section class="vitrine-vazia" id="mais-vendidos">
             <p class="microtexto">[ COLEÇÃO ÁRTICA 01 ]</p>
             <div class="vazia-icone" aria-hidden="true">🧊</div>
-            <h2>Nenhum produto ainda</h2>
-            <p>Estamos preparando as peças da nova coleção — volte em breve pra ver as novidades. ❄️</p>
+            <h2>${estado.catalogoDaApi ? "Nenhum produto ainda" : "Coleção em breve"}</h2>
+            <p>${estado.catalogoDaApi
+              ? "Estamos preparando as peças da nova coleção — volte em breve pra ver as novidades. ❄️"
+              : "Não consegui carregar a coleção agora. Confira sua internet e recarregue a página em instantes. ❄️"}</p>
           </section>`;
         $("#sem-resultado").classList.add("escondido");
         $("#resumo-resultados").textContent = "Nenhum produto ainda";
@@ -2813,6 +2979,15 @@
 
     // Cliques na vitrine: abrir detalhe ou adicionar direto (tamanho padrão = M ou o primeiro)
     $("#secoes-produtos").addEventListener("click", (evento) => {
+      // Coração: favorita sem abrir o produto
+      const coracao = evento.target.closest("[data-favorito]");
+      if (coracao) { alternarFavorito(Number(coracao.dataset.favorito)); return; }
+      // Avise-me do tamanho esgotado escolhido no card
+      const avise = evento.target.closest("[data-avise-me]");
+      if (avise) {
+        abrirAviseMe(Number(avise.dataset.aviseMe), avise.dataset.aviseMeTamanho);
+        return;
+      }
       // Chip de tamanho: escolhe sem abrir a nova aba
       const chip = evento.target.closest("[data-chip-id]");
       if (chip) {
@@ -2939,7 +3114,7 @@
       if (estado.catalogoCarregando) {
         sugestoesAtuais = [];
         painelSugestoes.innerHTML = `<p class="sugestao-vazia">Carregando a coleção… ❄️</p>`;
-      } else if (estado.catalogoDaApi && PRODUTOS.length === 0) {
+      } else if (PRODUTOS.length === 0) {
         // Loja vazia: nada pra sugerir
         sugestoesAtuais = [];
         painelSugestoes.innerHTML = `<p class="sugestao-vazia">Nenhum produto ainda — volte em breve ❄️</p>`;
@@ -3064,7 +3239,7 @@
     const scriptPaginaProduto = () => {
       // Dados injetados via globalThis: assim o build minificado do React
       // não renomeia as referências dentro desta função (ela vira texto).
-      const { PRODUTOS, CATEGORIAS, PRODUTO_INICIAL_ID, FRETE_GRATIS_A_PARTIR_DE, CHAVE_SACOLA } = globalThis;
+      const { PRODUTOS, CATEGORIAS, PRODUTO_INICIAL_ID, FRETE_GRATIS_A_PARTIR_DE, CHAVE_SACOLA, URL_BACKEND } = globalThis;
       const $ = (seletor) => document.querySelector(seletor);
       const escaparHtml = (texto) => String(texto).replace(/[&<>"']/g, (c) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -3090,6 +3265,81 @@
       let tamanhoEscolhido = tamanhoPadrao(produtoAtual);
       let quantidade = 1;
       let fotoAtual = 0; // foto atual da galeria
+
+      // Favoritos/avise-me nesta aba: mesmo localStorage da loja
+      // (nordz-favoritos / nordz-conta). Logado, sincroniza com a API.
+      const lerJsonLocal = (chave) => {
+        try { return JSON.parse(localStorage.getItem(chave) ?? "null"); }
+        catch { return null; }
+      };
+      const sessaoLocal = () => {
+        const sessao = lerJsonLocal("nordz-conta");
+        return sessao && typeof sessao.token === "string" && sessao.usuario
+          ? sessao : null;
+      };
+      let favoritosPagina = new Set(
+        (Array.isArray(lerJsonLocal("nordz-favoritos")) ? lerJsonLocal("nordz-favoritos") : [])
+          .map(Number).filter(Number.isFinite));
+      let aviseEmail = sessaoLocal()?.usuario?.email ?? "";
+      let aviseNome = sessaoLocal()?.usuario?.nome ?? "";
+      let aviseEnviando = false;
+      const alternarFavoritoPagina = async () => {
+        const id = produtoAtual.id;
+        const adicionou = !favoritosPagina.has(id);
+        if (adicionou) favoritosPagina.add(id); else favoritosPagina.delete(id);
+        try {
+          localStorage.setItem("nordz-favoritos", JSON.stringify([...favoritosPagina]));
+        } catch { /* segue só nesta aba */ }
+        desenhar();
+        mostrarStatus(adicionou
+          ? `♥ ${produtoAtual.nome} entrou nos seus favoritos.`
+          : `♡ ${produtoAtual.nome} saiu dos seus favoritos.`);
+        const sessao = sessaoLocal();
+        if (!sessao) return;
+        try {
+          await fetch(`${URL_BACKEND}/api/conta/favoritos`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${sessao.token}`,
+            },
+            body: JSON.stringify({ produtoIds: [...favoritosPagina] }),
+          });
+        } catch { /* ficou salvo neste aparelho; a loja sincroniza depois */ }
+      };
+      const enviarAviseMePagina = async () => {
+        if (aviseEnviando) return;
+        const email = aviseEmail.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+          mostrarStatus("⚠️ Digite um e-mail válido pra gente te avisar.", true);
+          $("#avise-me-email")?.focus();
+          return;
+        }
+        aviseEnviando = true;
+        desenhar();
+        try {
+          const sessao = sessaoLocal();
+          const resposta = await fetch(
+            `${URL_BACKEND}/api/produtos/${produtoAtual.id}/avise-me`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                ...(sessao ? { Authorization: `Bearer ${sessao.token}` } : {}),
+              },
+              body: JSON.stringify({
+                tamanho: tamanhoEscolhido, email, nome: aviseNome.trim(),
+              }),
+            });
+          const corpo = await resposta.json().catch(() => null);
+          if (!resposta.ok) throw new Error(corpo?.erro || "Não consegui registrar o aviso agora. Tente de novo em instantes.");
+          mostrarStatus(`🔔 Pronto! A gente te avisa em ${email} quando o tamanho ${tamanhoEscolhido} voltar.`);
+        } catch (erro) {
+          mostrarStatus(`⚠️ ${erro.message || "Não consegui falar com o servidor agora. Tente de novo em instantes."}`, true);
+        } finally {
+          aviseEnviando = false;
+          desenhar();
+        }
+      };
 
       // Fotos do produto, capa primeiro. Produto com 1 foto só:
       // a página fica igual à de antes, sem controles de galeria.
@@ -3265,6 +3515,11 @@
               <p class="microtexto">[ COLEÇÃO ÁRTICA 01 ] [ ${escaparHtml(nomeCategoria(p.categoria).toUpperCase())} ]</p>
               <p class="categoria">${escaparHtml(nomeCategoria(p.categoria))}${p.novo ? " · lançamento" : ""}</p>
               <h1>${escaparHtml(p.nome)}</h1>
+              <button type="button" class="botao-favorito-pagina ${favoritosPagina.has(p.id) ? "ativo" : ""}"
+                      id="favorito-pagina" aria-pressed="${favoritosPagina.has(p.id)}"
+                      aria-label="${favoritosPagina.has(p.id) ? "Remover" : "Adicionar"} ${escaparHtml(p.nome)} ${favoritosPagina.has(p.id) ? "dos" : "aos"} favoritos">
+                <span aria-hidden="true">${favoritosPagina.has(p.id) ? "♥" : "♡"}</span> ${favoritosPagina.has(p.id) ? "Favoritado" : "Favoritar"}
+              </button>
               <p class="avaliacao">${estrelas(p.avaliacao)}
                 <span>${Number(p.avaliacao).toFixed(1)} (${p.avaliacoes} avaliações)</span></p>
               ${p.precoAntigo ? `<p class="preco-antigo">${formatarPreco(p.precoAntigo)}${pct ? ` (-${pct}%)` : ""}</p>` : ""}
@@ -3277,7 +3532,7 @@
                 ${p.tamanhos.map((t) => `
                   <button type="button" class="tamanho ${t === tamanhoEscolhido ? "selecionado" : ""} ${tamanhoEsgotado(p, t) ? "esgotado" : ""}"
                           data-tamanho="${escaparHtml(t)}" aria-pressed="${t === tamanhoEscolhido}"
-                          ${tamanhoEsgotado(p, t) ? 'disabled title="Esgotado"' : ""}>${escaparHtml(t)}${tamanhoEsgotado(p, t) ? " · esgotado" : ""}</button>`).join("")}
+                          ${tamanhoEsgotado(p, t) ? 'title="Esgotado — toque pra pedir aviso"' : ""}>${escaparHtml(t)}${tamanhoEsgotado(p, t) ? " · esgotado" : ""}</button>`).join("")}
               </div>
 
               <p class="rotulo">Quantidade</p>
@@ -3291,6 +3546,15 @@
                 <button type="button" class="botao-adicionar" id="adicionar" ${tamanhoEsgotado(p, tamanhoEscolhido) ? "disabled" : ""}>${tamanhoEsgotado(p, tamanhoEscolhido) ? "Esgotado" : "Adicionar à BAG"}</button>
                 <button type="button" class="botao-secundario" id="comprar-agora" ${tamanhoEsgotado(p, tamanhoEscolhido) ? "disabled" : ""}>Comprar agora</button>
               </div>
+              ${tamanhoEsgotado(p, tamanhoEscolhido) ? `
+              <form class="avise-me-pagina" id="form-avise-me">
+                <p>🔔 O tamanho <strong>${escaparHtml(tamanhoEscolhido)}</strong> esgotou. Deixe seu e-mail que a gente avisa quando voltar:</p>
+                <label for="avise-me-nome">Seu nome (opcional)</label>
+                <input id="avise-me-nome" type="text" autocomplete="name" placeholder="Como você quer ser chamado(a)" value="${escaparHtml(aviseNome)}">
+                <label for="avise-me-email">E-mail</label>
+                <input id="avise-me-email" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" value="${escaparHtml(aviseEmail)}">
+                <button type="submit" class="botao-avise-me-pagina" ${aviseEnviando ? "disabled" : ""}>${aviseEnviando ? "⏳ Registrando…" : "🔔 Avise-me quando voltar"}</button>
+              </form>` : ""}
               <p class="entrega">🚚 Frete grátis a partir de ${formatarPreco(FRETE_GRATIS_A_PARTIR_DE)} · ↩️ Troca de tamanho em até 30 dias</p>
             </section>
           </div>
@@ -3307,7 +3571,22 @@
             </section>` : ""}`;
       };
 
+      document.addEventListener("submit", (evento) => {
+        if (evento.target.id !== "form-avise-me") return;
+        evento.preventDefault();
+        aviseNome = $("#avise-me-nome")?.value ?? aviseNome;
+        aviseEmail = $("#avise-me-email")?.value ?? aviseEmail;
+        enviarAviseMePagina();
+      });
+      document.addEventListener("input", (evento) => {
+        if (evento.target.id === "avise-me-email") aviseEmail = evento.target.value;
+        if (evento.target.id === "avise-me-nome") aviseNome = evento.target.value;
+      });
       document.addEventListener("click", (evento) => {
+        if (evento.target.closest("#favorito-pagina")) {
+          alternarFavoritoPagina();
+          return;
+        }
         const botaoFoto = evento.target.closest("[data-galeria-foto], [data-galeria-bolinha]");
         if (botaoFoto) {
           irParaFoto(Number(botaoFoto.dataset.galeriaFoto ?? botaoFoto.dataset.galeriaBolinha));
@@ -3471,7 +3750,35 @@
     }
     .tamanho:hover { border-color: #4a6b8a; }
     .tamanho.selecionado { background: #16222e; border-color: #16222e; color: #fff; }
-    .tamanho.esgotado { opacity: .45; text-decoration: line-through; cursor: not-allowed; }
+    .tamanho.esgotado { opacity: .45; text-decoration: line-through; cursor: pointer; }
+    .tamanho.esgotado.selecionado { opacity: 1; background: #fdecec; color: #8f1d1d; border-color: #d98a8a; }
+    .botao-favorito-pagina {
+      display: inline-flex; align-items: center; gap: .45rem; margin: .2rem 0 .8rem;
+      min-height: 2.7rem; padding: .55rem 1.1rem; border-radius: 999px;
+      border: 1.5px solid #a9c6de; background: #fff; color: #2c4a66;
+      font: inherit; font-weight: 900; cursor: pointer;
+      -webkit-tap-highlight-color: transparent; user-select: none;
+    }
+    .botao-favorito-pagina.ativo { color: #c21847; border-color: #e88aa5; background: #fdeef3; }
+    .botao-favorito-pagina:active { transform: scale(.97); }
+    .avise-me-pagina {
+      display: grid; gap: .6rem; margin-top: 1.1rem; padding: 1rem;
+      border: 1.5px dashed #4a6b8a; border-radius: 14px; background: #eef4fa;
+    }
+    .avise-me-pagina p { margin: 0; color: #33506e; line-height: 1.5; }
+    .avise-me-pagina label { font-weight: 800; color: #2c4a66; font-size: .9rem; }
+    .avise-me-pagina input {
+      width: 100%; min-height: 3.1rem; padding: .8rem 1.1rem; border-radius: 999px;
+      border: 1.5px solid #a9c6de; background: #fff; color: #16222e;
+      font: inherit; font-size: 16px;
+    }
+    .botao-avise-me-pagina {
+      min-height: 3.1rem; padding: .8rem 1.1rem; border-radius: 999px;
+      border: 1.5px solid #16222e; background: #16222e; color: #e8f0f7;
+      font: inherit; font-weight: 900; cursor: pointer;
+      -webkit-tap-highlight-color: transparent; user-select: none;
+    }
+    .botao-avise-me-pagina:disabled { opacity: .6; cursor: wait; }
     .botao-adicionar:disabled, .botao-secundario:disabled { opacity: .5; cursor: not-allowed; }
     .quantidade {
       display: inline-flex; align-items: center; gap: 1rem; border: 1.5px solid #b9d2e8;
@@ -3578,6 +3885,7 @@
     globalThis.PRODUTO_INICIAL_ID = ${JSON.stringify(produto.id)};
     globalThis.FRETE_GRATIS_A_PARTIR_DE = ${FRETE_GRATIS_A_PARTIR_DE};
     globalThis.CHAVE_SACOLA = ${JSON.stringify(CHAVE_SACOLA)};
+    globalThis.URL_BACKEND = ${JSON.stringify(URL_BACKEND)};
     (${scriptPaginaProduto.toString()})();
   <\/script>
 </body>
@@ -3682,6 +3990,11 @@
           <div class="modal-info">
             <p class="produto-categoria">${escaparHtml(nomeCategoria(p.categoria))}${p.novo ? " · lançamento" : ""}</p>
             <h2 id="modal-nome">${escaparHtml(p.nome)}</h2>
+            <button type="button" class="botao-favorito botao-favorito-modal ${ehFavorito(p.id) ? "ativo" : ""}"
+                    data-favorito-modal="${p.id}" aria-pressed="${ehFavorito(p.id)}"
+                    aria-label="${ehFavorito(p.id) ? "Remover" : "Adicionar"} ${escaparHtml(p.nome)} ${ehFavorito(p.id) ? "dos" : "aos"} favoritos">
+              <span aria-hidden="true">${ehFavorito(p.id) ? "♥" : "♡"}</span> ${ehFavorito(p.id) ? "Favoritado" : "Favoritar"}
+            </button>
             <p class="avaliacao">${estrelas(p.avaliacao)} <span>${Number(p.avaliacao).toFixed(1)} (${p.avaliacoes} avaliações)</span></p>
             ${p.precoAntigo ? `<p class="preco-antigo">${formatarPreco(p.precoAntigo)} ${pct ? `(-${pct}%)` : ""}</p>` : ""}
             <p class="preco">${formatarPreco(p.preco)}</p>
@@ -3693,7 +4006,7 @@
               ${p.tamanhos.map((t) => `
                 <button type="button" class="tamanho ${t === estado.tamanhoEscolhido ? "selecionado" : ""} ${tamanhoEsgotado(p, t) ? "esgotado" : ""}"
                         data-tamanho="${escaparHtml(t)}" aria-pressed="${t === estado.tamanhoEscolhido}"
-                        ${tamanhoEsgotado(p, t) ? 'disabled title="Esgotado"' : ""}>${escaparHtml(t)}${tamanhoEsgotado(p, t) ? " · esgotado" : ""}</button>`).join("")}
+                        ${tamanhoEsgotado(p, t) ? 'title="Esgotado — toque pra pedir aviso"' : ""}>${escaparHtml(t)}${tamanhoEsgotado(p, t) ? " · esgotado" : ""}</button>`).join("")}
             </div>
 
             <p class="rotulo">Quantidade</p>
@@ -3707,6 +4020,9 @@
               <button type="button" class="botao-adicionar" id="modal-adicionar" ${tamanhoEsgotado(p, estado.tamanhoEscolhido) ? "disabled" : ""}>${tamanhoEsgotado(p, estado.tamanhoEscolhido) ? "Esgotado" : "Adicionar à BAG"}</button>
               <button type="button" class="botao-secundario" id="modal-comprar-agora" ${tamanhoEsgotado(p, estado.tamanhoEscolhido) ? "disabled" : ""}>Comprar agora</button>
             </div>
+            ${tamanhoEsgotado(p, estado.tamanhoEscolhido)
+              ? `<button type="button" class="botao-avise-me" data-avise-me-modal>🔔 Avise-me quando voltar (tam. ${escaparHtml(estado.tamanhoEscolhido)})</button>`
+              : ""}
             <p class="tamanhos-resumo" style="margin-top:1rem">🚚 Frete grátis a partir de ${formatarPreco(FRETE_GRATIS_A_PARTIR_DE)} · ↩️ Troca de tamanho em até 30 dias</p>
           </div>
         </div>
@@ -3727,6 +4043,15 @@
     $("#modal-conteudo").addEventListener("click", (evento) => {
       const p = estado.produtoAberto;
       if (!p) return;
+
+      if (evento.target.closest("[data-favorito-modal]")) {
+        alternarFavorito(p.id); // redesenha o modal com o coração novo
+        return;
+      }
+      if (evento.target.closest("[data-avise-me-modal]")) {
+        abrirAviseMe(p.id, estado.tamanhoEscolhido);
+        return;
+      }
 
       const botaoFoto = evento.target.closest("[data-galeria-foto], [data-galeria-bolinha]");
       if (botaoFoto) {
@@ -4034,7 +4359,9 @@
     const camadaSuperior = () => {
       // Rastreio pode abrir por cima da confirmação do checkout e da
       // área do cliente: é o topo. A conta abre por cima do checkout.
+      if ($("#modal-avise-me").classList.contains("aberto")) return ["#modal-avise-me", fecharAviseMe];
       if ($("#modal-rastreio").classList.contains("aberto")) return ["#modal-rastreio", fecharRastreio];
+      if ($("#modal-favoritos").classList.contains("aberto")) return ["#modal-favoritos", fecharFavoritos];
       if ($("#modal-conta").classList.contains("aberto")) return ["#modal-conta", fecharConta];
       if ($("#modal-checkout").classList.contains("aberto")) return ["#modal-checkout", fecharCheckout];
       if ($("#modal-produto").classList.contains("aberto")) return ["#modal-produto", fecharDetalhe];
@@ -5438,10 +5765,20 @@
     };
     let sessaoConta = carregarSessaoConta();
 
+    const PERGUNTAS_SEGURANCA = [
+      "Qual é o nome do seu primeiro animal de estimação?",
+      "Qual é a cidade onde você nasceu?",
+      "Qual é o nome da sua mãe?",
+      "Qual foi o nome da sua primeira escola?",
+      "Qual é a sua comida favorita?",
+      "Qual é o nome do seu melhor amigo de infância?",
+    ];
     const conta = {
-      visao: "auth",       // "auth" (entrar/criar) | "area" (meus pedidos)
+      visao: "auth",       // "auth" | "recuperar" | "area" (meus pedidos)
       aba: "entrar",       // "entrar" | "cadastro"
       nome: "", email: "", mostrarSenha: false, // senha NÃO fica no estado
+      perguntaSeguranca: "", // resposta NÃO fica no estado (só no campo)
+      recuperar: { etapa: "email", pergunta: "" }, // email | pergunta | codigo
       erros: {}, erro: "", aviso: "",
       carregando: false, tentativa: 0,
       destino: null,       // pra onde ir depois do login: "pedidos" | "checkout"
@@ -5556,6 +5893,23 @@
             ${cadastro ? `<p class="dica-campo" id="dica-conta-senha">Use pelo menos 6 caracteres.</p>` : ""}
             <p class="erro-campo" id="erro-conta-senha" role="alert">${escaparHtml(conta.erros.senha ?? "")}</p>
           </div>
+          ${cadastro ? `
+          <div class="campo ${conta.erros["pergunta-seguranca"] ? "com-erro" : ""}">
+            <label for="conta-pergunta-seguranca">Pergunta de segurança</label>
+            <select id="conta-pergunta-seguranca" name="pergunta-seguranca"
+                    aria-invalid="${Boolean(conta.erros["pergunta-seguranca"])}"
+                    aria-describedby="dica-conta-pergunta erro-conta-pergunta-seguranca">
+              <option value="" ${conta.perguntaSeguranca ? "" : "selected"}>Escolha uma pergunta…</option>
+              ${PERGUNTAS_SEGURANCA.map((pergunta) => `
+              <option value="${escaparHtml(pergunta)}" ${conta.perguntaSeguranca === pergunta ? "selected" : ""}>${escaparHtml(pergunta)}</option>`).join("")}
+            </select>
+            <p class="dica-campo" id="dica-conta-pergunta">É com ela que você recupera a senha se esquecer.</p>
+            <p class="erro-campo" id="erro-conta-pergunta-seguranca" role="alert">${escaparHtml(conta.erros["pergunta-seguranca"] ?? "")}</p>
+          </div>
+          ${campoContaHtml({
+            id: "resposta-seguranca", rotulo: "Sua resposta de segurança",
+            autocomplete: "off", placeholder: "Resposta que só você sabe",
+          })}` : ""}
           <p class="conta-erro" id="conta-erro-geral" tabindex="-1" role="alert"
              ${conta.erro ? "" : "hidden"}>${escaparHtml(conta.erro)}</p>
           <p class="rastreio-carregando" id="conta-carregando" role="status"
@@ -5569,6 +5923,10 @@
               ? (cadastro ? "⏳ Criando sua conta…" : "⏳ Entrando…")
               : (cadastro ? "❄️ Criar minha conta" : "👤 Entrar na minha conta")}
           </button>
+          ${cadastro ? "" : `
+          <button type="button" class="conta-link-discreto" id="conta-esqueci-senha">
+            Esqueci minha senha
+          </button>`}
           <button type="button" class="conta-link-discreto" data-conta-aba="${cadastro ? "entrar" : "cadastro"}">
             ${cadastro ? "Já tenho conta — entrar" : "Ainda não tem conta? Criar conta"}
           </button>
@@ -5576,6 +5934,87 @@
           <button type="button" class="conta-link-discreto" id="conta-sem-login">
             🚚 Consultar pedido sem login
           </button>` : ""}
+        </form>
+      </div>`;
+    };
+
+
+    // ----- Esqueci minha senha: pergunta de segurança ou código -----
+    const campoNovaSenhaHtml = () => `
+          <div class="campo ${conta.erros["nova-senha"] ? "com-erro" : ""}">
+            <label for="conta-nova-senha">Nova senha</label>
+            <div class="conta-senha">
+              <input id="conta-nova-senha" name="nova-senha"
+                     type="${conta.mostrarSenha ? "text" : "password"}" value=""
+                     autocomplete="new-password" placeholder="Crie a nova senha"
+                     aria-invalid="${Boolean(conta.erros["nova-senha"])}"
+                     aria-describedby="dica-conta-nova-senha erro-conta-nova-senha">
+              <button type="button" class="conta-mostrar-senha" id="conta-mostrar-senha"
+                      aria-pressed="${conta.mostrarSenha}"
+                      aria-label="${conta.mostrarSenha ? "Ocultar senha" : "Mostrar senha"}">
+                ${conta.mostrarSenha ? "🙈 Ocultar" : "👁️ Mostrar"}
+              </button>
+            </div>
+            <p class="dica-campo" id="dica-conta-nova-senha">Use pelo menos 6 caracteres.</p>
+            <p class="erro-campo" id="erro-conta-nova-senha" role="alert">${escaparHtml(conta.erros["nova-senha"] ?? "")}</p>
+          </div>`;
+    const recuperarContaHtml = () => {
+      const { etapa, pergunta } = conta.recuperar;
+      const intro = etapa === "email"
+        ? "Digite o e-mail da sua conta que a gente mostra sua pergunta de segurança."
+        : etapa === "pergunta"
+          ? "Responda sua pergunta de segurança e crie uma nova senha."
+          : "Digite o e-mail, o código que a loja te passou e a nova senha.";
+      const enviarTexto = conta.carregando
+        ? "⏳ Só um instante…"
+        : etapa === "email" ? "🔐 Ver minha pergunta de segurança"
+        : "✅ Redefinir minha senha";
+      return `
+      <div class="conta">
+        <div class="conta-topo">
+          <div class="conta-avatar" aria-hidden="true">🔐</div>
+          <p class="microtexto">[ MINHA CONTA ] [ RECUPERAR SENHA ]</p>
+          <h2 id="conta-titulo" tabindex="-1">Esqueci minha senha</h2>
+          <p class="conta-intro">${intro}</p>
+        </div>
+        <p class="conta-aviso" id="conta-aviso" role="status" ${conta.aviso ? "" : "hidden"}>${escaparHtml(conta.aviso)}</p>
+        <form class="conta-form" id="form-recuperar" novalidate>
+          ${etapa === "pergunta" ? `
+          <p class="conta-pergunta-seguranca"><span>Sua pergunta de segurança</span>${escaparHtml(pergunta)}</p>
+          ${campoContaHtml({
+            id: "resposta-seguranca", rotulo: "Sua resposta",
+            autocomplete: "off", placeholder: "A resposta que você cadastrou",
+          })}
+          ${campoNovaSenhaHtml()}` : `
+          ${campoContaHtml({
+            id: "email", rotulo: "E-mail da conta", tipo: "email", valor: conta.email,
+            autocomplete: "email", placeholder: "voce@email.com",
+          })}
+          ${etapa === "codigo" ? `
+          ${campoContaHtml({
+            id: "codigo", rotulo: "Código de redefinição",
+            autocomplete: "one-time-code", placeholder: "Código que a loja te passou",
+          })}
+          ${campoNovaSenhaHtml()}` : ""}`}
+          <p class="conta-erro" id="conta-erro-geral" tabindex="-1" role="alert"
+             ${conta.erro ? "" : "hidden"}>${escaparHtml(conta.erro)}</p>
+          <p class="rastreio-carregando" id="conta-carregando" role="status"
+             ${conta.carregando ? "" : "hidden"}>
+            <span class="rastreio-spinner" aria-hidden="true"></span>
+            <span>Falando com o servidor… pode levar um pouquinho, ele pode estar acordando ❄️</span>
+          </p>
+          <button type="submit" class="botao-adicionar conta-botao-principal" id="conta-enviar"
+                  ${conta.carregando ? "disabled" : ""}>${enviarTexto}</button>
+          ${etapa === "codigo" ? `
+          <button type="button" class="conta-link-discreto" data-recuperar-modo="email">
+            Prefiro responder minha pergunta de segurança
+          </button>` : `
+          <button type="button" class="conta-link-discreto" data-recuperar-modo="codigo">
+            Tenho um código de redefinição
+          </button>`}
+          <button type="button" class="conta-link-discreto" id="conta-voltar-login">
+            ← Voltar pra entrar
+          </button>
         </form>
       </div>`;
     };
@@ -5682,7 +6121,9 @@
       const idAtivo = dentro?.id || "";
       const indiceAtivo = dentro?.dataset?.pedidoIndice;
       $("#conta-conteudo").innerHTML =
-        conta.visao === "area" && sessaoConta ? areaClienteHtml() : formContaHtml();
+        conta.visao === "area" && sessaoConta ? areaClienteHtml()
+        : conta.visao === "recuperar" ? recuperarContaHtml()
+        : formContaHtml();
       if (!$("#modal-conta").classList.contains("aberto")) return;
       const alvo = idAtivo ? document.getElementById(idAtivo)
         : indiceAtivo !== undefined
@@ -5703,6 +6144,7 @@
       conta.erro = "";
       conta.erros = {};
       conta.mostrarSenha = false;
+      conta.recuperar = { etapa: "email", pergunta: "" };
       desenharConta();
       abrirCamada("#modal-conta", aba === "cadastro" ? "#conta-nome" : "#conta-email");
     };
@@ -5730,8 +6172,9 @@
         mostrarToast("⏳ Só um instante, estamos confirmando sua conta…");
         return;
       }
-      const campoSenha = $("#conta-senha");
-      if (campoSenha) campoSenha.value = ""; // senha não fica no campo fechado
+      // Senhas/resposta não ficam nos campos com o modal fechado
+      ["#conta-senha", "#conta-nova-senha", "#conta-resposta-seguranca"]
+        .forEach((seletor) => { const campo = $(seletor); if (campo) campo.value = ""; });
       conta.mostrarSenha = false;
       fecharCamada("#modal-conta");
     };
@@ -5740,6 +6183,7 @@
       if (conta.carregando || conta.aba === aba) return;
       conta.nome = $("#conta-nome")?.value ?? conta.nome;
       conta.email = $("#conta-email")?.value ?? conta.email;
+      conta.perguntaSeguranca = $("#conta-pergunta-seguranca")?.value ?? conta.perguntaSeguranca;
       conta.aba = aba;
       conta.erros = {};
       conta.erro = "";
@@ -5760,13 +6204,19 @@
       conta.carregando = carregando;
       const caixa = $("#conta-carregando");
       if (caixa) caixa.hidden = !carregando;
-      document.querySelectorAll("#form-conta input, #form-conta button, .conta-aba")
+      document.querySelectorAll(
+        "#form-conta input, #form-conta select, #form-conta button, " +
+        "#form-recuperar input, #form-recuperar button, .conta-aba")
         .forEach((el) => { el.disabled = carregando; });
       const enviar = $("#conta-enviar");
       if (enviar) {
         enviar.textContent = carregando
-          ? (conta.aba === "cadastro" ? "⏳ Criando sua conta…" : "⏳ Entrando…")
-          : (conta.aba === "cadastro" ? "❄️ Criar minha conta" : "👤 Entrar na minha conta");
+          ? (conta.visao === "recuperar" ? "⏳ Só um instante…"
+            : conta.aba === "cadastro" ? "⏳ Criando sua conta…" : "⏳ Entrando…")
+          : conta.visao === "recuperar"
+            ? (conta.recuperar.etapa === "email"
+              ? "🔐 Ver minha pergunta de segurança" : "✅ Redefinir minha senha")
+            : (conta.aba === "cadastro" ? "❄️ Criar minha conta" : "👤 Entrar na minha conta");
       }
     };
     const marcarErroCampoConta = (id) => {
@@ -5784,6 +6234,8 @@
       const cadastro = conta.aba === "cadastro";
       conta.nome = $("#conta-nome")?.value ?? conta.nome;
       conta.email = $("#conta-email")?.value ?? conta.email;
+      conta.perguntaSeguranca = $("#conta-pergunta-seguranca")?.value ?? conta.perguntaSeguranca;
+      const respostaSeguranca = $("#conta-resposta-seguranca")?.value.trim() ?? "";
       const senha = $("#conta-senha")?.value ?? "";
       const erros = {};
       if (cadastro && conta.nome.trim().length < 2) {
@@ -5796,8 +6248,15 @@
       else if (cadastro && senha.length < 6) {
         erros.senha = "Sua senha precisa de pelo menos 6 caracteres.";
       }
+      if (cadastro && !conta.perguntaSeguranca) {
+        erros["pergunta-seguranca"] = "Escolha uma pergunta de segurança.";
+      }
+      if (cadastro && respostaSeguranca.length < 2) {
+        erros["resposta-seguranca"] = "Digite a resposta da pergunta de segurança.";
+      }
       conta.erros = erros;
-      ["nome", "email", "senha"].forEach(marcarErroCampoConta);
+      ["nome", "email", "senha", "pergunta-seguranca", "resposta-seguranca"]
+        .forEach(marcarErroCampoConta);
       if (Object.keys(erros).length) {
         mostrarErroConta("", false);
         $("#conta-conteudo").querySelector('[aria-invalid="true"]')?.focus();
@@ -5817,7 +6276,11 @@
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(cadastro
-              ? { nome: conta.nome.trim(), email: conta.email.trim(), senha }
+              ? {
+                  nome: conta.nome.trim(), email: conta.email.trim(), senha,
+                  perguntaSeguranca: conta.perguntaSeguranca,
+                  respostaSeguranca,
+                }
               : { email: conta.email.trim(), senha }),
           }, 60000);
         const corpo = await resposta.json().catch(() => null);
@@ -5829,6 +6292,7 @@
             return;
           }
           salvarSessaoConta(sessao);
+          sincronizarFavoritosConta(); // merge favoritos aparelho + conta
           preencherCheckoutComConta({ sobrescrever: true });
           conta.nome = "";
           conta.email = sessao.usuario.email;
@@ -5870,6 +6334,115 @@
           mostrarErroConta(corpo?.erro ||
             "Não consegui concluir agora. Confira os dados e tente de novo em instantes.");
         }
+      } catch (erro) {
+        if (tentativa !== conta.tentativa) return;
+        mostrarErroConta(erro?.prazoEsgotado
+          ? "O servidor demorou demais pra responder. Tente de novo em instantes."
+          : "Não consegui falar com o servidor agora (ele pode estar fora do ar). Confira sua internet e tente de novo.");
+      } finally {
+        if (tentativa === conta.tentativa) definirCarregandoConta(false);
+      }
+    };
+
+
+    // ----- Esqueci minha senha: pergunta de segurança ou código -----
+    // Erros do servidor são genéricos de propósito (não revelam se o
+    // e-mail existe): mostrar como vêm, sem inventar detalhe.
+    const abrirRecuperar = (modo = "email") => {
+      if (conta.carregando) return;
+      conta.email = $("#conta-email")?.value ?? conta.email;
+      conta.visao = "recuperar";
+      conta.recuperar = { etapa: modo, pergunta: "" };
+      conta.erros = {};
+      conta.erro = "";
+      conta.aviso = "";
+      conta.mostrarSenha = false;
+      desenharConta();
+      $("#conta-email")?.focus();
+    };
+    const voltarLoginConta = (aviso = "") => {
+      conta.visao = "auth";
+      conta.aba = "entrar";
+      conta.recuperar = { etapa: "email", pergunta: "" };
+      conta.erros = {};
+      conta.erro = "";
+      conta.aviso = aviso;
+      conta.mostrarSenha = false;
+      desenharConta();
+      $("#conta-email")?.focus();
+    };
+    const enviarRecuperar = async () => {
+      if (conta.carregando) return;
+      const { etapa } = conta.recuperar;
+      if (etapa !== "pergunta") {
+        conta.email = $("#conta-email")?.value ?? conta.email;
+      }
+      const respostaSeguranca = $("#conta-resposta-seguranca")?.value.trim() ?? "";
+      const codigo = $("#conta-codigo")?.value.trim() ?? "";
+      const novaSenha = $("#conta-nova-senha")?.value ?? "";
+      const erros = {};
+      if (etapa !== "pergunta" && !emailValido(conta.email)) {
+        erros.email = "Digite um e-mail válido, tipo voce@email.com.";
+      }
+      if (etapa === "pergunta" && !respostaSeguranca) {
+        erros["resposta-seguranca"] = "Digite a resposta da sua pergunta de segurança.";
+      }
+      if (etapa === "codigo" && !codigo) {
+        erros.codigo = "Digite o código que a loja te passou.";
+      }
+      if (etapa !== "email") {
+        if (!novaSenha) erros["nova-senha"] = "Digite a nova senha.";
+        else if (novaSenha.length < 6) {
+          erros["nova-senha"] = "Sua nova senha precisa de pelo menos 6 caracteres.";
+        }
+      }
+      conta.erros = erros;
+      ["email", "resposta-seguranca", "codigo", "nova-senha"]
+        .forEach(marcarErroCampoConta);
+      if (Object.keys(erros).length) {
+        mostrarErroConta("", false);
+        $("#conta-conteudo").querySelector('[aria-invalid="true"]')?.focus();
+        mostrarToast("⚠️ Confira os campos destacados.");
+        return;
+      }
+      mostrarErroConta("", false);
+      const tentativa = ++conta.tentativa;
+      definirCarregandoConta(true);
+      try {
+        const rota = etapa === "email" ? "recuperar/pergunta"
+          : etapa === "pergunta" ? "recuperar" : "recuperar/codigo";
+        const corpoEnvio = etapa === "email" ? { email: conta.email.trim() }
+          : etapa === "pergunta"
+            ? { email: conta.email.trim(), respostaSeguranca, novaSenha }
+            : { email: conta.email.trim(), codigo, novaSenha };
+        const resposta = await fetchComPrazo(
+          `${URL_BACKEND}/api/conta/${rota}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(corpoEnvio),
+          }, 60000);
+        const corpo = await resposta.json().catch(() => null);
+        if (tentativa !== conta.tentativa) return; // resposta velha
+        if (!resposta.ok) {
+          mostrarErroConta(corpo?.erro ||
+            "Não consegui concluir agora. Confira os dados e tente de novo em instantes.");
+          return;
+        }
+        if (etapa === "email") {
+          const pergunta = String(corpo?.perguntaSeguranca ?? "").trim();
+          if (!pergunta) {
+            mostrarErroConta("O servidor respondeu de um jeito inesperado. Tente de novo em instantes.");
+            return;
+          }
+          conta.recuperar = { etapa: "pergunta", pergunta };
+          conta.erros = {};
+          conta.mostrarSenha = false;
+          desenharConta();
+          $("#conta-resposta-seguranca")?.focus();
+          return;
+        }
+        voltarLoginConta("✅ Senha redefinida com sucesso! Entre com a nova senha.");
+        mostrarToast("✅ Senha redefinida! Entre com a nova senha.");
       } catch (erro) {
         if (tentativa !== conta.tentativa) return;
         mostrarErroConta(erro?.prazoEsgotado
@@ -5974,6 +6547,7 @@
         const sessao = normalizarSessao({ token, usuario: corpo?.usuario });
         if (!sessao) return;
         salvarSessaoConta(sessao);
+        sincronizarFavoritosConta(); // sessão restaurada: merge favoritos
         preencherCheckoutComConta();
         if (conta.visao === "area") desenharConta();
       } catch { /* offline/servidor dormindo: mantém a sessão */ }
@@ -5986,9 +6560,21 @@
     });
     $("#conta-fechar").addEventListener("click", fecharConta);
     $("#conta-conteudo").addEventListener("submit", (evento) => {
-      if (evento.target.id !== "form-conta") return;
-      evento.preventDefault(); // Enter envia
-      enviarConta();
+      if (evento.target.id === "form-conta") {
+        evento.preventDefault(); // Enter envia
+        enviarConta();
+      } else if (evento.target.id === "form-recuperar") {
+        evento.preventDefault();
+        enviarRecuperar();
+      }
+    });
+    $("#conta-conteudo").addEventListener("change", (evento) => {
+      if (evento.target.id !== "conta-pergunta-seguranca") return;
+      conta.perguntaSeguranca = evento.target.value;
+      if (conta.erros["pergunta-seguranca"]) {
+        delete conta.erros["pergunta-seguranca"];
+        marcarErroCampoConta("pergunta-seguranca");
+      }
     });
     $("#conta-conteudo").addEventListener("input", (evento) => {
       const campo = evento.target;
@@ -6003,8 +6589,18 @@
     $("#conta-conteudo").addEventListener("click", (evento) => {
       const aba = evento.target.closest("[data-conta-aba]");
       if (aba) { trocarAbaConta(aba.dataset.contaAba); return; }
+      if (evento.target.closest("#conta-esqueci-senha")) {
+        abrirRecuperar("email");
+        return;
+      }
+      const modoRecuperar = evento.target.closest("[data-recuperar-modo]");
+      if (modoRecuperar) { abrirRecuperar(modoRecuperar.dataset.recuperarModo); return; }
+      if (evento.target.closest("#conta-voltar-login")) {
+        voltarLoginConta();
+        return;
+      }
       if (evento.target.closest("#conta-mostrar-senha")) {
-        const campo = $("#conta-senha");
+        const campo = $("#conta-senha") ?? $("#conta-nova-senha");
         const botao = $("#conta-mostrar-senha");
         conta.mostrarSenha = !conta.mostrarSenha;
         if (campo) campo.type = conta.mostrarSenha ? "text" : "password";
@@ -6061,6 +6657,7 @@
       if (!$("#modal-conta").classList.contains("aberto")) return;
       if (sessaoConta && conta.visao === "auth") {
         conta.visao = "area";
+        sincronizarFavoritosConta();
         desenharConta();
         carregarPedidosConta();
       } else if (!sessaoConta && conta.visao === "area") {
@@ -6075,6 +6672,301 @@
     preencherCheckoutComConta();
     desenharConta();
     validarSessaoConta();
+
+
+    // ---------- Favoritos (♡/♥) ----------
+    // Salvos neste aparelho (localStorage "nordz-favoritos", lista de ids).
+    // Logado, sincroniza com a conta: no login faz merge aparelho+conta
+    // (GET) e devolve a união (PUT); cada mudança manda PUT de novo.
+    const CHAVE_FAVORITOS = "nordz-favoritos";
+    const carregarFavoritos = () => {
+      try {
+        const lista = JSON.parse(localStorage.getItem(CHAVE_FAVORITOS) ?? "null");
+        return new Set((Array.isArray(lista) ? lista : [])
+          .map(Number).filter(Number.isFinite));
+      } catch { return new Set(); }
+    };
+    let favoritos = carregarFavoritos();
+    const ehFavorito = (id) => favoritos.has(Number(id));
+    const salvarFavoritosLocal = () => {
+      try {
+        localStorage.setItem(CHAVE_FAVORITOS, JSON.stringify([...favoritos]));
+      } catch { /* sem localStorage: favoritos só nesta sessão */ }
+    };
+    const atualizarContadorFavoritos = () => {
+      $("#contador-favoritos").textContent = favoritos.size;
+      const icone = $("#botao-favoritos span[aria-hidden]");
+      if (icone) icone.textContent = favoritos.size ? "♥" : "♡";
+      $("#botao-favoritos").setAttribute("aria-label",
+        `Abrir favoritos (${favoritos.size} ${favoritos.size === 1 ? "produto" : "produtos"})`);
+    };
+    // PUT da lista atual (silencioso: o aparelho já guardou; se a rede
+    // falhar, o próximo login/mudança sincroniza de novo).
+    const enviarFavoritosConta = async () => {
+      if (!sessaoConta) return;
+      const token = sessaoConta.token;
+      try {
+        await fetchComPrazo(`${URL_BACKEND}/api/conta/favoritos`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ produtoIds: [...favoritos] }),
+        }, 60000);
+      } catch { /* fica salvo neste aparelho */ }
+    };
+    let sincronizandoFavoritos = false;
+    const sincronizarFavoritosConta = async () => {
+      if (!sessaoConta || sincronizandoFavoritos) return;
+      sincronizandoFavoritos = true;
+      const token = sessaoConta.token;
+      try {
+        const resposta = await fetchComPrazo(`${URL_BACKEND}/api/conta/favoritos`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }, 60000);
+        if (!resposta.ok || sessaoConta?.token !== token) return;
+        const corpo = await resposta.json().catch(() => null);
+        const daConta = Array.isArray(corpo?.produtoIds) ? corpo.produtoIds
+          : Array.isArray(corpo) ? corpo : [];
+        const antes = favoritos.size;
+        daConta.map(Number).filter(Number.isFinite)
+          .forEach((id) => favoritos.add(id)); // merge: união, nada some
+        salvarFavoritosLocal();
+        atualizarContadorFavoritos();
+        if (favoritos.size !== antes && !estado.catalogoCarregando) mostrarProdutos();
+        if ($("#modal-favoritos").classList.contains("aberto")) desenharFavoritos();
+        await enviarFavoritosConta(); // devolve a união pra conta
+      } catch { /* offline: favoritos do aparelho continuam valendo */ }
+      finally { sincronizandoFavoritos = false; }
+    };
+    // Produto que sumiu do catálogo definitivo (API respondeu) sai dos
+    // favoritos. Offline NÃO poda: sem catálogo, nada é apagado.
+    const podarFavoritosCatalogo = () => {
+      if (!estado.catalogoDaApi) return;
+      const antes = favoritos.size;
+      favoritos = new Set([...favoritos].filter((id) => produtoPorId(id)));
+      if (favoritos.size === antes) return;
+      salvarFavoritosLocal();
+      atualizarContadorFavoritos();
+      if ($("#modal-favoritos").classList.contains("aberto")) desenharFavoritos();
+      enviarFavoritosConta();
+    };
+    const alternarFavorito = (id) => {
+      const produto = produtoPorId(Number(id));
+      const adicionou = !favoritos.has(Number(id));
+      if (adicionou) favoritos.add(Number(id));
+      else favoritos.delete(Number(id));
+      salvarFavoritosLocal();
+      atualizarContadorFavoritos();
+      // Redesenha corações sem perder o foco de quem tocou
+      const ativo = document.activeElement;
+      const focoCard = ativo?.dataset?.favorito;
+      const focoModal = ativo?.dataset?.favoritoModal;
+      const focoRemover = ativo?.dataset?.favoritoRemover;
+      if (!estado.catalogoCarregando) mostrarProdutos();
+      if (estado.produtoAberto) desenharModal();
+      if ($("#modal-favoritos").classList.contains("aberto")) desenharFavoritos();
+      if (focoCard) {
+        document.querySelector(`[data-favorito="${focoCard}"]`)?.focus();
+      } else if (focoModal) {
+        document.querySelector("[data-favorito-modal]")?.focus();
+      } else if (focoRemover) {
+        ($("#favoritos-fechar") ?? $("#botao-favoritos"))?.focus();
+      }
+      mostrarToast(adicionou
+        ? `♥ ${produto?.nome ?? "Produto"} entrou nos seus favoritos.`
+        : `♡ ${produto?.nome ?? "Produto"} saiu dos seus favoritos.`);
+      enviarFavoritosConta();
+    };
+    const desenharFavoritos = () => {
+      const itens = [...favoritos].map(produtoPorId).filter(Boolean);
+      let corpo;
+      if (estado.catalogoCarregando) {
+        corpo = `<p class="favoritos-intro" style="margin-top:1.3rem">Carregando a coleção… ❄️</p>`;
+      } else if (!itens.length) {
+        corpo = `
+          <div class="conta-vazia" style="margin-top:1.3rem">
+            <div class="icone" aria-hidden="true">♡</div>
+            <h3>Nenhum favorito por aqui ainda</h3>
+            <p>Toque no coração de uma peça pra guardar ela aqui e achar rapidinho depois. ❄️</p>
+            <button type="button" class="botao-adicionar" id="favoritos-ver-colecao">Ver a coleção ❄️</button>
+          </div>`;
+      } else {
+        corpo = `<div class="favoritos-lista">${itens.map((produto) => `
+          <div class="favorito-item">
+            <img src="${escaparHtml(urlFoto(fotosProduto(produto)[0] ?? produto.imagem))}"
+                 alt="${escaparHtml(produto.nome)}" loading="lazy" decoding="async">
+            <div class="favorito-info">
+              <strong>${escaparHtml(produto.nome)}</strong>
+              <span>${formatarPreco(produto.preco)}</span>
+            </div>
+            <div class="favorito-acoes">
+              <button type="button" data-favorito-abrir="${produto.id}">Ver produto</button>
+              <button type="button" class="favorito-remover" data-favorito-remover="${produto.id}"
+                      aria-label="Remover ${escaparHtml(produto.nome)} dos favoritos">♥ Remover</button>
+            </div>
+          </div>`).join("")}</div>`;
+      }
+      $("#favoritos-conteudo").innerHTML = `
+      <div class="favoritos">
+        <div class="favoritos-topo">
+          <p class="microtexto">[ FAVORITOS ] [ COLEÇÃO ÁRTICA 01 ]</p>
+          <h2 id="favoritos-titulo" tabindex="-1">Meus favoritos ♥</h2>
+          <p class="favoritos-intro">${sessaoConta
+            ? "Sincronizados com a sua conta — aparecem em qualquer aparelho que você entrar."
+            : "Guardados neste aparelho. Entre na sua conta pra sincronizar."}</p>
+        </div>
+        ${corpo}
+      </div>`;
+    };
+    const abrirFavoritos = () => {
+      desenharFavoritos();
+      abrirCamada("#modal-favoritos", "#favoritos-titulo");
+    };
+    const fecharFavoritos = () => fecharCamada("#modal-favoritos");
+    $("#botao-favoritos").addEventListener("click", abrirFavoritos);
+    $("#favoritos-fechar").addEventListener("click", fecharFavoritos);
+    $("#favoritos-conteudo").addEventListener("click", (evento) => {
+      const abrir = evento.target.closest("[data-favorito-abrir]");
+      if (abrir) {
+        fecharFavoritos();
+        abrirDetalhe(Number(abrir.dataset.favoritoAbrir));
+        return;
+      }
+      const remover = evento.target.closest("[data-favorito-remover]");
+      if (remover) { alternarFavorito(Number(remover.dataset.favoritoRemover)); return; }
+      if (evento.target.closest("#favoritos-ver-colecao")) {
+        fecharFavoritos();
+        $("#vitrine")?.scrollIntoView({ behavior: "smooth" });
+      }
+    });
+    // Outra aba (ex.: página do produto) mexeu nos favoritos: acompanha
+    window.addEventListener("storage", (evento) => {
+      if (evento.key !== CHAVE_FAVORITOS) return;
+      favoritos = carregarFavoritos();
+      atualizarContadorFavoritos();
+      if (!estado.catalogoCarregando) mostrarProdutos();
+      if (estado.produtoAberto) desenharModal();
+      if ($("#modal-favoritos").classList.contains("aberto")) desenharFavoritos();
+    });
+    atualizarContadorFavoritos();
+    desenharFavoritos();
+
+    // ---------- Avise-me (tamanho esgotado) ----------
+    const aviseMe = {
+      produtoId: null, tamanho: "", nome: "", email: "",
+      erro: "", enviando: false,
+    };
+    const desenharAviseMe = () => {
+      const produto = produtoPorId(aviseMe.produtoId);
+      $("#avise-me-conteudo").innerHTML = `
+      <div class="avise-me">
+        <div class="avise-me-topo">
+          <p class="microtexto">[ AVISE-ME ] [ COLEÇÃO ÁRTICA 01 ]</p>
+          <h2 id="avise-me-titulo" tabindex="-1">🔔 Avise-me quando voltar</h2>
+          <p class="avise-me-intro">${produto
+            ? `O tamanho <strong>${escaparHtml(aviseMe.tamanho)}</strong> de <strong>${escaparHtml(produto.nome)}</strong> esgotou. Deixe seu e-mail que a gente avisa assim que voltar ao estoque.`
+            : "Deixe seu e-mail que a gente avisa assim que voltar ao estoque."}</p>
+        </div>
+        <form class="avise-me-form" id="form-avise-me-loja" novalidate>
+          <div class="campo">
+            <label for="avise-me-nome-loja">Seu nome (opcional)</label>
+            <input id="avise-me-nome-loja" name="nome" type="text" autocomplete="name"
+                   placeholder="Como você quer ser chamado(a)" value="${escaparHtml(aviseMe.nome)}">
+          </div>
+          <div class="campo">
+            <label for="avise-me-email-loja">E-mail</label>
+            <input id="avise-me-email-loja" name="email" type="email" autocomplete="email"
+                   inputmode="email" autocapitalize="none" spellcheck="false"
+                   placeholder="voce@email.com" value="${escaparHtml(aviseMe.email)}"
+                   aria-invalid="${Boolean(aviseMe.erro)}">
+          </div>
+          <p class="avise-me-erro" id="avise-me-erro" role="alert" ${aviseMe.erro ? "" : "hidden"}>${escaparHtml(aviseMe.erro)}</p>
+          <button type="submit" class="botao-adicionar conta-botao-principal" id="avise-me-enviar"
+                  ${aviseMe.enviando ? "disabled" : ""}>
+            ${aviseMe.enviando ? "⏳ Registrando…" : "🔔 Quero ser avisado(a)"}
+          </button>
+        </form>
+      </div>`;
+    };
+    const abrirAviseMe = (produtoId, tamanho) => {
+      aviseMe.produtoId = Number(produtoId);
+      aviseMe.tamanho = String(tamanho ?? "");
+      aviseMe.erro = "";
+      aviseMe.enviando = false;
+      if (sessaoConta) {
+        aviseMe.nome = sessaoConta.usuario.nome;
+        aviseMe.email = sessaoConta.usuario.email;
+      }
+      desenharAviseMe();
+      abrirCamada("#modal-avise-me",
+        aviseMe.email ? "#avise-me-enviar" : "#avise-me-email-loja");
+    };
+    const fecharAviseMe = () => {
+      if (aviseMe.enviando) {
+        mostrarToast("⏳ Só um instante, registrando seu aviso…");
+        return;
+      }
+      fecharCamada("#modal-avise-me");
+    };
+    const enviarAviseMe = async () => {
+      if (aviseMe.enviando) return;
+      aviseMe.nome = $("#avise-me-nome-loja")?.value ?? aviseMe.nome;
+      aviseMe.email = $("#avise-me-email-loja")?.value ?? aviseMe.email;
+      if (!emailValido(aviseMe.email)) {
+        aviseMe.erro = "Digite um e-mail válido, tipo voce@email.com.";
+        desenharAviseMe();
+        $("#avise-me-email-loja")?.focus();
+        mostrarToast("⚠️ Digite um e-mail válido pra gente te avisar.");
+        return;
+      }
+      aviseMe.erro = "";
+      aviseMe.enviando = true;
+      desenharAviseMe();
+      try {
+        const resposta = await fetchComPrazo(
+          `${URL_BACKEND}/api/produtos/${aviseMe.produtoId}/avise-me`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...(sessaoConta
+                ? { Authorization: `Bearer ${sessaoConta.token}` } : {}),
+            },
+            body: JSON.stringify({
+              tamanho: aviseMe.tamanho,
+              email: aviseMe.email.trim(),
+              nome: aviseMe.nome.trim(),
+            }),
+          }, 60000);
+        const corpo = await resposta.json().catch(() => null);
+        if (!resposta.ok) {
+          throw new Error(corpo?.erro ||
+            "Não consegui registrar o aviso agora. Tente de novo em instantes.");
+        }
+        aviseMe.enviando = false;
+        fecharCamada("#modal-avise-me");
+        mostrarToast(`🔔 Pronto! A gente te avisa em ${aviseMe.email.trim()} quando o tamanho ${aviseMe.tamanho} voltar.`);
+      } catch (erro) {
+        aviseMe.enviando = false;
+        aviseMe.erro = erro?.prazoEsgotado
+          ? "O servidor demorou demais pra responder. Tente de novo em instantes."
+          : (erro.message || "Não consegui falar com o servidor agora. Tente de novo em instantes.");
+        desenharAviseMe();
+        $("#avise-me-erro")?.focus?.();
+        mostrarToast(`⚠️ ${aviseMe.erro}`);
+      }
+    };
+    $("#avise-me-fechar").addEventListener("click", fecharAviseMe);
+    $("#avise-me-conteudo").addEventListener("submit", (evento) => {
+      if (evento.target.id !== "form-avise-me-loja") return;
+      evento.preventDefault();
+      enviarAviseMe();
+    });
+    $("#avise-me-conteudo").addEventListener("input", (evento) => {
+      if (evento.target.id === "avise-me-nome-loja") aviseMe.nome = evento.target.value;
+      if (evento.target.id === "avise-me-email-loja") aviseMe.email = evento.target.value;
+    });
 
     // ---------- Newsletter ----------
     $("#form-newsletter").addEventListener("submit", async (evento) => {
@@ -6179,6 +7071,7 @@
         if (!Array.isArray(produtosApi)) throw new Error("API não devolveu uma lista");
         if (carga !== cargaCatalogo) return; // carga mais nova ja assumiu
         aplicarCatalogoApi(produtosApi);
+        podarFavoritosCatalogo();
         try {
           // Guarda a lista já normalizada: imagens[] saneadas entram
           // no cache junto (a próxima visita abre com a galeria).
@@ -6190,7 +7083,8 @@
         /* backend fora do ar: modo demonstração com o catálogo local */
       }
       estado.catalogoCarregando = false;
-      // Sacola confere contra o catalogo definitivo (API ou demo):
+      if ($("#modal-favoritos").classList.contains("aberto")) desenharFavoritos();
+      // Sacola confere contra o catalogo definitivo (API ou genérico):
       // produto apagado sai, quantidade corta no estoque atual.
       const sacolaMudou = reconciliarSacola();
       montarMenu();
