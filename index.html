@@ -1874,6 +1874,79 @@
     body.aparelho-fraco .produto, body.aparelho-fraco .oferta-card,
     body.aparelho-fraco .depoimento, body.aparelho-fraco .vantagem { filter: none; box-shadow: none; }
     body.aparelho-fraco .fundo-escuro { backdrop-filter: none; }
+
+    /* ============================================================
+       GALERIA DE FOTOS — produto com várias fotos (imagens[] da API):
+       selo discreto no card e, no modal, foto grande com setas,
+       bolinhas, miniaturas e swipe. Com 1 foto nada disso aparece.
+       ============================================================ */
+    .selo-fotos {
+      position: absolute; right: .8rem; bottom: .8rem; z-index: 2;
+      background: rgba(16,28,40,.72); color: #e8f0f7; pointer-events: none;
+      font-weight: 800; font-size: .72rem; padding: .28rem .6rem; border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(4,10,18,.35);
+    }
+    .galeria { display: flex; flex-direction: column; background: #dbe7f2; min-width: 0; }
+    .galeria-palco { position: relative; overflow: hidden; flex: 1; touch-action: pan-y; }
+    .galeria-palco .galeria-foto {
+      width: 100%; height: 100%; min-height: 420px; object-fit: cover; display: block;
+      -webkit-user-drag: none; user-select: none; -webkit-touch-callout: none;
+    }
+    .galeria-seta {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
+      width: 2.6rem; height: 2.6rem; border-radius: 50%; border: none;
+      background: rgba(16,28,40,.62); color: #fff; font-size: 1.5rem; font-weight: 800;
+      line-height: 1; display: flex; align-items: center; justify-content: center;
+      -webkit-tap-highlight-color: transparent; user-select: none; -webkit-touch-callout: none;
+    }
+    .galeria-seta:hover { background: rgba(16,28,40,.88); }
+    .galeria-seta:active:not(:disabled) { transform: translateY(-50%) scale(.94); }
+    .galeria-anterior { left: .7rem; }
+    .galeria-proxima { right: .7rem; }
+    .galeria-bolinhas {
+      position: absolute; left: 50%; bottom: .5rem; transform: translateX(-50%);
+      z-index: 2; display: flex; gap: .1rem;
+    }
+    .galeria-bolinha {
+      width: 1.4rem; height: 1.4rem; border: none; background: transparent; padding: 0;
+      display: flex; align-items: center; justify-content: center;
+      -webkit-tap-highlight-color: transparent; user-select: none;
+    }
+    .galeria-bolinha::after {
+      content: ""; width: .5rem; height: .5rem; border-radius: 50%;
+      background: rgba(255,255,255,.55); box-shadow: 0 1px 4px rgba(4,10,18,.55);
+      transition: transform .2s var(--suave), background .2s var(--suave);
+    }
+    .galeria-bolinha.ativa::after { background: #fff; transform: scale(1.35); }
+    .galeria-miniaturas {
+      display: flex; gap: .5rem; padding: .6rem; overflow-x: auto;
+      scrollbar-width: thin; -webkit-overflow-scrolling: touch;
+    }
+    .galeria-miniatura {
+      flex: 0 0 auto; width: 64px; height: 64px; padding: 0; cursor: pointer;
+      border: 2px solid transparent; border-radius: 6px; overflow: hidden;
+      background: #a9c6de; opacity: .72;
+      transition: opacity .2s var(--suave), border-color .2s var(--suave);
+      -webkit-tap-highlight-color: transparent; user-select: none; -webkit-touch-callout: none;
+    }
+    .galeria-miniatura img {
+      width: 100%; height: 100%; min-height: 0; max-height: none;
+      object-fit: cover; display: block; -webkit-user-drag: none;
+    }
+    .galeria-miniatura:hover { opacity: 1; }
+    .galeria-miniatura.ativa { border-color: #16222e; opacity: 1; }
+    .galeria-seta:focus-visible, .galeria-bolinha:focus-visible,
+    .galeria-miniatura:focus-visible { outline: 3px solid rgba(74,107,138,.9); outline-offset: 2px; }
+    @media (max-width: 900px) {
+      .galeria-palco .galeria-foto { min-height: 280px; max-height: 340px; }
+    }
+    @media (max-width: 700px) {
+      .selo-fotos { right: .55rem; bottom: .55rem; font-size: .62rem; padding: .22rem .5rem; }
+      .galeria-miniatura { width: 54px; height: 54px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .galeria-bolinha::after, .galeria-miniatura { transition: none; }
+    }
   </style>
 </head>
 <body>
@@ -2224,6 +2297,7 @@
       produtoAberto: null, // produto no modal
       tamanhoEscolhido: null,
       quantidadeModal: 1,
+      fotoModal: 0,        // foto atual da galeria no modal
       tamanhosCard: {},    // tamanho escolhido nos chips de cada card
       tamanhosFiltro: {},  // filtro de tamanho de cada seção/categoria
       menuAtivo: "todas",  // item destacado no menu (pode ser seção, não só filtro)
@@ -2277,7 +2351,18 @@
           return [t, Number.isFinite(qtd) ? Math.max(0, qtd) : 0];
         }));
       }
-      const imagem = String(bruto.imagem ?? "").trim();
+      // Galeria: imagens[0] é a capa. Só URL http(s) ou upload do ADM
+      // (outro esquema não vira src), sem repetir, no máximo 8.
+      // Sem imagens válidas (produto antigo), usa só a imagem.
+      const urlFotoValida = (valor) => {
+        const url = String(valor ?? "").trim();
+        return /^(https?:\/\/|\/)/.test(url) ? url : "";
+      };
+      const imagens = [...new Set(
+        (Array.isArray(bruto.imagens) ? bruto.imagens : []).map(urlFotoValida).filter(Boolean)
+      )].slice(0, 8);
+      const imagemCapa = urlFotoValida(bruto.imagem);
+      if (!imagens.length && imagemCapa) imagens.push(imagemCapa);
       const avaliacao = Number(bruto.avaliacao);
       const avaliacoes = Math.trunc(Number(bruto.avaliacoes));
       return {
@@ -2287,8 +2372,8 @@
         descricao: String(bruto.descricao ?? ""),
         tamanhos: tamanhosFinais,
         ...(estoque ? { estoque } : {}),
-        // So URL http(s) ou upload do ADM; outro esquema nao vira src
-        imagem: /^(https?:\/\/|\/)/.test(imagem) ? imagem : "",
+        imagem: imagens[0] ?? "", // capa (primeira da galeria)
+        imagens,
         avaliacao: Number.isFinite(avaliacao) ? Math.min(5, Math.max(0, avaliacao)) : 5,
         avaliacoes: Number.isFinite(avaliacoes) ? Math.max(0, avaliacoes) : 0,
         novo: Boolean(bruto.novo),
@@ -2297,6 +2382,19 @@
     // Foto enviada pelo ADM vem como /uploads/... — completa com o backend
     const urlFoto = (imagem) =>
       imagem?.startsWith("/") ? `${URL_BACKEND}${imagem}` : (imagem || "");
+
+    // Fotos do produto, capa primeiro, já saneadas. Produto demo/antigo
+    // só tem imagem: vira galeria de 1 foto (sem controles na tela).
+    const fotosProduto = (p) => {
+      const lista = Array.isArray(p?.imagens)
+        ? [...new Set(p.imagens.map((f) => String(f ?? "").trim())
+            .filter((f) => /^(https?:\/\/|\/)/.test(f)))].slice(0, 8)
+        : [];
+      if (!lista.length && /^(https?:\/\/|\/)/.test(String(p?.imagem ?? ""))) {
+        lista.push(p.imagem);
+      }
+      return lista;
+    };
 
     const tamanhoDoCard = (p) => {
       const escolhido = estado.tamanhosCard[p.id];
@@ -2482,6 +2580,7 @@
 
     const cardProduto = (p) => {
       const pct = descontoPct(p);
+      const totalFotos = fotosProduto(p).length;
       const tamanhoAtual = tamanhoDoCard(p);
       return `
         <article class="produto" tabindex="0" data-abrir="${p.id}"
@@ -2491,6 +2590,7 @@
             ${pct ? `<span class="selo-desconto">-${pct}%</span>` : ""}
             ${p.novo ? `<span class="selo-novo">NOVO</span>` : ""}
             ${IDS_MAIS_VENDIDOS.includes(p.id) ? `<span class="selo-mais-vendido">🔥 Mais vendido</span>` : ""}
+            ${totalFotos > 1 ? `<span class="selo-fotos" aria-label="${totalFotos} fotos">📸 ${totalFotos}</span>` : ""}
           </div>
           <div class="produto-conteudo">
             <p class="produto-categoria">${escaparHtml(nomeCategoria(p.categoria))}</p>
@@ -2536,7 +2636,6 @@
         </div>`;
     };
 
-    // Hero acompanha o catálogo real: sem produtos, nada de preço/modelos de exemplo
 
     const mostrarProdutos = () => {
 
@@ -2892,6 +2991,68 @@
       let produtoAtual = PRODUTOS.find((p) => p.id === PRODUTO_INICIAL_ID) ?? PRODUTOS[0];
       let tamanhoEscolhido = tamanhoPadrao(produtoAtual);
       let quantidade = 1;
+      let fotoAtual = 0; // foto atual da galeria
+
+      // Fotos do produto, capa primeiro. Produto com 1 foto só:
+      // a página fica igual à de antes, sem controles de galeria.
+      const fotosDe = (p) => {
+        const lista = Array.isArray(p?.imagens)
+          ? [...new Set(p.imagens.map((f) => String(f ?? "").trim())
+              .filter((f) => /^(https?:\/\/|\/)/.test(f)))].slice(0, 8)
+          : [];
+        if (!lista.length && /^(https?:\/\/|\/)/.test(String(p?.imagem ?? ""))) {
+          lista.push(p.imagem);
+        }
+        return lista;
+      };
+
+      const galeriaHtml = (p, pct) => {
+        const fotos = fotosDe(p);
+        const selos = `
+              ${pct ? `<span class="selo">-${pct}%</span>` : ""}
+              ${p.novo ? `<span class="selo selo-novo">NOVO</span>` : ""}`;
+        if (fotos.length <= 1) {
+          return `
+            <div class="foto">
+              <img src="${escaparHtml(p.imagem)}" alt="${escaparHtml(p.nome)}" loading="lazy" decoding="async">${selos}
+            </div>`;
+        }
+        fotoAtual = Math.min(Math.max(0, fotoAtual), fotos.length - 1);
+        return `
+            <div class="foto galeria" data-galeria>
+              <div class="galeria-palco" role="group" aria-roledescription="carrossel" aria-label="Fotos de ${escaparHtml(p.nome)}">
+                <img class="galeria-foto" src="${escaparHtml(fotos[fotoAtual])}" alt="${escaparHtml(p.nome)} — foto ${fotoAtual + 1} de ${fotos.length}" loading="lazy" decoding="async" draggable="false">${selos}
+                <button type="button" class="galeria-seta galeria-anterior" data-galeria-seta="-1" aria-label="Foto anterior">‹</button>
+                <button type="button" class="galeria-seta galeria-proxima" data-galeria-seta="1" aria-label="Próxima foto">›</button>
+                <div class="galeria-bolinhas">
+                  ${fotos.map((_, i) => `<button type="button" class="galeria-bolinha ${i === fotoAtual ? "ativa" : ""}" data-galeria-bolinha="${i}" aria-label="Ver foto ${i + 1} de ${fotos.length}" ${i === fotoAtual ? 'aria-current="true"' : ""}></button>`).join("")}
+                </div>
+              </div>
+              <div class="galeria-miniaturas" role="group" aria-label="Miniaturas de ${escaparHtml(p.nome)}">
+                ${fotos.map((foto, i) => `<button type="button" class="galeria-miniatura ${i === fotoAtual ? "ativa" : ""}" data-galeria-foto="${i}" aria-label="Ver foto ${i + 1} de ${fotos.length}" ${i === fotoAtual ? 'aria-current="true"' : ""}><img src="${escaparHtml(foto)}" alt="" loading="lazy" decoding="async" draggable="false"></button>`).join("")}
+              </div>
+            </div>`;
+      };
+
+      // Troca só a foto (sem redesenhar a página: mantém foco e rolagem)
+      const irParaFoto = (indice) => {
+        const fotos = fotosDe(produtoAtual);
+        if (fotos.length <= 1) return;
+        fotoAtual = ((indice % fotos.length) + fotos.length) % fotos.length;
+        const galeria = $("[data-galeria]");
+        if (!galeria) return;
+        const img = galeria.querySelector(".galeria-foto");
+        img.src = fotos[fotoAtual];
+        img.alt = `${produtoAtual.nome} — foto ${fotoAtual + 1} de ${fotos.length}`;
+        galeria.querySelectorAll("[data-galeria-foto], [data-galeria-bolinha]").forEach((el) => {
+          const i = Number(el.dataset.galeriaFoto ?? el.dataset.galeriaBolinha);
+          el.classList.toggle("ativa", i === fotoAtual);
+          if (i === fotoAtual) el.setAttribute("aria-current", "true");
+          else el.removeAttribute("aria-current");
+        });
+        galeria.querySelector(".galeria-miniatura.ativa")
+          ?.scrollIntoView?.({ block: "nearest", inline: "nearest", behavior: "smooth" });
+      };
 
       const mostrarStatus = (mensagem, erro = false) => {
         const status = $("#status");
@@ -3001,11 +3162,7 @@
 
         $("#conteudo").innerHTML = `
           <div class="grade">
-            <div class="foto">
-              <img src="${escaparHtml(p.imagem)}" alt="${escaparHtml(p.nome)}" loading="lazy" decoding="async">
-              ${pct ? `<span class="selo">-${pct}%</span>` : ""}
-              ${p.novo ? `<span class="selo selo-novo">NOVO</span>` : ""}
-            </div>
+            ${galeriaHtml(p, pct)}
             <section class="info">
               <p class="microtexto">[ COLEÇÃO ÁRTICA 01 ] [ ${escaparHtml(nomeCategoria(p.categoria).toUpperCase())} ]</p>
               <p class="categoria">${escaparHtml(nomeCategoria(p.categoria))}${p.novo ? " · lançamento" : ""}</p>
@@ -3053,6 +3210,16 @@
       };
 
       document.addEventListener("click", (evento) => {
+        const botaoFoto = evento.target.closest("[data-galeria-foto], [data-galeria-bolinha]");
+        if (botaoFoto) {
+          irParaFoto(Number(botaoFoto.dataset.galeriaFoto ?? botaoFoto.dataset.galeriaBolinha));
+          return;
+        }
+        const seta = evento.target.closest("[data-galeria-seta]");
+        if (seta) {
+          irParaFoto(fotoAtual + Number(seta.dataset.galeriaSeta));
+          return;
+        }
         const botaoTamanho = evento.target.closest("[data-tamanho]");
         if (botaoTamanho) {
           tamanhoEscolhido = botaoTamanho.dataset.tamanho;
@@ -3084,6 +3251,7 @@
           produtoAtual = outro;
           tamanhoEscolhido = tamanhoPadrao(outro);
           quantidade = 1;
+          fotoAtual = 0;
           $("#status").hidden = true;
           desenhar();
           window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3101,6 +3269,31 @@
         }
       });
 
+      // Swipe na foto grande (celular): arrastar pro lado troca a foto.
+      let toqueGaleria = null;
+      document.addEventListener("pointerdown", (evento) => {
+        toqueGaleria = evento.target.closest(".galeria-palco") && !evento.target.closest("button")
+          ? { x: evento.clientX, y: evento.clientY }
+          : null;
+      });
+      document.addEventListener("pointerup", (evento) => {
+        if (!toqueGaleria) return;
+        const dx = evento.clientX - toqueGaleria.x;
+        const dy = evento.clientY - toqueGaleria.y;
+        toqueGaleria = null;
+        if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) {
+          irParaFoto(fotoAtual + (dx < 0 ? 1 : -1));
+        }
+      });
+      document.addEventListener("pointercancel", () => { toqueGaleria = null; });
+      document.addEventListener("keydown", (evento) => {
+        if (evento.key !== "ArrowLeft" && evento.key !== "ArrowRight") return;
+        if (evento.target.closest?.("input, select, textarea")) return;
+        if (fotosDe(produtoAtual).length <= 1) return;
+        evento.preventDefault();
+        irParaFoto(fotoAtual + (evento.key === "ArrowRight" ? 1 : -1));
+      });
+
       desenhar();
     };
 
@@ -3108,7 +3301,10 @@
     const paginaProdutoHtml = (produto) => {
       // Dados injetados na nova aba; o replace evita fechar o script sem querer.
       const dados = JSON.stringify({
-        PRODUTOS: PRODUTOS.map((item) => ({ ...item, imagem: urlFoto(item.imagem) })),
+        PRODUTOS: PRODUTOS.map((item) => {
+          const imagens = fotosProduto(item).map(urlFoto);
+          return { ...item, imagem: imagens[0] ?? urlFoto(item.imagem), imagens };
+        }),
         CATEGORIAS,
       }).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
       return `<!DOCTYPE html>
@@ -3211,9 +3407,61 @@
     button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
     button:focus-visible, a:focus-visible { outline: 3px solid rgba(168,200,232,.9); outline-offset: 2px; }
     ::selection { background: rgba(127,166,201,.45); color: #fff; }
+    /* Galeria de fotos (só aparece com mais de 1 foto) */
+    .foto.galeria { display: flex; flex-direction: column; background: #dbe7f2; min-width: 0; }
+    .galeria-palco { position: relative; overflow: hidden; flex: 1; touch-action: pan-y; }
+    .galeria-palco .galeria-foto {
+      width: 100%; height: 100%; min-height: 520px; object-fit: cover; display: block;
+      -webkit-user-drag: none; user-select: none; -webkit-touch-callout: none;
+    }
+    .galeria-palco .selo { z-index: 3; }
+    .galeria-seta {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
+      width: 2.6rem; height: 2.6rem; border-radius: 50%; border: none; cursor: pointer;
+      background: rgba(16,28,40,.62); color: #fff; font: inherit; font-size: 1.5rem;
+      font-weight: 800; line-height: 1; display: flex; align-items: center; justify-content: center;
+      -webkit-tap-highlight-color: transparent; user-select: none; -webkit-touch-callout: none;
+    }
+    .galeria-seta:hover { background: rgba(16,28,40,.88); }
+    .galeria-seta:active { transform: translateY(-50%) scale(.94); }
+    .galeria-anterior { left: .7rem; }
+    .galeria-proxima { right: .7rem; }
+    .galeria-bolinhas {
+      position: absolute; left: 50%; bottom: .5rem; transform: translateX(-50%);
+      z-index: 2; display: flex; gap: .1rem;
+    }
+    .galeria-bolinha {
+      width: 1.4rem; height: 1.4rem; border: none; background: transparent; padding: 0;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      -webkit-tap-highlight-color: transparent; user-select: none;
+    }
+    .galeria-bolinha::after {
+      content: ""; width: .5rem; height: .5rem; border-radius: 50%;
+      background: rgba(255,255,255,.55); box-shadow: 0 1px 4px rgba(4,10,18,.55);
+      transition: transform .2s ease, background .2s ease;
+    }
+    .galeria-bolinha.ativa::after { background: #fff; transform: scale(1.35); }
+    .galeria-miniaturas {
+      display: flex; gap: .5rem; padding: .6rem; overflow-x: auto;
+      scrollbar-width: thin; -webkit-overflow-scrolling: touch;
+    }
+    .galeria-miniatura {
+      flex: 0 0 auto; width: 64px; height: 64px; padding: 0; cursor: pointer;
+      border: 2px solid transparent; border-radius: 6px; overflow: hidden;
+      background: #a9c6de; opacity: .72; transition: opacity .2s ease, border-color .2s ease;
+      -webkit-tap-highlight-color: transparent; user-select: none; -webkit-touch-callout: none;
+    }
+    .galeria-miniatura img {
+      width: 100%; height: 100%; min-height: 0; max-height: none;
+      object-fit: cover; display: block; -webkit-user-drag: none;
+    }
+    .galeria-miniatura:hover { opacity: 1; }
+    .galeria-miniatura.ativa { border-color: #16222e; opacity: 1; }
     @media (max-width: 760px) {
       .grade { grid-template-columns: 1fr; }
       .foto img { min-height: 320px; max-height: 430px; }
+      .galeria-palco .galeria-foto { min-height: 320px; max-height: 430px; }
+      .galeria-miniatura { width: 54px; height: 54px; }
       .parecidos-grade { grid-template-columns: 1fr; }
       header { padding: .8rem 1rem; }
       .status { margin-inline: 1rem; }
@@ -3260,12 +3508,60 @@
     };
 
     // ---------- Modal de detalhe (reserva se o pop-up for bloqueado) ----------
+    // Galeria do modal: com 1 foto, o visual é o mesmo de antes
+    // (sem setas/bolinhas/miniaturas).
+    const galeriaModalHtml = (p) => {
+      const fotos = fotosProduto(p);
+      if (fotos.length <= 1) {
+        return `<div class="modal-foto"><img src="${escaparHtml(urlFoto(p.imagem))}" alt="${escaparHtml(p.nome)}" loading="lazy" decoding="async"></div>`;
+      }
+      estado.fotoModal = Math.min(Math.max(0, estado.fotoModal), fotos.length - 1);
+      const atual = estado.fotoModal;
+      return `
+          <div class="modal-foto galeria" data-galeria>
+            <div class="galeria-palco" role="group" aria-roledescription="carrossel" aria-label="Fotos de ${escaparHtml(p.nome)}">
+              <img class="galeria-foto" src="${escaparHtml(urlFoto(fotos[atual]))}" alt="${escaparHtml(p.nome)} — foto ${atual + 1} de ${fotos.length}" loading="lazy" decoding="async" draggable="false">
+              <button type="button" class="galeria-seta galeria-anterior" data-galeria-seta="-1" aria-label="Foto anterior">‹</button>
+              <button type="button" class="galeria-seta galeria-proxima" data-galeria-seta="1" aria-label="Próxima foto">›</button>
+              <div class="galeria-bolinhas">
+                ${fotos.map((_, i) => `<button type="button" class="galeria-bolinha ${i === atual ? "ativa" : ""}" data-galeria-bolinha="${i}" aria-label="Ver foto ${i + 1} de ${fotos.length}" ${i === atual ? 'aria-current="true"' : ""}></button>`).join("")}
+              </div>
+            </div>
+            <div class="galeria-miniaturas" role="group" aria-label="Miniaturas de ${escaparHtml(p.nome)}">
+              ${fotos.map((foto, i) => `<button type="button" class="galeria-miniatura ${i === atual ? "ativa" : ""}" data-galeria-foto="${i}" aria-label="Ver foto ${i + 1} de ${fotos.length}" ${i === atual ? 'aria-current="true"' : ""}><img src="${escaparHtml(urlFoto(foto))}" alt="" loading="lazy" decoding="async" draggable="false"></button>`).join("")}
+            </div>
+          </div>`;
+    };
+
+    // Troca só a foto (sem redesenhar o modal: mantém foco e rolagem)
+    const irParaFotoModal = (indice) => {
+      const p = estado.produtoAberto;
+      if (!p) return;
+      const fotos = fotosProduto(p);
+      if (fotos.length <= 1) return;
+      estado.fotoModal = ((indice % fotos.length) + fotos.length) % fotos.length;
+      const galeria = $("#modal-conteudo [data-galeria]");
+      if (!galeria) return;
+      const img = galeria.querySelector(".galeria-foto");
+      img.src = urlFoto(fotos[estado.fotoModal]);
+      img.alt = `${p.nome} — foto ${estado.fotoModal + 1} de ${fotos.length}`;
+      galeria.querySelectorAll("[data-galeria-foto], [data-galeria-bolinha]").forEach((el) => {
+        const i = Number(el.dataset.galeriaFoto ?? el.dataset.galeriaBolinha);
+        el.classList.toggle("ativa", i === estado.fotoModal);
+        if (i === estado.fotoModal) el.setAttribute("aria-current", "true");
+        else el.removeAttribute("aria-current");
+      });
+      galeria.querySelector(".galeria-miniatura.ativa")
+        ?.scrollIntoView?.({ block: "nearest", inline: "nearest", behavior: "smooth" });
+    };
+
     const abrirDetalheModal = (id) => {
       const p = produtoPorId(id);
       if (!p) return;
       estado.produtoAberto = p;
       estado.tamanhoEscolhido = tamanhoDoCard(p); // já pula tamanho esgotado
       estado.quantidadeModal = 1;
+      estado.fotoModal = 0;
       desenharModal();
       abrirCamada("#modal-produto", "#modal-fechar");
     };
@@ -3284,7 +3580,7 @@
 
       $("#modal-conteudo").innerHTML = `
         <div class="modal-grade">
-          <div class="modal-foto"><img src="${escaparHtml(urlFoto(p.imagem))}" alt="${escaparHtml(p.nome)}" loading="lazy" decoding="async"></div>
+          ${galeriaModalHtml(p)}
           <div class="modal-info">
             <p class="produto-categoria">${escaparHtml(nomeCategoria(p.categoria))}${p.novo ? " · lançamento" : ""}</p>
             <h2 id="modal-nome">${escaparHtml(p.nome)}</h2>
@@ -3334,6 +3630,17 @@
       const p = estado.produtoAberto;
       if (!p) return;
 
+      const botaoFoto = evento.target.closest("[data-galeria-foto], [data-galeria-bolinha]");
+      if (botaoFoto) {
+        irParaFotoModal(Number(botaoFoto.dataset.galeriaFoto ?? botaoFoto.dataset.galeriaBolinha));
+        return;
+      }
+      const seta = evento.target.closest("[data-galeria-seta]");
+      if (seta) {
+        irParaFotoModal(estado.fotoModal + Number(seta.dataset.galeriaSeta));
+        return;
+      }
+
       const botaoTamanho = evento.target.closest("[data-tamanho]");
       if (botaoTamanho) {
         estado.tamanhoEscolhido = botaoTamanho.dataset.tamanho;
@@ -3371,6 +3678,23 @@
       const parecido = evento.target.closest("[data-parecido]");
       if (parecido) abrirDetalhe(Number(parecido.dataset.parecido));
     });
+    // Swipe na foto grande do modal (celular): arrastar pro lado troca.
+    let toqueGaleriaModal = null;
+    $("#modal-conteudo").addEventListener("pointerdown", (evento) => {
+      toqueGaleriaModal = evento.target.closest(".galeria-palco") && !evento.target.closest("button")
+        ? { x: evento.clientX, y: evento.clientY }
+        : null;
+    });
+    $("#modal-conteudo").addEventListener("pointerup", (evento) => {
+      if (!toqueGaleriaModal) return;
+      const dx = evento.clientX - toqueGaleriaModal.x;
+      const dy = evento.clientY - toqueGaleriaModal.y;
+      toqueGaleriaModal = null;
+      if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) {
+        irParaFotoModal(estado.fotoModal + (dx < 0 ? 1 : -1));
+      }
+    });
+    $("#modal-conteudo").addEventListener("pointercancel", () => { toqueGaleriaModal = null; });
     $("#modal-fechar").addEventListener("click", fecharDetalhe);
 
     // Clique no produto (card, busca ou parecido): abre em NOVA ABA.
@@ -3624,6 +3948,16 @@
       const superior = camadaSuperior();
       if (!superior) return;
       if (evento.key === "Escape") { superior[1](); return; }
+      // Setas trocam a foto da galeria quando o modal do produto é o topo
+      if ((evento.key === "ArrowLeft" || evento.key === "ArrowRight") &&
+          superior[0] === "#modal-produto" &&
+          !evento.target.closest?.("input, select, textarea")) {
+        if (estado.produtoAberto && fotosProduto(estado.produtoAberto).length > 1) {
+          evento.preventDefault();
+          irParaFotoModal(estado.fotoModal + (evento.key === "ArrowRight" ? 1 : -1));
+        }
+        return;
+      }
       if (evento.key !== "Tab") return;
       const focaveis = [...$(superior[0]).querySelectorAll(
         'button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])'
@@ -5748,8 +6082,10 @@
         if (carga !== cargaCatalogo) return; // carga mais nova ja assumiu
         aplicarCatalogoApi(produtosApi);
         try {
+          // Guarda a lista já normalizada: imagens[] saneadas entram
+          // no cache junto (a próxima visita abre com a galeria).
           localStorage.setItem("nordz-cache-produtos",
-            JSON.stringify({ quando: Date.now(), produtos: produtosApi }));
+            JSON.stringify({ quando: Date.now(), produtos: PRODUTOS }));
         } catch { /* sem espaço: só não cacheia */ }
       } catch {
         if (carga !== cargaCatalogo) return;
