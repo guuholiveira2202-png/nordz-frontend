@@ -2185,6 +2185,131 @@
     @media (prefers-reduced-motion: reduce) {
       #botao-favoritos, .botao-favorito, .botao-avise-me { transition: none; }
     }
+
+    /* ============================================================
+       LUPA DE BUSCA (ajuste pedido pelo Gustavo): ícone SVG nítido
+       e alinhado, foco azul-gelo, botão limpar e toque confortável.
+       ============================================================ */
+    .busca-topo {
+      gap: .45rem; padding: .3rem .35rem .3rem .8rem; min-height: 2.85rem;
+      transition: border-color .22s ease, background .22s ease, box-shadow .22s ease;
+    }
+    .busca-topo:focus-within {
+      border-color: #cfe6fb; background: #243c55;
+      box-shadow: 0 0 0 3px rgba(168,200,232,.22), 0 6px 18px rgba(4,12,20,.35);
+    }
+    .busca-icone {
+      display: grid; place-items: center; flex: none;
+      width: 1.35rem; height: 1.35rem; color: #a8c8e8; line-height: 0;
+      transition: color .22s ease, transform .22s ease;
+    }
+    .busca-icone svg { display: block; width: 1.15rem; height: 1.15rem; }
+    .busca-topo:focus-within .busca-icone { color: #eaf4ff; transform: scale(1.08); }
+    #busca {
+      font-size: 1rem; line-height: 1.2; padding: .45rem 0;
+      caret-color: #a8c8e8; -webkit-appearance: none; appearance: none;
+    }
+    #busca::placeholder { color: #9db8cf; opacity: 1; transition: opacity .2s ease; }
+    #busca:focus::placeholder { opacity: .55; }
+    /* some o ✕ nativo do type=search: quem limpa é o nosso botão */
+    #busca::-webkit-search-cancel-button,
+    #busca::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+    .busca-topo .busca-limpar {
+      flex: none; display: grid; place-items: center;
+      width: 2.1rem; height: 2.1rem; padding: 0;
+      border: 0; border-radius: 999px;
+      background: rgba(168,200,232,.14); color: #dbe7f2;
+      font: inherit; font-size: .95rem; line-height: 1; cursor: pointer;
+      text-transform: none; letter-spacing: 0;
+      -webkit-tap-highlight-color: transparent;
+      transition: background .2s ease, transform .15s ease;
+    }
+    .busca-topo .busca-limpar[hidden] { display: none; }
+    .busca-topo .busca-limpar:hover { background: rgba(168,200,232,.3); }
+    .busca-topo .busca-limpar:active { transform: scale(.92); }
+    .busca-topo .busca-limpar:focus-visible { outline: 2px solid #a8c8e8; outline-offset: 2px; }
+    /* Sugestões alinhadas e com toque confortável */
+    .sugestao-item { min-height: 3.5rem; }
+    .sugestao-termo {
+      display: inline-flex; align-items: center; gap: .35rem; min-height: 2.4rem;
+    }
+    .sugestao-termo svg { width: .85rem; height: .85rem; flex: none; }
+    @media (max-width: 700px) {
+      .busca-topo { min-height: 2.9rem; padding-left: .7rem; }
+      .busca-icone { width: 1.25rem; height: 1.25rem; }
+      .busca-topo .busca-limpar { width: 2.2rem; height: 2.2rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .busca-topo, .busca-icone, .busca-topo .busca-limpar { transition: none; }
+      .busca-topo:focus-within .busca-icone { transform: none; }
+    }
+    /* ============================================================
+       BUSCA GRANDE (pedido do Gustavo: "a busca ta muito pequena
+       não da pra ver oq ta escrevendo"): campo alto, fonte grande
+       e, no celular, linha própria de largura quase total.
+       ============================================================ */
+    .busca-topo {
+      min-height: 52px; gap: .55rem; padding: .35rem .45rem .35rem 1rem;
+      border-width: 2px;
+    }
+    .busca-icone { width: 1.6rem; height: 1.6rem; }
+    .busca-icone svg { width: 1.4rem; height: 1.4rem; }
+    #busca {
+      width: min(260px, 26vw); font-size: 17px; font-weight: 600;
+      line-height: 1.25; padding: .55rem 0; color: #ffffff;
+    }
+    #busca:focus { width: min(380px, 38vw); }
+    #busca::placeholder { color: #b9cfe2; font-weight: 500; }
+    #busca:focus::placeholder { opacity: .7; }
+    .busca-topo .busca-limpar { width: 2.5rem; height: 2.5rem; font-size: 1.05rem; }
+    /* Sugestões com fonte maior e toque confortável */
+    .sugestao-item { min-height: 4rem; padding: .65rem .7rem; gap: .8rem; }
+    .sugestao-item img { width: 52px; height: 52px; }
+    .sugestao-nome { font-size: 1.05rem; }
+    .sugestao-categoria { font-size: .8rem; }
+    .sugestao-preco { font-size: 1rem; }
+    .sugestao-titulo { font-size: .78rem; }
+    .sugestao-termo { min-height: 2.75rem; padding: .45rem .95rem; font-size: 1rem; }
+    .sugestao-termo svg { width: 1rem; height: 1rem; }
+    .sugestao-vazia { font-size: 1.02rem; padding: .8rem; }
+    @media (max-width: 900px) {
+      #busca { width: min(210px, 24vw); }
+      #busca:focus { width: min(300px, 34vw); }
+    }
+    @media (max-width: 700px) {
+      /* Topo em duas linhas: logo + botões em cima, busca grande
+         ocupando a largura toda embaixo (nada fica apertado). */
+      header { flex-wrap: wrap; row-gap: .6rem; column-gap: .45rem; padding: .7rem .7rem .8rem; }
+      header h1 { order: 1; font-size: 1.45rem; }
+      .acoes-topo { display: contents; }
+      #botao-sacola { order: 2; margin-left: auto; }
+      #botao-favoritos { order: 3; }
+      #botao-entrar { order: 4; }
+      #botao-rastreio { order: 5; }
+      .busca-topo {
+        order: 10; flex: 1 1 100%; width: 100%; max-width: none;
+        margin: 0; position: relative; min-height: 54px;
+        padding: .35rem .45rem .35rem 1.05rem;
+      }
+      #busca, #busca:focus {
+        flex: 1; width: auto; min-width: 0;
+        font-size: 18px; padding: .6rem 0;
+      }
+      .busca-icone { width: 1.7rem; height: 1.7rem; }
+      .busca-icone svg { width: 1.5rem; height: 1.5rem; }
+      .busca-topo .busca-limpar { width: 2.6rem; height: 2.6rem; }
+      /* Painel de sugestões acompanha a largura da busca */
+      .busca-sugestoes {
+        left: 0; right: 0; width: auto; top: calc(100% + .5rem);
+        max-height: min(460px, 65dvh);
+      }
+      /* Topo ficou mais alto: âncoras param abaixo dele */
+      section[id], .ferramentas[id] { scroll-margin-top: 250px; }
+    }
+    @media (max-width: 380px) {
+      header h1 { font-size: 1.3rem; }
+      .busca-topo { padding-left: .9rem; }
+    }
   </style>
 </head>
 <body>
@@ -2202,10 +2327,12 @@
       <div class="acoes-topo">
         <!-- Pesquisa compacta em pílula: expande ao clicar/focar -->
         <form class="busca-topo" id="form-busca" role="search">
-          <span class="busca-icone" aria-hidden="true">🔍</span>
-          <input id="busca" type="search" placeholder="Buscar..." aria-label="Buscar produtos"
+          <span class="busca-icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg></span>
+          <input id="busca" type="search" placeholder="Buscar produtos..." aria-label="Buscar produtos"
                  autocomplete="off" role="combobox" aria-autocomplete="list"
                  aria-expanded="false" aria-controls="busca-sugestoes">
+          <button class="busca-limpar" id="busca-limpar" type="button"
+                  aria-label="Limpar busca" title="Limpar busca" hidden>✕</button>
           <!-- Sugestões relacionadas ao que a pessoa está escrevendo -->
           <div class="busca-sugestoes" id="busca-sugestoes" role="listbox"
                aria-label="Sugestões de busca" hidden></div>
@@ -2771,6 +2898,7 @@
         estado.categoriaAtiva = "todas";
         estado.busca = "";
         campoBusca.value = "";
+        atualizarBotaoLimpar();
         fecharSugestoes();
         mostrarProdutos();
       } else if (menu === "todas" || CATEGORIAS.some((c) => c.id === menu)) {
@@ -3037,6 +3165,8 @@
     const BUSCAS_POPULARES = ["Puffer", "Moletons", "Cargo", "Tênis", "Gorro"];
     const campoBusca = $("#busca");
     const painelSugestoes = $("#busca-sugestoes");
+    const botaoLimparBusca = $("#busca-limpar");
+    const atualizarBotaoLimpar = () => { botaoLimparBusca.hidden = !campoBusca.value; };
     let sugestoesAtuais = [];   // itens do painel: { tipo: "produto", produto } ou { tipo: "termo", termo }
     let indiceDestacado = -1;   // sugestão selecionada pelas setas do teclado
 
@@ -3127,7 +3257,7 @@
             ${BUSCAS_POPULARES.map((popular, i) => `
               <button type="button" class="sugestao-termo" id="sugestao-${i}" role="option"
                       aria-selected="false" data-sugestao-indice="${i}" data-termo="${escaparHtml(popular)}">
-                🔍 ${escaparHtml(popular)}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg> ${escaparHtml(popular)}
               </button>`).join("")}
           </div>`;
       } else {
@@ -3164,6 +3294,7 @@
         // Termo popular: preenche a busca e já mostra as sugestões dele
         campoBusca.value = item.termo;
         estado.busca = item.termo;
+        atualizarBotaoLimpar();
         mostrarProdutos();
         indiceDestacado = -1;
         desenharSugestoes();
@@ -3173,11 +3304,22 @@
 
     campoBusca.addEventListener("input", (evento) => {
       estado.busca = evento.target.value;
+      atualizarBotaoLimpar();
       mostrarProdutos(); // a filtragem em tempo real continua junto
       indiceDestacado = -1;
       desenharSugestoes();
     });
     campoBusca.addEventListener("focus", desenharSugestoes);
+    // ✕ limpa o texto, volta a vitrine inteira e mantém o foco na busca
+    botaoLimparBusca.addEventListener("click", () => {
+      campoBusca.value = "";
+      estado.busca = "";
+      atualizarBotaoLimpar();
+      mostrarProdutos();
+      indiceDestacado = -1;
+      desenharSugestoes();
+      campoBusca.focus();
+    });
 
     campoBusca.addEventListener("keydown", (evento) => {
       if (evento.key === "ArrowDown" || evento.key === "ArrowUp") {
