@@ -2556,3 +2556,73 @@ footer li { margin-bottom: .6rem; }
   .botao-adicionar { font-size: .96rem; min-height: 3.2rem; }
   .rodape-grade { gap: 1.8rem; padding: 2.4rem 1.1rem 1.8rem; }
 }
+
+/* ============================================================
+   BOTÕES MENORES + MAIS SEPARADOS (19 dez 2026, Gustavo:
+   "ficou meio grande os botões, dá para diminuir um pouco?
+   Deixar mais separado?") Só tamanho/espaçamento dos botões:
+   letras, organização, cores e funções mantidas. Principais
+   seguem com ~42–46px de altura (toque confortável).
+   ============================================================ */
+/* Topo: botões um pouco menores, mais respiro entre eles */
+header { column-gap: 1.4rem; }
+.acoes-topo { gap: 1rem; }
+#botao-entrar, #botao-rastreio, #botao-favoritos {
+  min-height: 2.6rem; padding: .5rem .95rem; gap: .4rem;
+}
+#botao-sacola { min-height: 2.6rem; padding: .5rem .6rem .5rem 1rem; gap: .45rem; }
+#contador-sacola { min-width: 1.45rem; height: 1.45rem; }
+.contador-favoritos, #contador-favoritos { min-width: 1.3rem; height: 1.3rem; }
+
+/* Menu de categorias: itens menores, mais separados */
+.menu-pilula { gap: .6rem; padding: .5rem; }
+nav.categorias button { padding: .58rem 1.05rem; min-height: 2.6rem; }
+
+/* Hero: CTA menor, ações mais separadas */
+.hero-acoes { gap: 1.6rem; }
+.hero .botao-explorar { padding: .8rem 2.2rem; min-height: 2.85rem; }
+.hero .botao-circular { width: 64px; height: 64px; }
+
+/* Seletores das seções */
+.secao-seletores { gap: .9rem; }
+.secao-seletores select { min-height: 2.6rem; padding: .5rem .9rem; }
+
+/* Cards: adicionar menor, chips menores e mais separados */
+.produtos { gap: 1.8rem; }
+.preco-e-tamanhos { gap: 1rem; }
+.chips-tamanho { gap: .55rem; }
+.chip-tamanho { min-width: 2.35rem; min-height: 2.35rem; padding: .35rem .55rem; }
+.produto-conteudo .botao-adicionar { padding: .78rem .9rem; min-height: 2.85rem; }
+.botao-adicionar { padding: .78rem .9rem; min-height: 2.85rem; }
+
+/* Modal do produto: tamanhos e ações menores, mais respiro */
+.tamanhos { gap: .7rem; }
+.tamanho { min-width: 2.6rem; min-height: 2.6rem; padding: .5rem .7rem; }
+.modal-acoes { gap: 1rem; }
+.botao-secundario { padding: .7rem 1.15rem; min-height: 2.85rem; }
+.botao-favorito.com-texto { padding: .78rem 1rem; min-height: 2.85rem; }
+.botao-favorito.sobre-foto { width: 2.4rem; height: 2.4rem; }
+
+/* Celular: continua confortável de tocar, sem apertar o topo */
+@media (max-width: 700px) {
+  header { column-gap: .6rem; row-gap: .75rem; }
+  #botao-entrar, #botao-rastreio {
+    width: 2.6rem; height: 2.6rem; min-height: 2.6rem; padding: 0;
+  }
+  #botao-favoritos { height: 2.6rem; min-height: 2.6rem; padding: 0 .45rem; gap: .3rem; }
+  #botao-sacola { min-height: 2.6rem; padding: .42rem .5rem .42rem .75rem; gap: .35rem; }
+  #contador-sacola { min-width: 1.35rem; height: 1.35rem; }
+  .menu-pilula { gap: .5rem; padding: .45rem; }
+  nav.categorias button { padding: .58rem .9rem; min-height: 2.6rem; }
+  .hero-acoes { gap: 1.2rem; }
+  .hero .botao-explorar { padding: .75rem 1.9rem; min-height: 2.8rem; }
+  .hero .botao-circular { width: 58px; height: 58px; }
+  .produtos { gap: 1.05rem; }
+  .chips-tamanho { gap: .5rem; }
+  .chip-tamanho { min-width: 2.3rem; min-height: 2.3rem; padding: .32rem .5rem; }
+  .produto-conteudo .botao-adicionar, .botao-adicionar {
+    padding: .68rem .45rem; min-height: 2.8rem;
+  }
+  .botao-favorito.sobre-foto { width: 2.3rem; height: 2.3rem; }
+  .secao-seletores { gap: .75rem; }
+}
