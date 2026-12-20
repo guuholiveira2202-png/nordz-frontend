@@ -2592,6 +2592,63 @@ nav.categorias button { padding: .58rem 1.05rem; min-height: 2.6rem; }
   .secao-seletores { gap: .75rem; }
 }
 
+
+/* ============================================================
+   TOPO COMPACTO NO CELULAR (19 dez 2026, Gustavo: "a parte de
+   categorias e as outras opções está muito grande ocupando
+   muito espaço da tela"). Só o topo no celular fica mais fino:
+   faixa, logo/botões, busca e categorias menores, menos
+   padding/gap vertical — sobra mais tela para os produtos.
+   Primeiro design, cores e funções mantidos; toque ~42px e
+   busca com 17px (dá pra ler o que digita, sem zoom).
+   ============================================================ */
+@media (max-width: 700px) {
+  /* Faixa de promoção fina, em uma linha só */
+  .promo-bar {
+    padding: .32rem .6rem; font-size: .78rem; letter-spacing: .03em;
+    gap: .5rem; flex-wrap: nowrap;
+  }
+  .promo-bar p {
+    min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #promo-contador { padding: .12rem .5rem; font-size: .78rem; flex: none; }
+
+  /* Cabeçalho: menos padding e respiro vertical */
+  header { padding: .45rem .6rem .5rem; row-gap: .45rem; column-gap: .4rem; }
+  header h1 { font-size: 1.3rem; }
+  #botao-entrar, #botao-rastreio {
+    width: 2.5rem; height: 2.5rem; min-height: 2.5rem;
+  }
+  #botao-favoritos { height: 2.5rem; min-height: 2.5rem; padding: 0 .4rem; }
+  #botao-sacola {
+    min-height: 2.5rem; padding: .35rem .45rem .35rem .65rem;
+    font-size: .78rem; letter-spacing: .08em;
+  }
+  #contador-sacola { min-width: 1.25rem; height: 1.25rem; }
+
+  /* Busca um pouco menor, ainda legível (17px, linha própria) */
+  .busca-topo { min-height: 46px; padding: .25rem .35rem .25rem .85rem; gap: .4rem; }
+  #busca, #busca:focus { font-size: 17px; padding: .4rem 0; }
+  .busca-icone { width: 1.45rem; height: 1.45rem; }
+  .busca-icone svg { width: 1.3rem; height: 1.3rem; }
+  .busca-topo .busca-limpar { width: 2.3rem; height: 2.3rem; }
+
+  /* Categorias: menu mais baixo e fino */
+  nav.categorias { padding: .3rem .55rem .4rem; }
+  .menu-pilula { gap: .35rem; padding: .3rem; }
+  nav.categorias button {
+    padding: .42rem .8rem; min-height: 2.5rem;
+    font-size: .85rem; letter-spacing: .07em;
+  }
+
+  /* Conteúdo começa mais cedo; âncoras param abaixo do topo novo */
+  main { padding-top: 1rem; }
+  section[id], .ferramentas[id] { scroll-margin-top: 190px; }
+}
+@media (max-width: 380px) {
+  header h1 { font-size: 1.2rem; }
+  .promo-bar { font-size: .72rem; }
+}
   </style>
 </head>
 <body>
