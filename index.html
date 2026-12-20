@@ -2422,6 +2422,105 @@ footer .logo-rodape { font-family: "Oswald", sans-serif; font-size: 2.4rem; }
   .produto { transition: none; }
   .produto:hover { transform: none; }
 }
+  
+/* ============================================================
+   LETRAS + ORGANIZAÇÃO (19 dez 2026, correção do Gustavo)
+   Design anterior mantido (cores, hero com círculo, cards
+   azul-pálidos). Só muda: tipografia e organização/layout.
+   ============================================================ */
+/* --- Letras --- */
+body { font-size: 17.5px; line-height: 1.62; letter-spacing: .003em; }
+h1, h2, h3 { font-family: "Space Grotesk", "Inter", system-ui, sans-serif; font-weight: 700; letter-spacing: -.015em; line-height: 1.08; text-wrap: balance; }
+p { text-wrap: pretty; }
+header h1, .hero-circulo strong, .preco, .hero-preco strong,
+.hero-numeros strong, footer .logo-rodape { font-family: "Oswald", sans-serif; }
+header h1 { font-size: 2.3rem; letter-spacing: .03em; line-height: 1; }
+.promo-bar { font-size: 1rem; font-weight: 700; letter-spacing: .05em; }
+nav.categorias button { font-size: .95rem; font-weight: 700; letter-spacing: .09em; }
+.microtexto, .hero-ficha { font-size: .88rem; letter-spacing: .26em; font-weight: 700; }
+.hero h2 { font-size: clamp(3.4rem, 8.5vw, 6.4rem); line-height: .96; letter-spacing: -.02em; }
+.hero p { font-size: clamp(1.1rem, 2.4vw, 1.3rem); line-height: 1.7; }
+.hero-preco strong { font-size: 2.3rem; }
+.hero-numeros strong { font-size: 2.1rem; line-height: 1.05; }
+.hero-numeros span { font-size: .98rem; }
+.secao-topo h2, .feedback > h2, .secao-categoria > h2 { font-size: clamp(2.2rem, 5.5vw, 3.2rem); }
+.secao-categoria > p { font-size: 1rem; letter-spacing: .1em; }
+.ferramentas p, .oferta-card p, .vantagem p, .newsletter p { font-size: 1.06rem; line-height: 1.68; }
+.oferta-card h3 { font-size: 1.95rem; }
+.vantagem h3 { font-size: 1.35rem; }
+.produto-categoria { font-size: .86rem; letter-spacing: .16em; font-weight: 700; }
+.produto-conteudo h3 { font-size: 1.45rem; line-height: 1.15; }
+.avaliacao { font-size: 1.1rem; }
+.avaliacao span, .preco-antigo, .tamanhos-resumo { font-size: 1.02rem; }
+.preco { font-size: 2.15rem; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.parcelas { font-size: 1.04rem; font-weight: 700; }
+.chip-tamanho { font-size: .98rem; font-weight: 700; }
+.botao-adicionar { font-size: 1.04rem; font-weight: 800; letter-spacing: .07em; }
+.depoimento blockquote { font-size: 1.14rem; line-height: 1.7; }
+.depoimento figcaption { font-size: .98rem; }
+.newsletter h2 { font-size: clamp(2rem, 4.5vw, 2.8rem); }
+footer { font-size: 1.06rem; line-height: 1.75; }
+footer h3 { font-size: 1.1rem; letter-spacing: .14em; }
+footer .logo-rodape { font-size: 2.6rem; line-height: 1; }
+.modal-info h2, .modal-caixa h2 { font-size: clamp(1.9rem, 4vw, 2.6rem); }
+.modal-descricao { font-size: 1.1rem; line-height: 1.7; }
+.sugestao-nome { font-size: 1.1rem; }
+.sugestao-categoria { font-size: .86rem; }
+.sugestao-preco { font-size: 1.06rem; font-weight: 700; }
+
+/* --- Organização --- */
+main { max-width: 1180px; margin-inline: auto; padding: 2rem 1.4rem 4rem; }
+header { align-items: center; column-gap: 1.2rem; padding: 1.05rem 1.6rem; }
+.acoes-topo { align-items: center; gap: .7rem; }
+nav.categorias { padding: .55rem 1.2rem; }
+nav.categorias button { padding: .75rem 1.3rem; }
+.hero { padding: clamp(3rem, 7vw, 5rem) clamp(1.3rem, 5vw, 4.5rem); margin-bottom: 3.2rem; }
+.hero p { max-width: 40rem; margin-inline: auto; }
+.hero-numeros { gap: clamp(1.4rem, 5vw, 3.5rem); margin-top: 2.4rem; }
+.ofertas { margin-bottom: 3.6rem; }
+.ofertas-fileira { gap: 1.2rem; }
+.oferta-card { padding: 1.9rem; }
+.secao-categoria { margin-bottom: 4.2rem; }
+.secao-topo { align-items: flex-end; gap: 1.2rem 2rem; margin-bottom: 1.6rem; }
+.secao-seletores { gap: .7rem; }
+.produtos { gap: 1.6rem; }
+.produto-conteudo { padding: 1.25rem 1.3rem 1.4rem; gap: .18rem; }
+.produto-conteudo .botao-adicionar { margin-top: auto; padding: 1rem; min-height: 3.4rem; }
+.preco-e-tamanhos { align-items: center; gap: .8rem; margin: .45rem 0 .8rem; }
+.chips-tamanho { gap: .4rem; }
+.chip-tamanho { min-width: 2.6rem; min-height: 2.6rem; }
+.vantagens, .feedback-grade { gap: 1.4rem; }
+.vantagem, .depoimento { padding: 1.9rem; }
+.feedback { margin-bottom: 4.2rem; }
+.newsletter { padding: clamp(2.2rem, 6vw, 3.6rem); margin-bottom: 1rem; }
+.newsletter p { max-width: 38rem; margin-inline: auto; }
+.rodape-grade { max-width: 1180px; margin-inline: auto; gap: 2.6rem; padding: 3.2rem 1.4rem 2.4rem; }
+footer li { margin-bottom: .6rem; }
+
+/* Celular: letras grandes, respiro, 2 em 2 */
+@media (max-width: 700px) {
+  body { font-size: 17px; }
+  main { padding: 1.3rem .9rem 3rem; }
+  header { padding: .8rem .8rem .9rem; row-gap: .7rem; }
+  header h1 { font-size: 1.85rem; }
+  nav.categorias { padding: .45rem .7rem; }
+  nav.categorias button { font-size: .9rem; padding: .7rem 1.05rem; }
+  .hero { padding: 2.6rem 1.15rem; margin-bottom: 2.4rem; }
+  .hero h2 { font-size: clamp(2.9rem, 14vw, 3.9rem); }
+  .hero p { font-size: 1.12rem; }
+  .secao-categoria { margin-bottom: 3.2rem; }
+  .secao-topo { margin-bottom: 1.15rem; }
+  .produtos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .95rem; }
+  .produto-conteudo { padding: .95rem .9rem 1.1rem; }
+  .produto-conteudo h3 { font-size: 1.18rem; }
+  .produto-categoria { font-size: .74rem; }
+  .preco { font-size: 1.65rem; }
+  .parcelas { font-size: .96rem; }
+  .preco-antigo, .tamanhos-resumo, .avaliacao span { font-size: .94rem; }
+  .botao-adicionar { font-size: .96rem; min-height: 3.2rem; }
+  .rodape-grade { gap: 1.8rem; padding: 2.4rem 1.1rem 1.8rem; }
+}
+
   </style>
 </head>
 <body>
