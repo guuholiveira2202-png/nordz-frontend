@@ -2346,3 +2346,115 @@ body.aparelho-fraco .galeria-bolinhas { background: rgba(16,28,40,.88); }
   header h1 { font-size: 1.3rem; }
   .busca-topo { padding-left: .9rem; }
 }
+
+/* ============================================================
+   DESIGN PREMIUM + TIPOGRAFIA (19 dez 2026)
+   Elevação visual ártica, leve no celular: só cor, borda,
+   espaçamento e transform/opacity. Sem blur/sombra pesada.
+   Letras: Oswald nos títulos/preços, Inter no texto, tamanhos
+   maiores e nada de letra miúda.
+   ============================================================ */
+body { font-size: 17px; line-height: 1.55; letter-spacing: .002em; }
+h1, h2, h3 { font-weight: 600; letter-spacing: .015em; text-wrap: balance; }
+p { text-wrap: pretty; }
+
+/* Topo polido */
+header { padding-top: 1rem; padding-bottom: 1rem; }
+header h1 { font-family: "Oswald", sans-serif; font-size: 2.15rem; font-weight: 700; letter-spacing: .02em; }
+.promo-bar { font-size: .95rem; letter-spacing: .04em; padding-top: .55rem; padding-bottom: .55rem; }
+nav.categorias button { font-size: .88rem; letter-spacing: .1em; padding: .65rem 1.15rem; font-weight: 700; }
+.menu-pilula { border-color: rgba(127,166,201,.45); }
+
+/* Hero mais impactante e limpo */
+.hero { border-radius: 18px; padding: clamp(2.6rem, 6vw, 4.6rem) clamp(1.2rem, 5vw, 4rem); }
+.hero h2 { font-size: clamp(3.2rem, 8vw, 6rem); line-height: .98; letter-spacing: .005em; margin: .4rem 0 .8rem; }
+.hero p { font-size: clamp(1.05rem, 2.4vw, 1.25rem); line-height: 1.65; max-width: 38rem; }
+.microtexto { font-size: .8rem; letter-spacing: .3em; font-weight: 700; }
+.hero-ficha { font-size: .82rem; letter-spacing: .22em; }
+.hero-preco span { font-size: .75rem; }
+.hero-preco strong { font-size: 2.1rem; letter-spacing: .01em; }
+.hero-circulo { border-width: 1.5px; }
+.hero-circulo strong { font-size: 2.3rem; }
+.hero-circulo small { font-size: .68rem; }
+.hero .botao-explorar { font-size: .95rem; font-weight: 700; padding: 1rem 2.7rem; }
+.hero-numeros strong { font-family: "Oswald", sans-serif; font-size: 1.9rem; }
+.hero-numeros span { font-size: .92rem; }
+
+/* Seções com ritmo */
+main { padding-top: 1.6rem; }
+.secao-categoria { margin-bottom: 3.4rem; }
+.secao-topo h2, .feedback > h2, .secao-categoria > h2 { font-size: clamp(2rem, 5vw, 2.9rem); line-height: 1.05; }
+.secao-categoria > p { font-size: .92rem; letter-spacing: .14em; margin-top: .5rem; }
+.secao-seletores select { font-size: .95rem; padding: .65rem 1.05rem; min-height: 2.9rem; }
+.ferramentas p { font-size: 1.02rem; }
+.oferta-card { border-radius: 18px; padding: 1.7rem; }
+.oferta-card h3 { font-size: 1.8rem; }
+.oferta-card p { font-size: 1.02rem; line-height: 1.6; }
+.oferta-badge { font-size: .8rem; }
+
+/* Cards elegantes */
+.produto { transition: transform .25s ease, opacity .25s ease; }
+.produto:hover { transform: translateY(-4px); }
+.produto-conteudo { padding: 1.15rem 1.2rem 1.3rem; }
+.produto-categoria { font-size: .8rem; letter-spacing: .18em; }
+.produto-conteudo h3 { font-size: 1.35rem; line-height: 1.18; margin: .3rem 0 .45rem; }
+.avaliacao { font-size: 1.05rem; }
+.avaliacao span { font-size: .95rem; }
+.preco-antigo { font-size: 1.02rem; }
+.preco { font-family: "Oswald", sans-serif; font-size: 2rem; font-weight: 700; letter-spacing: .01em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.parcelas { font-size: 1rem; font-weight: 700; }
+.tamanhos-resumo { font-size: .98rem; }
+.chip-tamanho { min-width: 2.5rem; min-height: 2.5rem; font-size: .92rem; padding: .45rem .65rem; }
+.botao-adicionar { font-size: 1rem; font-weight: 800; letter-spacing: .08em; padding: .95rem 1rem; min-height: 3.2rem; }
+.selo-desconto, .selo-novo, .selo-mais-vendido { font-size: .82rem; letter-spacing: .08em; padding: .4rem .8rem; font-weight: 800; }
+
+/* Vantagens, feedback, slogan, newsletter, rodapé */
+.vantagem { border-radius: 16px; padding: 1.5rem; }
+.vantagem h3 { font-size: 1.25rem; }
+.vantagem p { font-size: 1rem; line-height: 1.6; }
+.depoimento { border-radius: 18px; padding: 1.7rem; }
+.depoimento blockquote { font-size: 1.08rem; line-height: 1.65; }
+.depoimento figcaption { font-size: .92rem; }
+.slogan-montanha { border-radius: 18px; }
+.slogan-montanha h2 { font-size: clamp(2.5rem, 6vw, 4.4rem); }
+.newsletter { border-radius: 18px; padding: clamp(1.8rem, 5vw, 3rem); }
+.newsletter h2 { font-size: clamp(1.9rem, 4.5vw, 2.6rem); }
+.newsletter p { font-size: 1.05rem; line-height: 1.65; }
+.newsletter input, .newsletter button { font-size: 1.02rem; min-height: 3.2rem; }
+footer { font-size: 1.02rem; line-height: 1.7; }
+footer h3 { font-size: 1.05rem; letter-spacing: .16em; }
+footer .logo-rodape { font-family: "Oswald", sans-serif; font-size: 2.4rem; }
+.rodape-final { font-size: .98rem; padding: 1.4rem 1rem; }
+
+/* Modais/sacola legíveis */
+.modal-caixa { border-radius: 18px; }
+.modal-info h2, .modal-caixa h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); line-height: 1.1; }
+.modal-descricao { font-size: 1.05rem; line-height: 1.65; }
+.rotulo { font-size: 1rem; letter-spacing: .06em; text-transform: uppercase; }
+.tamanho { min-width: 3rem; min-height: 3rem; font-size: 1rem; font-weight: 700; }
+.item-detalhe, .resumo-parcelas { font-size: .98rem; }
+.resumo-total { font-size: 1.5rem; }
+#botao-finalizar { font-size: 1.02rem; font-weight: 800; min-height: 3.3rem; }
+.toast { font-size: 1.02rem; }
+
+/* Celular: letras grandes, 2 em 2, toque confortável */
+@media (max-width: 700px) {
+  body { font-size: 16.5px; }
+  header h1 { font-size: 1.7rem; }
+  .hero { border-radius: 16px; padding: 2.2rem 1.1rem; }
+  .hero h2 { font-size: clamp(2.7rem, 13vw, 3.6rem); }
+  .hero p { font-size: 1.08rem; }
+  .produto-conteudo { padding: .85rem .8rem 1rem; }
+  .produto-conteudo h3 { font-size: 1.12rem; }
+  .preco { font-size: 1.55rem; }
+  .parcelas { font-size: .92rem; }
+  .preco-antigo, .tamanhos-resumo, .avaliacao span { font-size: .9rem; }
+  .botao-adicionar { font-size: .92rem; min-height: 3rem; padding: .8rem .5rem; }
+  .chip-tamanho { min-width: 2.35rem; min-height: 2.35rem; }
+  .secao-categoria { margin-bottom: 2.6rem; }
+  nav.categorias button { font-size: .85rem; padding: .65rem 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .produto { transition: none; }
+  .produto:hover { transform: none; }
+}
