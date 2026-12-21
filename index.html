@@ -2696,6 +2696,98 @@ nav.categorias button { padding: .58rem 1.05rem; min-height: 2.6rem; }
   .preco-e-tamanhos { padding-top: .45rem; }
   .produto-conteudo .botao-adicionar { margin-top: .55rem; }
 }
+
+/* ============================================================
+   ACABAMENTO CSS PROFISSIONAL (20 dez 2026, pedido do Gustavo)
+   Primeiro design ártico mantido. Só organização e acabamento:
+   variáveis de cor/espaçamento/raio/sombra num lugar só, bordas
+   e sombras consistentes, hover/foco/active claros e celular
+   leve (sem blur, sombra curta, sem hover que levanta no toque).
+   ============================================================ */
+:root {
+  /* Cores árticas */
+  --gelo-50:#eef5fb; --gelo-100:#dbeaf7; --gelo-200:#bcd7ee;
+  --gelo-300:#a8c8e8; --gelo-400:#7fa6c9; --gelo-600:#3d6b96;
+  --noite-900:#07111d; --noite-800:#0b1b2c; --noite-700:#12283f;
+  --linha:rgba(168,200,232,.28); --linha-forte:rgba(168,200,232,.5);
+  /* Espaçamento e forma */
+  --esp-1:.35rem; --esp-2:.6rem; --esp-3:.9rem; --esp-4:1.25rem; --esp-5:1.8rem;
+  --raio-sm:12px; --raio-md:16px; --raio-lg:22px; --raio-pilula:999px;
+  /* Sombras curtas e consistentes (leves no celular) */
+  --sombra-card:0 10px 26px rgba(4,12,20,.28);
+  --sombra-card-hover:0 16px 34px rgba(4,12,20,.36);
+  --sombra-painel:0 18px 44px rgba(2,6,12,.5);
+  --anel-foco:0 0 0 3px rgba(168,200,232,.45);
+  --suave:cubic-bezier(.4,0,.2,1);
+}
+html { -webkit-text-size-adjust:100%; }
+body { text-rendering:optimizeLegibility; }
+::selection { background:var(--gelo-300); color:var(--noite-900); }
+
+/* Foco visível e igual em tudo que dá pra tocar/teclar */
+a:focus-visible, button:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible, .produto:focus-visible,
+[tabindex]:focus-visible { outline:none; box-shadow:var(--anel-foco); }
+
+/* Botões: resposta ao toque, sem pulo de layout */
+button { -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+button:active, .botao-explorar:active, .botao-adicionar:active { transform:translateY(1px); }
+button:disabled { opacity:.55; cursor:not-allowed; transform:none; }
+
+/* Cards e painéis com a mesma borda/sombra */
+.produto, .vantagem, .depoimento, .oferta-card {
+  border:1px solid var(--linha); border-radius:var(--raio-lg);
+  box-shadow:var(--sombra-card);
+}
+.produto { overflow:hidden; transition:transform .22s var(--suave), box-shadow .22s var(--suave), border-color .22s var(--suave); }
+@media (hover:hover) {
+  .produto:hover { transform:translateY(-3px); border-color:var(--linha-forte); box-shadow:var(--sombra-card-hover); }
+  nav.categorias button:hover, .chip-tamanho:hover, .tamanho:hover { border-color:var(--gelo-300); }
+  footer a:hover { color:var(--gelo-100); text-decoration:underline; text-underline-offset:3px; }
+}
+.produto-foto img { display:block; width:100%; object-fit:cover; }
+
+/* Campos: borda e foco consistentes (busca, checkout, login) */
+input, select, textarea { border-radius:var(--raio-sm); }
+.campo input:focus, .campo select:focus, .campo textarea:focus,
+.newsletter input:focus, .cupom input:focus {
+  border-color:var(--gelo-300); box-shadow:var(--anel-foco); outline:none;
+}
+.busca-topo:focus-within { border-color:var(--gelo-300); box-shadow:var(--anel-foco); }
+
+/* Chips de tamanho e categorias: estado escolhido bem claro */
+.chip-tamanho, .tamanho { border:1px solid var(--linha); border-radius:var(--raio-pilula); transition:border-color .18s var(--suave), background .18s var(--suave), color .18s var(--suave); }
+.chip-tamanho.ativo, .chip-tamanho.selecionado, .tamanho.ativo, .tamanho.selecionado {
+  background:var(--gelo-300); color:var(--noite-900); border-color:var(--gelo-300); font-weight:800;
+}
+nav.categorias button { border-radius:var(--raio-pilula); transition:background .18s var(--suave), color .18s var(--suave), border-color .18s var(--suave); }
+
+/* Modais, sacola e sugestões: mesmo acabamento */
+.modal-caixa, .checkout-caixa, .conta-caixa, .carrinho, .busca-sugestoes {
+  border:1px solid var(--linha); border-radius:var(--raio-lg); box-shadow:var(--sombra-painel);
+}
+.toast { border:1px solid var(--linha-forte); border-radius:var(--raio-md); box-shadow:var(--sombra-painel); }
+
+/* Rolagem fina e discreta nas fileiras arrastáveis */
+.menu-pilula, .produtos.fileira-tenis, .ofertas-fileira { scrollbar-width:thin; scrollbar-color:var(--gelo-400) transparent; }
+
+/* Celular: leve de verdade — sem blur, sombra curta, sem levantar no toque */
+@media (max-width:700px) {
+  header, .fundo-escuro, .busca-sugestoes { backdrop-filter:none; -webkit-backdrop-filter:none; }
+  .produto, .vantagem, .depoimento, .oferta-card { box-shadow:0 6px 16px rgba(4,12,20,.24); }
+  .produto:hover { transform:none; }
+  main { padding-inline:.85rem; }
+  .produtos { gap:.85rem; }
+}
+@media (max-width:380px) {
+  main { padding-inline:.65rem; }
+  .produtos { gap:.7rem; }
+  .produto-conteudo { padding:.75rem .65rem .9rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .produto, button, nav.categorias button, .chip-tamanho, .tamanho { transition:none; }
+  .produto:hover, button:active { transform:none; }
+}
   </style>
 </head>
 <body>
