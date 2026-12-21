@@ -1,4 +1,25 @@
 <!DOCTYPE html>
+<!--
+  ================================================================
+  NORDZ. — LOJA (arquivo único: HTML + CSS + JavaScript)
+  ================================================================
+  Como este arquivo está organizado (para ler/editar no GitHub):
+    1) HEAD + CSS .......... visual da loja (cores em :root,
+                              topo/busca, hero, cards, BAG,
+                              checkout, login, favoritos, rastreio;
+                              ajustes de celular no fim do CSS)
+    2) BODY ................ estrutura da página (topo, hero,
+                              categorias, vitrine, rodapé e as
+                              janelas: produto, BAG, checkout,
+                              conta, favoritos e rastreio)
+    3) JAVASCRIPT .......... comportamento (produtos da API,
+                              busca com sugestões, sacola,
+                              checkout, conta, favoritos e
+                              acompanhamento de entrega)
+  Os produtos vêm do backend (Render); sem backend, a loja abre
+  em modo demonstração. Primeiro design ártico azul-gelo.
+  ================================================================
+-->
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
@@ -11,7 +32,8 @@
   <style>
     /* ============================================================
        NORDZ — loja de roupas streetwear (arquivo único)
-       Preto, branco e roxo forte. Troque as cores só aqui em :root.
+       Tema ártico azul-gelo. As cores-base ficam em :root;
+       os blocos seguintes refinam topo, hero, cards e celular.
        ============================================================ */
 
     :root {
@@ -2648,6 +2670,31 @@ nav.categorias button { padding: .58rem 1.05rem; min-height: 2.6rem; }
 @media (max-width: 380px) {
   header h1 { font-size: 1.2rem; }
   .promo-bar { font-size: .72rem; }
+}
+
+/* ============================================================
+   CARDS ALINHADOS (20 dez 2026, melhorias 1 e 2)
+   Só espaçamento/alinhamento, sem trocar o primeiro design:
+   cards da mesma fileira com a mesma altura, título reservando
+   2 linhas e preço/tamanhos/botão sempre na mesma linha de
+   baixo — nada fica "dançando" de um card para o outro.
+   ============================================================ */
+.produtos { align-items: stretch; }
+.produto { display: flex; flex-direction: column; height: 100%; }
+.produto-conteudo {
+  flex: 1; display: flex; flex-direction: column; gap: .35rem;
+}
+.produto-conteudo h3 { min-height: 2.36em; margin: 0; }
+.produto-categoria, .avaliacao { margin: 0; }
+.preco-e-tamanhos { margin-top: auto; padding-top: .55rem; align-items: end; }
+.parcelas { margin: 0; }
+.produto-conteudo .botao-adicionar { margin-top: .65rem; width: 100%; }
+.produtos.fileira-tenis { align-items: stretch; }
+@media (max-width: 700px) {
+  .produtos { gap: .9rem; }
+  .produto-conteudo { padding: .85rem .8rem 1rem; gap: .3rem; }
+  .preco-e-tamanhos { padding-top: .45rem; }
+  .produto-conteudo .botao-adicionar { margin-top: .55rem; }
 }
   </style>
 </head>
