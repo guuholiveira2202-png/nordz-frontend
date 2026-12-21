@@ -1899,15 +1899,9 @@
 
     /* ============================================================
        GALERIA DE FOTOS — produto com várias fotos (imagens[] da API):
-       selo discreto no card e, no modal, foto grande com setas,
+       no modal/aba, foto grande com setas,
        bolinhas, miniaturas e swipe. Com 1 foto nada disso aparece.
        ============================================================ */
-    .selo-fotos {
-      position: absolute; right: .8rem; bottom: .8rem; z-index: 2;
-      background: rgba(16,28,40,.72); color: #e8f0f7; pointer-events: none;
-      font-weight: 800; font-size: .72rem; padding: .28rem .6rem; border-radius: 999px;
-      box-shadow: 0 8px 20px rgba(4,10,18,.35);
-    }
     .galeria { display: flex; flex-direction: column; background: #dbe7f2; min-width: 0; }
     .galeria-palco { position: relative; overflow: hidden; flex: 1; touch-action: pan-y; }
     .galeria-palco .galeria-foto {
@@ -1963,7 +1957,6 @@
       .galeria-palco .galeria-foto { min-height: 280px; max-height: 340px; }
     }
     @media (max-width: 700px) {
-      .selo-fotos { right: .55rem; bottom: .55rem; font-size: .62rem; padding: .22rem .5rem; }
       .galeria-miniatura { width: 54px; height: 54px; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -3415,7 +3408,6 @@ nav.categorias button { border-radius:var(--raio-pilula); transition:background 
 
     const cardProduto = (p) => {
       const pct = descontoPct(p);
-      const totalFotos = fotosProduto(p).length;
       const tamanhoAtual = tamanhoDoCard(p);
       const favorito = ehFavorito(p.id);
       const esgotadoAtual = tamanhoEsgotado(p, tamanhoAtual);
@@ -3427,7 +3419,6 @@ nav.categorias button { border-radius:var(--raio-pilula); transition:background 
             ${pct ? `<span class="selo-desconto">-${pct}%</span>` : ""}
             ${p.novo ? `<span class="selo-novo">NOVO</span>` : ""}
             ${IDS_MAIS_VENDIDOS.includes(p.id) ? `<span class="selo-mais-vendido">🔥 Mais vendido</span>` : ""}
-            ${totalFotos > 1 ? `<span class="selo-fotos" aria-label="${totalFotos} fotos">📸 ${totalFotos}</span>` : ""}
             <button type="button" class="botao-favorito ${favorito ? "ativo" : ""}" data-favorito="${p.id}"
                     aria-pressed="${favorito}"
                     aria-label="${favorito ? "Remover" : "Adicionar"} ${escaparHtml(p.nome)} ${favorito ? "dos" : "aos"} favoritos"
